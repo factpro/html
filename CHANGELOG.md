@@ -1,0 +1,54 @@
+# Historial de versiones — Orden HTML
+
+Historial inicial reconstruido a partir de los commits existentes en main, verificados el 3 de diciembre de 2026. Los cambios aquí descritos corresponden a los mensajes de commit; no constituyen una auditoría funcional de todas las pantallas.
+
+## 2026-12-03 — V62 (actual al crear este historial)
+
+- `9fa6f24` — Sincronizar versión en título de navegación.
+- `86876a6` — Retirar botones independientes de filtros de todas las vistas.
+
+## 2026-12-03 — V61
+
+- `b3e0352` — Compactar listado de gastos e ingresos y egresos.
+
+## 2026-12-03 — V60
+
+- `45b765c` — Compactar encabezado compartido a 48 px.
+
+## 2026-12-03 — V59
+
+- `8475979` — Equilibrar eje de iconos y quitar espacio de scrollbar exterior.
+
+## 2026-12-03 — V58
+
+- `0239b75` — Compactar barra lateral y eliminar margen derecho sobrante.
+
+## 2026-12-03 — V57
+
+- `43531c1` — Simplificar barra derecha de herramientas.
+
+## 2026-12-03 — V56
+
+- `19f9d47` — Fondo general #f8fafc y descarga HTML actualizada.
+
+## 2026-12-03 — V54
+
+- `4507cfa` — Quitar asistente flotante y añadir descarga HTML al menú.
+
+## 2026-12-03 — V53
+
+- `454110e` — Publicar prototipo Orden V53 con rutas compartibles.
+
+## Documentación de continuidad — 2026-12-03
+
+- Incorporación de CONTEXTO.md y CHANGELOG.md.
+- Se conserva index.html V62 sin modificaciones.
+- No hay registros independientes de V55 ni de versiones anteriores a V53 en el historial consultado; no se inventan cambios faltantes.
+
+## Formato de próximas entradas
+
+### AAAA-MM-DD — VXX
+
+- Módulo o vista: cambio realizado.
+- Validación realizada y pendientes, si los hay.
+- Commit de referencia, cuando esté disponible.
