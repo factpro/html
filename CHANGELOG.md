@@ -2,6 +2,14 @@
 
 Historial inicial reconstruido a partir de los commits existentes en main, verificados el 3 de diciembre de 2026. Los cambios aquí descritos corresponden a los mensajes de commit; no constituyen una auditoría funcional de todas las pantallas.
 
+## 2026-12-03 — V67
+
+- Cuentas por cobrar V4 y Cuentas por pagar V1: compartir estructura responsive y acciones de cartera.
+- Cobrar/Pagar abren el modal real de Ingresos y egresos V9 sobre la cartera, precargando contacto, moneda, documento y saldo seleccionado; admite pago parcial y selección del mismo contacto y moneda.
+- Registro único en OrdenFunds, actualización de la cartera por las asignaciones del movimiento. Identificadores de cartera separados para evitar cruces entre series de datos demo.
+- Cuentas por pagar parte de documentos de ejemplo del módulo de movimientos; vencimientos y datos auxiliares son demostrativos. No se declara conciliación integral con todos los documentos de compras/ventas del prototipo.
+- Sintaxis de scripts comprobada; prueba funcional y visual en navegador pendiente.
+
 ## 2026-12-03 — V66
 
 - Cuentas por cobrar: reutilizar controles en una cuadrícula móvil; búsqueda y botón negro juntos, fecha en fila propia, sede/moneda/exportación alineados. Controles táctiles de 44 px, filtros y pestañas adaptables. En móviles estrechos Buscar y Exportar conservan iconos y nombres accesibles.
