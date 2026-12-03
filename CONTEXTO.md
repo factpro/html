@@ -2,7 +2,7 @@
 
 Actualizado: 2026-12-03
 Versión de partida verificada: V62
-Versión actual del prototipo: V65
+Versión actual del prototipo: V66
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html
@@ -32,7 +32,7 @@ Mantener un único prototipo HTML integrado de Orden, accesible por navegador y 
 - Mantener el menú con descarga del HTML actual y las rutas compartibles.
 - No restaurar el asistente flotante retirado en V54 ni los botones independientes de filtros retirados en V62 sin solicitud explícita.
 - En listados, integrar acciones relacionadas con la tabla sin crear barras adicionales innecesarias.
-- Priorizar escritorio, tablet y móvil; respetar las estructuras y controles ya existentes.
+- Priorizar escritorio, tablet y móvil; reutilizar los mismos componentes y acciones; adaptar la distribución sin duplicar lógica. Mantener áreas táctiles y evitar desbordamiento horizontal de los controles.
 - No inventar reglas tributarias, contables o de negocio ni presentar simulaciones como integraciones reales. Distinguir funciones implementadas, prototipos y pendientes.
 
 ## Fuente de verdad

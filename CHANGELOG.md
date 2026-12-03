@@ -2,6 +2,11 @@
 
 Historial inicial reconstruido a partir de los commits existentes en main, verificados el 3 de diciembre de 2026. Los cambios aquí descritos corresponden a los mensajes de commit; no constituyen una auditoría funcional de todas las pantallas.
 
+## 2026-12-03 — V66
+
+- Cuentas por cobrar: reutilizar controles en una cuadrícula móvil; búsqueda y botón negro juntos, fecha en fila propia, sede/moneda/exportación alineados. Controles táctiles de 44 px, filtros y pestañas adaptables. En móviles estrechos Buscar y Exportar conservan iconos y nombres accesibles.
+- Se mantienen lógica, tarjetas móviles y vista de escritorio. Sintaxis JS verificada; prueba visual en dispositivo pendiente.
+
 ## 2026-12-03 — V65
 
 - Cuentas por cobrar: corregir botón negro junto al campo de búsqueda; ahora dice Buscar y ejecuta el filtrado existente (también con Enter), sin abrir el registro de cobros. Se conserva el filtro en tiempo real y las acciones individuales de cobro.
