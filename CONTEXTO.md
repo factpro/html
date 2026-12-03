@@ -2,6 +2,7 @@
 
 Actualizado: 2026-12-03
 Versión de partida verificada: V62
+Versión actual del prototipo: V63
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html
@@ -27,6 +28,7 @@ Mantener un único prototipo HTML integrado de Orden, accesible por navegador y 
 - Un solo HTML integrado; mantener encabezado y navegación compartidos.
 - Mantener fondo general #f8fafc, interfaz compacta y legible, alineación consistente, espacios proporcionados y botones sin márgenes innecesarios.
 - Conservar el encabezado compacto (V60: 48 px) y la barra lateral compacta; evitar espacio vacío lateral y divisiones visuales innecesarias.
+- Botón Crear (V63): estilo compacto, base clara, icono azul degradado, hover suave; conservar el menú desplegable y su lógica.
 - Mantener el menú con descarga del HTML actual y las rutas compartibles.
 - No restaurar el asistente flotante retirado en V54 ni los botones independientes de filtros retirados en V62 sin solicitud explícita.
 - En listados, integrar acciones relacionadas con la tabla sin crear barras adicionales innecesarias.

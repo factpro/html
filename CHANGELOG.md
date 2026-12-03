@@ -2,7 +2,12 @@
 
 Historial inicial reconstruido a partir de los commits existentes en main, verificados el 3 de diciembre de 2026. Los cambios aquí descritos corresponden a los mensajes de commit; no constituyen una auditoría funcional de todas las pantallas.
 
-## 2026-12-03 — V62 (actual al crear este historial)
+## 2026-12-03 — V63
+
+- Botón Crear: base clara, icono degradado azul, hover diagonal suave y estados de apertura y foco.
+- Se mantiene el HTML integrado, el menú desplegable y su lógica; solo se añade CSS al botón compartido y se actualizan las referencias de versión y descarga.
+
+## 2026-12-03 — V62 (versión de partida del historial)
 
 - `9fa6f24` — Sincronizar versión en título de navegación.
 - `86876a6` — Retirar botones independientes de filtros de todas las vistas.
