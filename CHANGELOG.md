@@ -2,6 +2,12 @@
 
 Historial inicial reconstruido a partir de los commits existentes en main, verificados el 3 de diciembre de 2026. Los cambios aquí descritos corresponden a los mensajes de commit; no constituyen una auditoría funcional de todas las pantallas.
 
+## 2026-12-03 — V64
+
+- Cuentas por cobrar: ocultar título y selector Documentos/Clientes de la cartera; agregar acción negra junto al buscador y reorganizar sede, moneda, fecha y exportación.
+- Recuperar filtro de fechas por vencimiento o registro, con rango opcional. Agregar conserva el flujo de registrar cobro existente.
+- Comprobación de sintaxis de los scripts del módulo; revisión visual pendiente.
+
 ## 2026-12-03 — V63
 
 - Botón Crear: base clara, icono degradado azul, hover diagonal suave y estados de apertura y foco.

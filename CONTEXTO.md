@@ -2,7 +2,7 @@
 
 Actualizado: 2026-12-03
 Versión de partida verificada: V62
-Versión actual del prototipo: V63
+Versión actual del prototipo: V64
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html
