@@ -2,6 +2,11 @@
 
 Historial inicial reconstruido a partir de los commits existentes en main, verificados el 3 de diciembre de 2026. Los cambios aquí descritos corresponden a los mensajes de commit; no constituyen una auditoría funcional de todas las pantallas.
 
+## 2026-12-03 — V65
+
+- Cuentas por cobrar: corregir botón negro junto al campo de búsqueda; ahora dice Buscar y ejecuta el filtrado existente (también con Enter), sin abrir el registro de cobros. Se conserva el filtro en tiempo real y las acciones individuales de cobro.
+- Sintaxis de scripts comprobada; revisión visual pendiente.
+
 ## 2026-12-03 — V64
 
 - Cuentas por cobrar: ocultar título y selector Documentos/Clientes de la cartera; agregar acción negra junto al buscador y reorganizar sede, moneda, fecha y exportación.
