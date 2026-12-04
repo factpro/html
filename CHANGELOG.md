@@ -2,6 +2,11 @@
 
 Historial inicial reconstruido a partir de los commits existentes en main, verificados el 3 de diciembre de 2026. Los cambios aquí descritos corresponden a los mensajes de commit; no constituyen una auditoría funcional de todas las pantallas.
 
+## 2026-12-04 — V71.18
+
+- Encabezados de tablas compartidos: 13 px en escritorio, 12 px en espacios estrechos, seminegrita 600, color #374151. Sin incrementar padding ni cambiar datos, acciones, columnas o lógica. Se excluyen tablas de impresión y diálogos.
+- Estilo centralizado al cargar los módulos; validación visual pendiente.
+
 ## 2026-12-04 — V71.17
 
 - Nueva venta V22: buscador integrado al pie de la tabla de productos, sin fila vacía ni etiqueta redundante. Acciones Nuevo, Manual, búsqueda y código conservadas, con adaptación móvil.
