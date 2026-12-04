@@ -2,6 +2,12 @@
 
 Historial inicial reconstruido a partir de los commits existentes en main, verificados el 3 de diciembre de 2026. Los cambios aquí descritos corresponden a los mensajes de commit; no constituyen una auditoría funcional de todas las pantallas.
 
+## 2026-12-04 — V71.15
+
+- Paneles de Notificaciones, Mis tareas y Mis notas en escritorio se superponen al contenido sin redimensionar el módulo ni desplazar filtros. Se mantienen la navegación fijada y el comportamiento móvil/tablet existente.
+- Base V71.14 verificada. Los módulos HTML embebidos permanecen idénticos; se sincronizan título, versión global y nombre de descarga.
+- Comprobación de alcance por comparación de contenido; prueba visual en navegador pendiente.
+
 ## 2026-12-03 — V67
 
 - Cuentas por cobrar V4 y Cuentas por pagar V1: compartir estructura responsive y acciones de cartera.
