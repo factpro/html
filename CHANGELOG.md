@@ -2,6 +2,12 @@
 
 Historial inicial reconstruido a partir de los commits existentes en main, verificados el 3 de diciembre de 2026. Los cambios aquí descritos corresponden a los mensajes de commit; no constituyen una auditoría funcional de todas las pantallas.
 
+## 2026-12-04 — V71.16
+
+- Se revierte el panel flotante de escritorio de V71.15. Notificaciones, Mis tareas y Mis notas vuelven a ocupar su espacio integrado original.
+- Abrir cualquiera de los tres paneles contrae el menú izquierdo si está expandido; en móvil cierra el menú abierto. Al cerrar el panel, el menú queda contraído hasta que el usuario decida expandirlo.
+- Módulos embebidos sin cambios; comparación exacta de alcance verificada. Prueba visual pendiente.
+
 ## 2026-12-04 — V71.15
 
 - Paneles de Notificaciones, Mis tareas y Mis notas en escritorio se superponen al contenido sin redimensionar el módulo ni desplazar filtros. Se mantienen la navegación fijada y el comportamiento móvil/tablet existente.
