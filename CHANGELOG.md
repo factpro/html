@@ -2,6 +2,11 @@
 
 Historial inicial reconstruido a partir de los commits existentes en main, verificados el 3 de diciembre de 2026. Los cambios aquí descritos corresponden a los mensajes de commit; no constituyen una auditoría funcional de todas las pantallas.
 
+## 2026-12-04 — V71.17
+
+- Nueva venta V22: buscador integrado al pie de la tabla de productos, sin fila vacía ni etiqueta redundante. Acciones Nuevo, Manual, búsqueda y código conservadas, con adaptación móvil.
+- Se mantienen los scripts del módulo y los otros módulos sin cambios. Validación visual pendiente.
+
 ## 2026-12-04 — V71.16
 
 - Se revierte el panel flotante de escritorio de V71.15. Notificaciones, Mis tareas y Mis notas vuelven a ocupar su espacio integrado original.
