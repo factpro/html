@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-04
 Versión de partida verificada: V62
-Versión actual del prototipo: V71.17
+Versión actual del prototipo: V71.18
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html
-Commit de referencia del HTML: 808b57b2dc6da61c1558da12c9eb0104a4df4d20
+Commit de referencia del HTML: aba74fd912317c369ba932e0990c13f68817ccac
 
 ## Objetivo
 
@@ -31,6 +31,7 @@ Mantener un único prototipo HTML integrado de Orden, accesible por navegador y 
 - Botón Crear (V63): estilo compacto, base clara, icono azul degradado, hover suave; conservar el menú desplegable y su lógica.
 - Mantener el menú con descarga del HTML actual y las rutas compartibles.
 - No restaurar el asistente flotante retirado en V54 ni los botones independientes de filtros retirados en V62 sin solicitud explícita.
+- Encabezados de tablas: tipografía compartida de 13 px (12 px en espacios estrechos), peso 600 y color #374151; mantener compactos los listados.
 - En listados, integrar acciones relacionadas con la tabla sin crear barras adicionales innecesarias.
 - Priorizar escritorio, tablet y móvil; reutilizar los mismos componentes y acciones; adaptar la distribución sin duplicar lógica. Mantener áreas táctiles y evitar desbordamiento horizontal de los controles.
 - Cobrar/Pagar deben invocar el mismo modal de Ingresos y egresos con documentos seleccionados, no construir formularios paralelos. Mantener un solo movimiento de dinero y actualizar saldos por asignación.
