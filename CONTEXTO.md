@@ -1,12 +1,12 @@
 # Orden — continuidad del prototipo HTML
 
-Actualizado: 2026-12-03
+Actualizado: 2026-12-04
 Versión de partida verificada: V62
-Versión actual del prototipo: V67
+Versión actual del prototipo: V71.15
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html
-Commit de referencia del HTML: 9fa6f24e91b0ba0c116e34119322ebc8a9e1c9f3
+Commit de referencia del HTML: 7656bfb4cd26a9f99eaff2a93790ec585d648ac1
 
 ## Objetivo
 
