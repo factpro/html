@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-04
 Versión de partida verificada: V62
-Versión actual del prototipo: V71.16
+Versión actual del prototipo: V71.17
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html
-Commit de referencia del HTML: fc864cefa15d58a1503b4fc37bb12ed59245854e
+Commit de referencia del HTML: 808b57b2dc6da61c1558da12c9eb0104a4df4d20
 
 ## Objetivo
 
