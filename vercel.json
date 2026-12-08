@@ -1,0 +1,4 @@
+{
+  "buildCommand": "node pos-build.cjs",
+  "outputDirectory": "dist"
+}
