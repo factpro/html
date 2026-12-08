@@ -49,7 +49,7 @@ body.pos-mode #modalback .modalbody{overflow:auto;min-height:0;overscroll-behavi
 @media(max-width:700px){body.pos-mode .page{padding:5px!important}#pos{display:block}#pos .pdivide{display:none}#pos .pc,#pos .po{min-height:0;height:100%}#pos .po,#pos.review .pc{display:none}#pos.review .po{display:flex}#pos .pg{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:7px}#pos .cart{min-height:0}#pos .mobile,#pos .ps{position:static}#pos .fields{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}#pos .ptab button{min-height:42px}#posPay{padding:0;align-items:flex-end}#posPay .paybox{max-height:95dvh;border-radius:18px 18px 0 0}#posPay .payfoot{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}}
 @media(max-height:480px){#pos .ps{max-height:55%}#pos .fields{padding:4px;gap:4px}#pos .ph{padding:4px 7px}#pos .ptabs{padding:3px 5px}#pos .product{min-height:115px}#pos .photo{height:48px}}
 
-/* V71.80: compact checkout, original sale item and select controls */
+/* V71.81: compact checkout, original sale item and select controls */
 body.pos-mode #pos{position:fixed;inset:5px;max-height:none;height:auto;min-height:0;width:auto;grid-template-rows:minmax(0,1fr)}
 #pos .po,#pos .pc{height:100%;min-height:0}
 #pos .pt,#pos .ph{padding:6px 8px;min-height:0}
@@ -106,11 +106,89 @@ html body.pos-mode #pos #mobileRows .ord-mobile-detail input,html body.pos-mode 
 @media(min-width:701px) and (max-width:1100px){#pos .po .fields{grid-template-columns:minmax(0,1fr) minmax(0,.7fr)}#pos .po .fields .customer{grid-column:1/-1}}
 @media(max-width:700px){body.pos-mode #pos{inset:4px}#pos .po .fields{grid-template-columns:minmax(0,1fr) minmax(0,.7fr)}#pos .po .fields .customer{grid-column:1/-1}#pos .po .fields .inputwrap input{font-size:16px}#pos .pg{grid-template-columns:repeat(2,minmax(0,1fr))}#pos .pt .pb{min-width:30px;padding:4px}#pos .ps{padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}html body.pos-mode #pos #mobileRows .ord-mobile-pair input.control{font-size:16px!important}}
 
+/* V71.81: touch-first checkout */
+#posPay .paybox{width:min(920px,100%);max-height:calc(100dvh - 22px);border-radius:16px}
+#posPay .payhead{padding:12px 16px}
+#posPay .paybody{padding:0;display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);gap:0;overflow:hidden;flex:1 1 auto}
+#posPay .payfast,#posPay .paydetail{min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:14px}
+#posPay .payfast{background:#f6f7fb;border-right:1px solid #e4e8ef}
+#posPay .paytotal{background:#fff;border:1px solid #e2e7ee;font-size:34px;margin:0 0 10px;padding:11px 12px}
+#posPay .paytotal small{font-size:12px}
+#posPay .paycaption{font-size:12px;font-weight:650;color:#536171;margin:8px 0 6px;display:block}
+#posPay .quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+#posPay .quick button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;min-height:52px;padding:5px 3px;font-size:11px;font-weight:600;border-radius:9px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+#posPay .quick button svg{width:20px;height:20px;stroke-width:1.6}
+#posPay .quick button[aria-pressed=true]{background:#eaf1ff;border-color:#95b0e5;color:#245ea8}
+#posPay .quick button[data-family=yape]{color:#7135a8}#posPay .quick button[data-family=plin]{color:#087c80}
+#posPay .payactive{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#fff;border:1px solid #e1e6ed;border-radius:9px;margin-bottom:7px}
+#posPay .payactive small{font-size:11px;color:#687587;display:block}
+#posPay .payactive strong{font-size:22px;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+#posPay .paybills{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
+#posPay .paybills button,#posPay .keygrid button,#posPay .keytoggle{border:1px solid #e0e5ed;background:#fff;border-radius:8px;color:#263544;min-height:40px;font-weight:600;padding:5px}
+#posPay .paybills button{flex:1 1 auto;font-size:12px}
+#posPay .paybills button:first-child{background:#edf3ff;color:#245ea8;border-color:#c7d8f5}
+#posPay .keygrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#posPay .keygrid button{font-size:20px;min-height:42px}
+#posPay .keygrid button[data-key=clear]{font-size:12px}
+#posPay .keygrid button:active,#posPay .paybills button:active{background:#e9f0ff}
+#posPay .keytoggle{display:none}
+#posPay .paydetail .payment-panel{margin:0!important;padding:0!important;background:transparent}
+#posPay .paydetail .paymentbody{padding:0!important}
+#posPay .paydetail .condition-row{margin:0 0 10px!important;padding:0!important}
+#posPay .paydetail .condition-total{display:none!important}
+#posPay .paydetail .segments{width:100%;display:flex}
+#posPay .paydetail .segments .seg{flex:1;min-height:36px}
+#posPay .paydetail .payment-list-head{margin:0 0 8px!important;padding:4px 0!important;border:0!important}
+#posPay .paydetail .payment-entry{padding:10px!important;margin-bottom:8px;border:1px solid #e2e7ef;border-radius:10px;background:#fff;min-width:0}
+#posPay .paydetail .payment-entry.pos-pay-selected{border-color:#9fb8e8;box-shadow:0 0 0 1px #c9d9f5}
+#posPay .paydetail .payment-fields{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;gap:8px!important}
+#posPay .paydetail .payment-fields .field{min-width:0}
+#posPay .paydetail .payment-fields .control{font-size:15px;min-height:42px;height:42px}
+#posPay .paydetail .payment-fields .pay-amount input{font-weight:650;font-size:21px;font-variant-numeric:tabular-nums}
+#posPay .paydetail .payment-fields .field:has(input[type=date]){grid-column:1/-1}
+#posPay .paydetail .payment-fields input[type=date]{height:34px;min-height:34px;font-size:13px}
+#posPay .paydetail .pay-overview,#posPay .paydetail .paynote{display:none!important}
+#posPay .paydetail .tax-compact{margin:5px 0}
+#posPay .payfoot{padding:10px 14px;display:grid;gap:8px}
+#posPay .paynumbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#posPay .paymetric{padding:8px 10px;border:1px solid #e2e7ed;border-radius:9px;background:#f8fafc;min-width:0}
+#posPay .paymetric small{display:block;color:#64748b;font-size:11px;margin-bottom:3px}
+#posPay .paymetric strong{display:block;font-size:21px;font-weight:700;letter-spacing:-.4px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#posPay .paymetric.change{background:#edf8f1;border-color:#cce9d7;color:#16805a}
+#posPay .paymetric.pending.owing{background:#fff6ed;border-color:#f5d9bd;color:#a76014}
+#posPay .payhint{font-size:11px;color:#64748b;margin:0}
+#posPay .payfoot .primary{height:44px}
+#posPay .payfast.is-credit .cash-tools{display:none}
+#posPay .paycreditnote{display:none;font-size:13px;color:#64748b;padding:10px 0}
+#posPay .payfast.is-credit .paycreditnote{display:block}
+#posPay .paynumbers.credit .change,#posPay .paynumbers.credit .received{display:none}
+#posPay .paynumbers.credit{grid-template-columns:1fr}
+@media(max-width:700px){
+#posPay .paybox{width:100%;height:auto;max-height:calc(100dvh - 6px);padding-bottom:0;border-radius:15px 15px 0 0}
+#posPay .paybody{display:block;overflow:auto;overscroll-behavior:contain}
+#posPay .payfast,#posPay .paydetail{overflow:visible;padding:9px 11px}
+#posPay .payfast{border-right:0;border-bottom:1px solid #e5e9ef}
+#posPay .paytotal{font-size:27px;padding:7px 9px;margin-bottom:5px}
+#posPay .quick{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#posPay .quick button{min-height:43px;font-size:10px;padding:4px 2px}
+#posPay .quick button svg{width:15px;height:15px}
+#posPay .payactive{padding:5px 8px;margin:4px 0}
+#posPay .payactive strong{font-size:19px}
+#posPay .keytoggle{display:block;width:100%;min-height:30px;font-size:12px;margin-bottom:5px}
+#posPay .keygrid{display:none}#posPay .payfast.keys-open .keygrid{display:grid}
+#posPay .paybills button{min-height:34px}
+#posPay .payfoot{padding:7px 10px calc(7px + env(safe-area-inset-bottom,0px));gap:5px}
+#posPay .paymetric{padding:6px 7px}#posPay .paymetric strong{font-size:16px}
+#posPay .paymetric small{font-size:10px}
+#posPay .paydetail .payment-fields .control{font-size:16px}
+}
+@media(max-height:550px) and (min-width:701px){#posPay .payhead{padding:7px 12px}#posPay .payfast,#posPay .paydetail{padding:9px}#posPay .payfoot{padding:6px 12px;gap:5px}#posPay .paymetric{padding:5px 8px}#posPay .paymetric strong{font-size:18px}#posPay .paytotal{font-size:28px}#posPay .keygrid button{min-height:34px}}
+
 </style>`;
  function pos(){
-  const p=id=>document.getElementById(id),q=s=>document.querySelector(s);let root,overlay,enabled=false,filter='all',barcode=false,list=false,moves=[],done=false,tabs=[],activeTab=0,sequence=0,blankFields=null,normalState=null,workspaceCompany="",switching=false,splitRatio=.56,soundOn=true,soundCtx=null,addedId=null,demoInserted=false;
+  const p=id=>document.getElementById(id),q=s=>document.querySelector(s);let root,overlay,enabled=false,filter='all',barcode=false,list=false,moves=[],done=false,tabs=[],activeTab=0,sequence=0,blankFields=null,normalState=null,workspaceCompany="",switching=false,splitRatio=.56,soundOn=true,soundCtx=null,addedId=null,demoInserted=false,activePayId=null,keyBuffer=null;
   function mount(){if(root)return;root=document.createElement('section');root.id='pos';root.hidden=true;root.innerHTML='<div class="pc"><div class="pt"><input id="pSearch" type="search" placeholder="Buscar producto o servicio" autocomplete="off" aria-label="Buscar producto"><button class="pb" id="pBarcode" aria-label="Buscar por código" title="Código de barras">'+ico('barcode')+'</button><button class="pb" id="pView" title="Cambiar vista" aria-label="Cambiar vista">'+ico('layers')+'</button><button class="pb" id="pSound" title="Silenciar sonido" aria-label="Silenciar sonido" aria-pressed="true">♫</button><button class="pb" id="pStock" title="Ver stock">'+ico('box')+'</button></div><div class="pf"><button class="on" data-kind="all">Todos</button><button data-kind="product">Productos</button><button data-kind="service">Servicios</button><small id="pCount"></small><button type="button" class="test-load" id="pTestLoad" title="Agregar 30 productos de demostración a la venta actual">Probar 30 ítems</button></div><div class="pg" id="pGrid"></div><div class="ptabs"><div id="pTabs" class="ptabscroll" aria-label="Ventas abiertas"></div><button type="button" class="ptabnew" id="pNewTab" title="Nueva venta" aria-label="Nueva venta">+</button></div><div class="mobile"><button class="primary" id="pReview">Procesar venta</button></div></div><div id="pDivide" class="pdivide" role="separator" tabindex="0" aria-label="Ajustar ancho del catálogo y venta" aria-orientation="vertical" aria-valuemin="30" aria-valuemax="70"><button id="pResetSplit" type="button" title="Distribuir por igual" aria-label="Distribuir por igual">↔</button></div><div class="po"><div class="fields sales-fields" id="pFields"></div><div class="ph"><button class="pb back" id="pBack">‹ Catálogo</button><b id="pTitle">Venta actual</b><button class="pb" id="pNormal">Vista normal</button></div><div class="cart product-section" id="pCart"></div><div class="ps"><div class="pbreak"><button type="button" id="pBreak" aria-expanded="false">Ver desglose ⌄</button></div><div id="pSummary"></div><button class="primary" id="pCharge">Cobrar</button></div></div>';q('.page').prepend(root);
-  overlay=document.createElement('div');overlay.id='posPay';overlay.hidden=true;overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Agregar forma de pago');overlay.innerHTML='<div class="paybox"><div class="payhead"><div>Registrar cobro<small>Revisa el importe y el medio de pago.</small></div><button id="pClose" aria-label="Cerrar">×</button></div><div class="paybody"><div class="paytotal"><small>Total de la venta</small><span id="pPayTotal">S/ 0.00</span></div><div class="quick" id="pMethods"></div><div id="pPayment"></div></div><div class="payfoot"><button class="primary" id="pConfirm">Continuar · revisar venta</button></div></div>';document.body.append(overlay);setupWorkspace();try{soundOn=localStorage.getItem('orden.pos.sound')!=='off'}catch{}soundButton();p('pSound').onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('orden.pos.sound',soundOn?'on':'off')}catch{}soundButton();if(soundOn)beep()};p('pBreak').onclick=()=>{let open=p('pBreak').closest('.ps').classList.toggle('show-breakdown');p('pBreak').textContent=open?'Ocultar desglose ⌃':'Ver desglose ⌄';p('pBreak').setAttribute('aria-expanded',String(open))};p('pTestLoad').onclick=loadDemo;
+  overlay=document.createElement('div');overlay.id='posPay';overlay.hidden=true;overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Agregar forma de pago');overlay.innerHTML='<div class="paybox"><div class="payhead"><div>Registrar cobro<small>Selecciona el medio, ingresa el dinero recibido y revisa el vuelto.</small></div><button id="pClose" aria-label="Cerrar">×</button></div><div class="paybody"><section class="payfast" id="pFast"><div class="paytotal"><small>Total de la venta</small><span id="pPayTotal">S/ 0.00</span></div><div class="cash-tools"><span class="paycaption">Medio del cobro seleccionado</span><div class="quick" id="pMethods"></div><div class="payactive"><div><small id="pActiveLabel">Cobro 1 · Efectivo</small><span class="payhint" id="pExactHint"></span></div><strong id="pActiveAmount">S/ 0.00</strong></div><div class="paybills" id="pBills"></div><button class="keytoggle" id="pKeyToggle" type="button" aria-expanded="false">Teclado numérico ⌄</button><div class="keygrid" id="pKeys"></div></div><p class="paycreditnote">Configura las cuotas y vencimientos en el panel de crédito.</p></section><section class="paydetail" id="pPayDetail"><div id="pPayment"></div></section></div><div class="payfoot"><div class="paynumbers" id="pPayNumbers"><div class="paymetric received"><small>Recibido</small><strong id="pReceived">S/ 0.00</strong></div><div class="paymetric change"><small>Vuelto a entregar</small><strong id="pChange">S/ 0.00</strong></div><div class="paymetric pending" id="pPendingBox"><small id="pPendingLabel">Falta cobrar</small><strong id="pPending">S/ 0.00</strong></div></div><p class="payhint" id="pPayHint" aria-live="polite"></p><button class="primary" id="pConfirm">Continuar · revisar venta</button></div></div>';document.body.append(overlay);setupPay();setupWorkspace();try{soundOn=localStorage.getItem('orden.pos.sound')!=='off'}catch{}soundButton();p('pSound').onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('orden.pos.sound',soundOn?'on':'off')}catch{}soundButton();if(soundOn)beep()};p('pBreak').onclick=()=>{let open=p('pBreak').closest('.ps').classList.toggle('show-breakdown');p('pBreak').textContent=open?'Ocultar desglose ⌃':'Ver desglose ⌄';p('pBreak').setAttribute('aria-expanded',String(open))};p('pTestLoad').onclick=loadDemo;
   p('pSearch').oninput=drawCatalog;p('pSearch').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();let a=products();if(a.length===1){pick(a[0]);p('pSearch').value='';drawCatalog()}}};
   p('pBarcode').onclick=()=>{barcode=!barcode;p('pBarcode').setAttribute('aria-pressed',String(barcode));p('pSearch').placeholder=barcode?'Escanear o buscar código':'Buscar producto o servicio';p('pSearch').focus();drawCatalog()};
   p('pView').onclick=()=>{list=!list;p('pGrid').classList.toggle('list',list);p('pView').setAttribute('aria-pressed',String(list))};p('pStock').onclick=()=>stockModal();root.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{filter=b.dataset.kind;root.querySelectorAll('[data-kind]').forEach(x=>x.classList.toggle('on',x===b));drawCatalog()});
@@ -118,8 +196,8 @@ html body.pos-mode #pos #mobileRows .ord-mobile-detail input,html body.pos-mode 
 
 
   p('pReview').onclick=()=>{if(done){restartTab();return}if(items.length){root.classList.add('review');scrollTo(0,0)}};p('pBack').onclick=()=>{root.classList.remove('review');scrollTo(0,0)};p('pNormal').onclick=()=>parent.OrdenShow('venta');
-  p('pCharge').onclick=()=>{if(done){restartTab();return}if(!items.length)return;if(!p('customer').value.trim()){p('customer').focus();toast('Selecciona un cliente');return}overlay.hidden=false;methods();update();p('pClose').focus()};p('pClose').onclick=()=>overlay.hidden=true;overlay.onclick=e=>{if(e.target===overlay)overlay.hidden=true};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)overlay.hidden=true});
-  p('pConfirm').onclick=()=>{if(pay==='cash'&&remainingDue()-pendingDet()>.005){toast('Completa el importe a cobrar');return}overlay.hidden=true;savePurchase()};
+  p('pCharge').onclick=()=>{if(done){restartTab();return}if(!items.length)return;if(!p('customer').value.trim()){p('customer').focus();toast('Selecciona un cliente');return}overlay.hidden=false;activePayId=payments[0]?.id??null;keyBuffer=null;renderPayments();totals();methods();p('pClose').focus({preventScroll:true})};p('pClose').onclick=()=>overlay.hidden=true;overlay.onclick=e=>{if(e.target===overlay)overlay.hidden=true};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)overlay.hidden=true});
+  p('pConfirm').onclick=()=>{if(pay==='cash'&&remainingDue()-pendingDet()>.005){toast('Completa el importe a cobrar');return}savePurchase();if(!p('modalback').classList.contains('hidden'))overlay.hidden=true};
   }
 
   const demoNames=[['Arroz extra 1 kg',4.5],['Azúcar rubia 1 kg',4.2],['Aceite vegetal 1 L',8.9],['Fideos tallarín 500 g',3.6],['Leche evaporada 400 g',4.1],['Huevos 6 unidades',5.8],['Pan de molde',7.5],['Avena 500 g',4.6],['Atún en aceite 170 g',6.9],['Lentejas 500 g',4.3],['Frejol canario 500 g',5.4],['Harina sin preparar 1 kg',5.1],['Sal de mesa 1 kg',2.0],['Café instantáneo 50 g',8.7],['Té filtrante 25 sobres',3.8],['Galletas de soda',1.8],['Galletas de vainilla',1.5],['Chocolate 35 g',2.3],['Agua sin gas 625 ml',1.5],['Gaseosa 500 ml',2.5],['Jugo de durazno 300 ml',2.8],['Yogur fresa 1 L',8.2],['Mantequilla 200 g',8.5],['Queso fresco 250 g',7.9],['Papel higiénico 4 rollos',6.8],['Detergente 500 g',5.9],['Jabón de tocador',2.7],['Lavavajillas 300 g',4.4],['Servilletas 100 un.',3.2],['Pilas AA 2 un.',5.5]];
@@ -135,8 +213,28 @@ html body.pos-mode #pos #mobileRows .ord-mobile-detail input,html body.pos-mode 
   function pick(x){if(!x||done)return;let i=items.find(i=>i.sku===x.sku&&i.name===x.name&&!i.free&&num(i.price)===num(x.price)&&!num(i.discount));addedId=i?i.id:nextId;if(i){changeItem(i.id,'qty',num(i.qty)+1);render()}else addItem(x);beep()}
   function drawCatalog(){if(!enabled)return;let scroll=p('pGrid').scrollTop,a=products();p('pCount').textContent=a.length+' ítems';p('pGrid').innerHTML=a.map(x=>{let n=items.filter(i=>i.sku===x.sku&&i.name===x.name).reduce((a,i)=>a+num(i.qty),0);return '<button class="product '+(n?'sel':'')+'" data-product="'+catalog.indexOf(x)+'"><span class="photo">'+(x.image?'<img alt="" src="'+esc(x.image)+'">':ico(x.stock===null?'file':'box'))+'</span><span><strong>'+esc(x.name)+'</strong><small>'+esc(x.sku||'Sin código')+'</small></span><span class="price">'+money(x.price)+' <small>'+(x.stock===null?'Servicio':x.stock+' disp.')+'</small></span>'+(n?'<span class="qtybadge">'+n+'</span>':'')+'</button>'}).join('')+'<button class="product new" data-new><i>+</i><strong>Nuevo producto</strong><small>Agregar ítem</small></button>';p('pGrid').scrollTop=scroll;syncCatalogBadges()}
   function drawCart(){if(!enabled)return;let cart=p('pCart'),mobile=p('mobileRows');if(mobile.parentElement!==cart)return;mobile.inert=done;let current=addedId;addedId=null;if(current!=null){let row=mobile.querySelector('[data-item="'+current+'"]');if(row){row.classList.add('pos-recent');if(cart.clientHeight){let b=row.getBoundingClientRect(),v=cart.getBoundingClientRect();if(b.bottom>v.bottom)cart.scrollTop+=b.bottom-v.bottom+5;else if(b.top<v.top)cart.scrollTop-=v.top-b.top+5}}}drawCatalog();update()}
-  function update(){if(!enabled)return;let units=items.reduce((a,i)=>a+num(i.qty),0);p('pTitle').textContent=(tabs.find(t=>t.id===activeTab)?.name||'Venta actual')+' · '+items.length+' ítems / '+round(units)+' und.';p('pTestLoad').disabled=done;p('mobileRows').inert=done;p('pFields').inert=done;syncCatalogBadges();p('pReview').textContent=done?'Nueva venta':'Procesar venta · '+money(grand);p('pCharge').textContent=done?'Nueva venta':'Cobrar · '+money(grand);p('pReview').disabled=!items.length&&!done;p('pCharge').disabled=!items.length&&!done;p('pPayTotal').textContent=money(grand);if(!switching)drawTabs()}
-  function methods(){let a=paymentMethods().filter(x=>/^(Efectivo|Yape|Plin|Tarjeta|BCP)/.test(x));p('pMethods').innerHTML=a.map((m,n)=>'<button type="button" data-method="'+n+'" aria-pressed="'+String(pay==='cash'&&payments.length===1&&payments[0].method===m)+'">'+esc(m)+'</button>').join('');p('pMethods').onclick=e=>{let b=e.target.closest('[data-method]');if(!b)return;payment('cash');ensureFirstPayment();changePayment(payments[0].id,'method',a[Number(b.dataset.method)]);if(payments.length===1)fillPayment(payments[0].id);methods()}}
+  function update(){if(!enabled)return;let units=items.reduce((a,i)=>a+num(i.qty),0);p('pTitle').textContent=(tabs.find(t=>t.id===activeTab)?.name||'Venta actual')+' · '+items.length+' ítems / '+round(units)+' und.';p('pTestLoad').disabled=done;p('mobileRows').inert=done;p('pFields').inert=done;syncCatalogBadges();p('pReview').textContent=done?'Nueva venta':'Procesar venta · '+money(grand);p('pCharge').textContent=done?'Nueva venta':'Cobrar · '+money(grand);p('pReview').disabled=!items.length&&!done;p('pCharge').disabled=!items.length&&!done;p('pPayTotal').textContent=money(grand);if(!overlay.hidden)syncPay();if(!switching)drawTabs()}
+  function activePay(){if(pay!=='cash')return null;ensureFirstPayment();let x=payments.find(x=>x.id===activePayId)||payments[0];activePayId=x.id;return x}
+  function methodFamily(m){return m==='Efectivo'?'cash':m==='Yape'?'yape':m==='Plin'?'plin':m.startsWith('Tarjeta')?'card':/^(BCP|Interbank|BBVA)/.test(m)?'bank':'other'}
+  function methodIcon(m){let f=methodFamily(m);let path=f==='cash'?'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 10v4m12-4v4"/>':f==='card'?'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>':f==='yape'||f==='plin'?'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="m10 12 2 2 3-4M11 19h2"/>':f==='bank'?'<path d="m3 9 9-5 9 5H3zm2 10h14M7 10v7m5-7v7m5-7v7"/>':'<path d="M4 6h16M4 12h16M4 18h16"/>';return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>'}
+  function exactFor(x){let other=payments.filter(t=>t.id!==x.id).reduce((a,t)=>a+Math.max(0,num(t.amount)),0);return Math.max(0,round(ordinaryTarget()-usedCredit()-other))}
+  function payInput(x){return p('paymentRows').querySelector('[aria-label="Importe pago '+(payments.indexOf(x)+1)+'"]')}
+  function setAmount(x,v,buffer=null){if(!x)return;let amount=v===''?'':Math.max(0,Math.min(99999999.99,round(num(v))));keyBuffer=buffer;changePayment(x.id,'amount',amount);let el=payInput(x);if(el)el.value=amount;syncPay()}
+  function methods(){let a=paymentMethods();p('pMethods').innerHTML=a.map((m,n)=>'<button type="button" data-method="'+n+'" data-family="'+methodFamily(m)+'" aria-pressed="false">'+methodIcon(m)+'<span>'+esc(m)+'</span></button>').join('');p('pMethods').onclick=e=>{let b=e.target.closest('[data-method]'),x=activePay();if(!b||!x)return;let m=a[Number(b.dataset.method)];if(m!==x.method){changePayment(x.id,'method',m);keyBuffer=null}syncPay()};syncPay()}
+  function setupPay(){
+   p('pKeys').innerHTML=['1','2','3','4','5','6','7','8','9','.','0','back','clear'].map(k=>'<button type="button" data-key="'+k+'" '+(k==='clear'?'style="grid-column:1/-1"':'')+'>'+({'back':'⌫','clear':'Limpiar'}[k]||k)+'</button>').join('');
+   p('pKeys').onclick=e=>{let b=e.target.closest('[data-key]'),x=activePay();if(!b||!x)return;let k=b.dataset.key,v=keyBuffer??'';if(k==='clear')v='';else if(k==='back')v=(keyBuffer??String(x.amount||'')).slice(0,-1);else if(k==='.')v=v.includes('.')?v:(v||'0')+'.';else{if(v.includes('.')&&v.split('.')[1].length>=2)return;if(v.length>=11)return;v=(v==='0'?k:v+k)}setAmount(x,v,v)};
+   p('pBills').onclick=e=>{let b=e.target.closest('[data-bill]'),x=activePay();if(!b||!x)return;setAmount(x,b.dataset.bill==='exact'?exactFor(x):Number(b.dataset.bill));keyBuffer=null};
+   p('pKeyToggle').onclick=()=>{let on=p('pFast').classList.toggle('keys-open');p('pKeyToggle').setAttribute('aria-expanded',String(on));p('pKeyToggle').textContent=on?'Ocultar teclado ⌃':'Teclado numérico ⌄'};
+   p('pPayment').addEventListener('focusin',e=>{let row=e.target.closest('.payment-entry'),idx=[...p('paymentRows').children].indexOf(row);if(idx>=0){activePayId=payments[idx]?.id;keyBuffer=null;syncPay()}});
+   p('pPayment').addEventListener('click',e=>{let row=e.target.closest('.payment-entry'),idx=[...p('paymentRows').children].indexOf(row);if(idx>=0){if(activePayId!==payments[idx]?.id)keyBuffer=null;activePayId=payments[idx]?.id;syncPay()}});
+   p('pPayment').addEventListener('input',e=>{if(e.target.matches('.pay-amount input')){keyBuffer=null;syncPay()}});
+   p('pPayment').addEventListener('change',()=>{keyBuffer=null;syncPay()});
+  }
+  function syncPay(){if(!enabled||!overlay||overlay.hidden)return;let x=activePay(),plan=payPlan(),credit=pay==='credit',due=Math.max(0,round(plan.due-pendingDet()));p('pFast').classList.toggle('is-credit',credit);p('pPayNumbers').classList.toggle('credit',credit);p('pReceived').textContent=money(round(plan.received+plan.change));p('pChange').textContent=money(plan.change);p('pPending').textContent=money(credit?plan.due:due);p('pPendingLabel').textContent=credit?'Saldo por cobrar':'Falta cobrar';p('pPendingBox').classList.toggle('owing',due>.005);p('pPayHint').textContent=credit?'El saldo se registra como cuenta por cobrar.':plan.excess>0?'Excedente para saldo a favor: '+money(plan.excess):due>.005?'Puedes completar el saldo con otro medio de pago.':plan.change>0?'Entrega el vuelto en efectivo antes de confirmar.':'Cobro completo. Revisa y confirma la venta.';p('pConfirm').textContent=credit?'Revisar venta a crédito':'Revisar venta · '+money(grand);if(!x)return;let a=paymentMethods();p('pMethods').querySelectorAll('[data-method]').forEach(b=>b.setAttribute('aria-pressed',String(a[Number(b.dataset.method)]===x.method)));p('pActiveLabel').textContent='Cobro '+(payments.indexOf(x)+1)+' · '+(x.method||'Seleccionar medio');p('pActiveAmount').textContent=keyBuffer!==null?(val('currency')==='USD'?'US$ ':'S/ ')+(keyBuffer||'0'):money(x.amount);p('pExactHint').textContent='Importe exacto: '+money(exactFor(x));let den=val('currency')==='USD'?[1,5,10,20,50,100]:[5,10,20,50,100,200],exact=exactFor(x);let bills=x.method==='Efectivo'?den.filter(n=>n>=exact).slice(0,4):[];let html='<button type="button" data-bill="exact">Exacto</button>'+bills.map(n=>'<button type="button" data-bill="'+n+'">'+money(n).replace('.00','')+'</button>').join('');if(p('pBills').innerHTML!==html)p('pBills').innerHTML=html;[...p('paymentRows').children].forEach((row,i)=>row.classList.toggle('pos-pay-selected',payments[i]?.id===x.id))}
+  const oldPayPlan=payPlan;payPlan=function(){if(!enabled||pay!=='cash'||payments.length<2)return oldPayPlan.apply(this,arguments);let original=payments;payments=[...original.filter(x=>x.method!=='Efectivo'),...original.filter(x=>x.method==='Efectivo')];try{return oldPayPlan.apply(this,arguments)}finally{payments=original}};
+  const oldAddPayment=addPayment;addPayment=function(){if(!enabled||!overlay||overlay.hidden)return oldAddPayment.apply(this,arguments);if(pay!=='cash')return;payments.forEach(x=>x.autoAmount=false);let x=payments.find(x=>!startedPayment(x));if(!x){x={...blankPayment(),autoAmount:false,amount:''};payments.push(x)}x.autoAmount=false;activePayId=x.id;keyBuffer=null;x.amount=exactFor(x)||'';renderPayments();totals();payInput(x)?.focus({preventScroll:true});syncPay();payInput(x)?.scrollIntoView({block:'nearest'})};
+
 
   function companyKey(){try{return parent.OrdenPOS.company()}catch{return "local"}}
   function setupWorkspace(){
@@ -193,7 +291,7 @@ html body.pos-mode #pos #mobileRows .ord-mobile-detail input,html body.pos-mode 
  market=lr(market,"$('storageApp')?.addEventListener","$('posApp')?.addEventListener('click',()=>{$('posActivate').textContent=parent.OrdenPOS.enabled()?'Abrir Punto de venta':'Activar módulo';$('posDisable').hidden=!parent.OrdenPOS.enabled();$('posDetail').showModal()});$('storageApp')?.addEventListener");
  market=lr(market,"$('q').oninput=render;","$('posActivate').onclick=()=>{parent.OrdenPOS.enable(true);$('posDetail').close();parent.OrdenShow('pos')};$('posDisable').onclick=()=>{parent.OrdenPOS.enable(false);$('posDetail').close();render()};window.addEventListener('orden-pos-change',render);$('q').oninput=render;");
  const enc=x=>JSON.stringify(x).replace(/</g,'\\u003c');for(const k of ['venta','marketplace'])rep('"'+k+'":'+enc(v[k]),'"'+k+'":'+enc(k==='venta'?sale:market));
- rep('const routeMeta={"almacenamiento"','const routeMeta={"pos":["Punto de venta","Nueva venta · POS","V3"],"almacenamiento"');
+ rep('const routeMeta={"almacenamiento"','const routeMeta={"pos":["Punto de venta","Nueva venta · POS","V4"],"almacenamiento"');
  rep("function frameKey(k){if(k==='gastos'","function frameKey(k){if(k==='pos')return 'venta';if(k==='gastos'");
  rep('function show(key){if(key==="almacenamiento"','function show(key){if(key==="pos"&&!window.OrdenPOS?.enabled())key="marketplace";if(key==="almacenamiento"');
  rep("function ordenHasStock(key){return ['venta',","function ordenHasStock(key){return ['pos','venta',");
@@ -204,9 +302,9 @@ html body.pos-mode #pos #mobileRows .ord-mobile-detail input,html body.pos-mode 
  rep('<div class="navgroup" id="storageNav"',nav+'<div class="navgroup" id="storageNav"');
  const host=`window.OrdenPOS=(()=>{const cache={};const key=()=> 'orden.pos.enabled.'+active;function enabled(){try{return (localStorage.getItem(key())??cache[key()])==='true'}catch{return cache[key()]==='true'}}function refresh(){document.getElementById('posNav').hidden=!enabled();for(const f of Object.values(frames)){try{f.contentWindow.dispatchEvent(new f.contentWindow.Event('orden-pos-change'))}catch{}}if(!enabled()&&currentRoute==='pos')show('marketplace')}function enable(on){cache[key()]=String(on);try{localStorage.setItem(key(),String(on))}catch{}refresh()}let prev=active;new MutationObserver(()=>{if(prev!==active){prev=active;refresh()}}).observe(document.getElementById('headerName'),{childList:true,subtree:true,characterData:true});return {enabled,enable,refresh,company:()=>String(active)}})();window.OrdenPOS.refresh();`;
  rep('})();restoreRoute();</script><button id="oa-launch"','})();'+host+'restoreRoute();</script><button id="oa-launch"');
- s=s.replaceAll('V71.77','V71.80').replaceAll('v71.77','v71.80');
+ s=s.replaceAll('V71.77','V71.81').replaceAll('v71.77','v71.81');
  const nl=s.split('\n').find(x=>x.startsWith('const views=')),a=JSON.parse(nl.slice(12,nl.lastIndexOf('};')+1));for(const k of Object.keys(v))if(k!=='venta'&&k!=='marketplace'&&v[k]!==a[k])throw Error('Cambio inesperado '+k);
  if(Object.keys(v).length!==Object.keys(a).length||!a.venta.includes('OrdenSetPOS')||!a.marketplace.includes('posActivate'))throw Error('Validación POS');
  return s;
 }
-const out=path.resolve('dist');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});for(const name of fs.readdirSync('.')){if(['dist','.git','.vercel','node_modules','pos-build.cjs','vercel.json'].includes(name))continue;fs.cpSync(name,path.join(out,name),{recursive:true});}fs.writeFileSync(path.join(out,'index.html'),patchPOS(fs.readFileSync('index.html','utf8')));console.log('Orden V71.80 POS: 41 vistas previas conservadas');
+const out=path.resolve('dist');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});for(const name of fs.readdirSync('.')){if(['dist','.git','.vercel','node_modules','pos-build.cjs','vercel.json'].includes(name))continue;fs.cpSync(name,path.join(out,name),{recursive:true});}fs.writeFileSync(path.join(out,'index.html'),patchPOS(fs.readFileSync('index.html','utf8')));console.log('Orden V71.81 POS: 41 vistas previas conservadas');
