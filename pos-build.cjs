@@ -307,4 +307,103 @@ html body.pos-mode #pos #mobileRows .ord-mobile-detail input,html body.pos-mode 
  if(Object.keys(v).length!==Object.keys(a).length||!a.venta.includes('OrdenSetPOS')||!a.marketplace.includes('posActivate'))throw Error('Validación POS');
  return s;
 }
-const out=path.resolve('dist');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});for(const name of fs.readdirSync('.')){if(['dist','.git','.vercel','node_modules','pos-build.cjs','vercel.json'].includes(name))continue;fs.cpSync(name,path.join(out,name),{recursive:true});}fs.writeFileSync(path.join(out,'index.html'),patchPOS(fs.readFileSync('index.html','utf8')));console.log('Orden V71.81 POS: 41 vistas previas conservadas');
+
+function patchKardex(s){
+ const line=s.split('\n').find(x=>x.startsWith('const views='));
+ const v=JSON.parse(line.slice(12,line.lastIndexOf('};')+1));
+ const enc=x=>JSON.stringify(x).replace(/</g,'\\u003c');
+ const replaceView=(k,h)=>{const a='"'+k+'":'+enc(v[k]);if(!s.includes(a))throw Error('Kardex: vista no encontrada '+k);s=s.replace(a,()=> '"'+k+'":'+enc(h));};
+ const swap=(h,a,b)=>{if(!h.includes(a))throw Error('Kardex: ancla no encontrada '+a.slice(0,70));return h.replace(a,()=>b)};
+ const routes=['documentos','compras-lista','transferencias-lista','ajustes-lista','ordenes-lista'];
+ const listAPI=String(function(){
+   window.OrdenKardexDocument={
+     find(ref){
+       const hits=docs.filter(d=>String(d.no||'').trim().toUpperCase()===String(ref.no||'').trim().toUpperCase()&&(!ref.date||d.date===ref.date));
+       return hits.length===1?hits[0].id:null;
+     },
+     open(id){if(!getDoc(id))return false;preview(id);return !document.getElementById('overlay').hidden;}
+   };
+ });
+ const apiCode='('+listAPI+')();';
+ for(const k of routes){
+   const h=v[k];
+   if(!h.includes('function getDoc(id)')||!h.includes('id="overlay"')||!h.includes('function preview('))throw Error('Kardex: modal original no encontrado '+k);
+   replaceView(k,swap(h,'</body></html>','<script id="ordenKardexDocumentV14">'+apiCode+'</script></body></html>'));
+ }
+ let h=v.kardex;
+ const start=h.indexOf('function detail(r){'),end=h.indexOf('\nfunction close()',start);
+ if(start<0||end<0)throw Error('Kardex: detalle anterior no encontrado');
+ h=h.slice(0,start)+"function detail(r){if(r&&parent!==window)parent.OrdenKardexOpen?.(r)}"+h.slice(end);
+ h=swap(h,"const originalDetail=detail;detail=function(r){if(!r)return;selectedId=r.id;document.querySelectorAll('#rows tr[data-id]').forEach(tr=>tr.classList.toggle('selected',+tr.dataset.id===r.id));originalDetail(r)};","const originalDetail=detail;detail=function(r){if(r)originalDetail(r)};");
+ // A single explicitly linked demo movement, using the existing sales document and its actual date/contact.
+ h=swap(h,"['2026-11-27','Venta','F001-861','PED-061','Textiles del Sur'","['2026-11-27','Venta','F001-173','PED-061','Comercial Norte S.A.C.'");
+ h=h.replaceAll('Kardex · Orden | V13','Kardex · Orden | V14');
+ replaceView('kardex',h);
+ const host=String(function(){
+   const mapping={Compra:'compras-lista',Venta:'documentos',Bonificación:'documentos','Nota de crédito':'documentos',Devolución:'documentos',Traslado:'transferencias-lista',Transferencia:'transferencias-lista',Ajuste:'ajustes-lista',Merma:'ajustes-lista',Publicidad:'ajustes-lista','Orden de compra':'ordenes-lista'};
+   let pending=0, session=null;
+   function close(){
+     pending++;
+     if(!session)return;
+     const x=session;session=null;x.observer?.disconnect();
+     x.doc.documentElement.removeAttribute('data-orden-kardex-modal');
+     x.style.remove();
+     x.frame.style.cssText=x.oldStyle;
+     x.frame.hidden=currentRoute!==x.key;
+     x.source.inert=x.oldInert;
+     if(currentRoute==='kardex'){x.source.contentWindow.focus();x.focus?.focus?.({preventScroll:true});}
+   }
+   function ready(key){
+     let f=frames[key];
+     if(!f){
+       f=document.createElement('iframe');f.title=key;f.hidden=true;frames[key]=f;
+       f.addEventListener('load',()=>{f.dataset.ready='1';try{f.contentDocument.addEventListener('pointerdown',stopPeek)}catch{}});
+       f.srcdoc=ordenDockFrameHtml(key);document.getElementById('views').append(f);
+     }
+     return new Promise(resolve=>onReady(f,()=>resolve(f)));
+   }
+   window.OrdenKardexOpen=async function(r){
+     if(currentRoute!=='kardex'||session||!r)return;
+     const key=mapping[r.type],no=String(r.doc||'').trim();
+     if(!key||!no||no==='—'||no==='####')return;
+     const token=++pending, company=active;
+     try{
+       const f=await ready(key);
+       if(token!==pending||currentRoute!=='kardex'||company!==active||session)return;
+       const w=f.contentWindow,doc=f.contentDocument,api=w.OrdenKardexDocument;
+       if(!api)return;
+       const id=api.find({no,date:r.date});
+       if(id===null)return;
+       const source=frames.kardex,overlay=doc.getElementById('overlay');
+       if(!source||!overlay||!overlay.hidden)return;
+       const style=doc.createElement('style');
+       style.textContent='html[data-orden-kardex-modal],html[data-orden-kardex-modal] body{background:transparent!important}html[data-orden-kardex-modal] body>.shell{visibility:hidden!important;pointer-events:none!important}';
+       doc.head.append(style);doc.documentElement.setAttribute('data-orden-kardex-modal','');
+       session={key,frame:f,doc,source,style,oldStyle:f.style.cssText,oldInert:source.inert,focus:source.contentDocument.activeElement};
+       source.inert=true;
+       f.style.cssText+=';position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:19!important;background:transparent!important;';
+       f.hidden=false;
+       if(!api.open(id)){close();return;}
+       const observer=new MutationObserver(()=>{if(overlay.hidden||f.hidden||currentRoute!=='kardex'||company!==active)close()});
+       session.observer=observer;observer.observe(overlay,{attributes:true,attributeFilter:['hidden']});observer.observe(f,{attributes:true,attributeFilter:['hidden']});
+       w.focus();doc.querySelector('#dialog .dialog-head button')?.focus({preventScroll:true});
+     }catch(err){close();console.warn('Kardex: no se pudo abrir el documento vinculado',err)}
+   };
+   window.addEventListener('hashchange',()=>{if(currentRoute!=='kardex')close()});
+   window.addEventListener('popstate',()=>{if(currentRoute!=='kardex')close()});
+   new MutationObserver(()=>{if(session&&currentRoute!=='kardex')close()}).observe(document.getElementById('views'),{subtree:true,attributes:true,attributeFilter:['hidden']});
+ });
+ const hostCode='('+host+')();';
+ const vm=require('node:vm');new vm.Script(apiCode);new vm.Script(hostCode);
+ const tail=s.lastIndexOf('</body></html>');if(tail<0)throw Error('Kardex: cierre HTML no encontrado');
+ s=s.slice(0,tail)+'<script id="ordenKardexHostV14">'+hostCode+'</script>'+s.slice(tail);
+ s=swap(s,'"kardex":["Productos","Kardex","V13"]','"kardex":["Productos","Kardex","V14"]');
+ s=swap(s,'data-view="kardex" title="Kardex"><span class="navsublabel">Kardex</span><small>V13</small>','data-view="kardex" title="Kardex"><span class="navsublabel">Kardex</span><small>V14</small>');
+ s=s.replaceAll('V71.81','V71.82').replaceAll('v71.81','v71.82');
+ const finalLine=s.split('\n').find(x=>x.startsWith('const views='));
+ const next=JSON.parse(finalLine.slice(12,finalLine.lastIndexOf('};')+1));
+ for(const k of Object.keys(v)){if(k!=='kardex'&&!routes.includes(k)&&next[k]!==v[k])throw Error('Kardex: cambio inesperado '+k)}
+ return s;
+}
+
+const out=path.resolve('dist');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});for(const name of fs.readdirSync('.')){if(['dist','.git','.vercel','node_modules','pos-build.cjs','vercel.json'].includes(name))continue;fs.cpSync(name,path.join(out,name),{recursive:true});}fs.writeFileSync(path.join(out,'index.html'),patchKardex(patchPOS(fs.readFileSync('index.html','utf8'))));console.log('Orden V71.82: Kardex conectado a los modales existentes; POS conservado');
