@@ -222,6 +222,22 @@ html body.pos-mode #pos #mobileRows .ord-mobile-detail input,html body.pos-mode 
 #pos .po .fields .customer #ordenNewClient:hover{background:#e2edff;border-color:#a7c1ed;filter:none}
 #pos .po .fields .customer .inputwrap input{width:100%;flex:1;min-width:0;padding:0 8px}
 #pos .po .fields .doctype label{min-height:20px;display:flex;align-items:center;margin:0}
+/* POS: catálogo limpio, sin existencias visibles, con tarjetas uniformes */
+#pos .pg{grid-template-columns:repeat(auto-fill,minmax(min(100%,146px),1fr));gap:9px;padding:9px;background:#f6f7fb}
+#pos .pg:not(.list) .product{display:grid;grid-template-rows:64px minmax(46px,auto) auto;align-content:start;min-height:145px;padding:8px;gap:5px;border:1px solid #e7e9ee;border-radius:10px;box-shadow:none}
+#pos .pg:not(.list) .product .photo{height:64px;min-height:64px;width:100%;background:#f3f4f7;border-radius:7px}
+#pos .pg:not(.list) .product .photo svg{width:26px;height:26px;color:#a1adbb}
+#pos .product .photo img{object-fit:contain}
+#pos .product .product-info{min-width:0;display:block}
+#pos .product .product-info strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12px;line-height:1.35;font-weight:600;color:#252b33}
+#pos .product .product-info small{margin-top:2px;color:#8c96a4;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+#pos .product .price{display:block;white-space:nowrap;font-size:14px;line-height:1.3;font-weight:700;color:#202630;margin-top:0}
+#pos .pg:not(.list) .product.new{display:flex;align-items:center;justify-content:center;gap:6px;border-style:dashed;min-height:145px}
+#pos .pg.list .product{min-height:64px;gap:10px;padding:7px 10px;border-color:#e7e9ee}
+#pos .pg.list .product .product-info{flex:1}
+#pos .pg.list .product .price{margin-left:auto;flex:none}
+@media(hover:hover) and (pointer:fine){#pos .pg .product:hover{border-color:#a9c2e9;background:#fafdff;box-shadow:0 2px 8px #2563eb12}}
+@media(max-width:700px){#pos .pg{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:7px}#pos .pg:not(.list) .product{padding:7px}}
 </style>`;
  function pos(){
   const p=id=>document.getElementById(id),q=s=>document.querySelector(s);let root,overlay,enabled=false,filter='all',barcode=false,list=false,moves=[],done=false,tabs=[],activeTab=0,sequence=0,blankFields=null,normalState=null,workspaceCompany="",switching=false,splitRatio=.70,soundOn=true,soundCtx=null,addedId=null,demoInserted=false,activePayId=null,keyBuffer=null;
@@ -252,7 +268,7 @@ html body.pos-mode #pos #mobileRows .ord-mobile-detail input,html body.pos-mode 
 
   function products(){let term=normalizeCatalog(p('pSearch').value);return catalog.filter(x=>(filter==='all'||(filter==='service'?x.stock===null:x.stock!==null))&&(!term||(barcode?[x.sku,x.ean,x.barcode].some(v=>v!=null&&normalizeCatalog(v).includes(term)):term.split(/\s+/).every(t=>normalizeCatalog(x.name+' '+x.sku).includes(t)))))}
   function pick(x){if(!x||done)return;let i=items.find(i=>i.sku===x.sku&&i.name===x.name&&!i.free&&num(i.price)===num(x.price)&&!num(i.discount));addedId=i?i.id:nextId;if(i){beep();changeItem(i.id,'qty',num(i.qty)+1);render()}else addItem(x);p('pGrid').querySelector('[data-product="'+catalog.indexOf(x)+'"]')?.classList.add('pos-picked')}
-  function drawCatalog(){if(!enabled)return;let scroll=p('pGrid').scrollTop,a=products();p('pCount').textContent=a.length+' ítems';p('pGrid').innerHTML=a.map(x=>{return '<button class="product" data-product="'+catalog.indexOf(x)+'"><span class="photo">'+(x.image?'<img alt="" src="'+esc(x.image)+'">':ico(x.stock===null?'file':'box'))+'</span><span><strong>'+esc(x.name)+'</strong><small>'+esc(x.sku||'Sin código')+'</small></span><span class="price">'+money(x.price)+' <small>'+(x.stock===null?'Servicio':x.stock+' disp.')+'</small></span>'+'</button>'}).join('')+'<button class="product new" data-new><i>+</i><strong>Nuevo producto</strong><small>Agregar ítem</small></button>';p('pGrid').scrollTop=scroll;syncCatalogBadges()}
+  function drawCatalog(){if(!enabled)return;let scroll=p('pGrid').scrollTop,a=products();p('pCount').textContent=a.length+' ítems';p('pGrid').innerHTML=a.map(x=>{return '<button class="product" data-product="'+catalog.indexOf(x)+'"><span class="photo">'+(x.image?'<img alt="" src="'+esc(x.image)+'">':ico(x.stock===null?'file':'box'))+'</span><span class="product-info" title="'+esc(x.name)+'"><strong>'+esc(x.name)+'</strong><small>'+esc(x.sku||'Sin código')+'</small></span><span class="price">'+money(x.price)+'</span>'+'</button>'}).join('')+'<button class="product new" data-new><i>+</i><strong>Nuevo producto</strong><small>Agregar ítem</small></button>';p('pGrid').scrollTop=scroll;syncCatalogBadges()}
   function drawCart(){if(!enabled)return;let cart=p('pCart'),mobile=p('mobileRows');if(mobile.parentElement!==cart)return;mobile.inert=done;if(!items.length){mobile.innerHTML='<div class="pos-empty"><span class="pos-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l2.5 12h11l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></span><strong>Tu venta está vacía</strong><small>Selecciona un producto o escanea su código.</small></div>'}let current=addedId;addedId=null;if(current!=null){let row=mobile.querySelector('[data-item="'+current+'"]');if(row){row.classList.add('pos-recent');if(cart.clientHeight){let b=row.getBoundingClientRect(),v=cart.getBoundingClientRect();if(b.bottom>v.bottom)cart.scrollTop+=b.bottom-v.bottom+5;else if(b.top<v.top)cart.scrollTop-=v.top-b.top+5}}}drawCatalog();update()}
   function update(){if(!enabled)return;let units=items.reduce((a,i)=>a+num(i.qty),0);p('pTitle').textContent=(tabs.find(t=>t.id===activeTab)?.name||'Venta actual')+' · '+items.length+' ítems / '+round(units)+' und.';p('pTestLoad').disabled=done;p('mobileRows').inert=done;p('pFields').inert=done;syncCatalogBadges();p('pReview').textContent=done?'Nueva venta':'Procesar venta · '+money(grand);p('pCharge').textContent=done?'Nueva venta':'Cobrar · '+money(grand);p('pReview').disabled=!items.length&&!done;p('pCharge').disabled=!items.length&&!done;p('pPayTotal').textContent=money(grand);if(!overlay.hidden)syncPay();if(!switching)drawTabs()}
   function activePay(){if(pay!=='cash')return null;ensureFirstPayment();let x=payments.find(x=>x.id===activePayId)||payments[0];activePayId=x.id;return x}
@@ -331,7 +347,7 @@ html body.pos-mode #pos #mobileRows .ord-mobile-detail input,html body.pos-mode 
  market=lr(market,"$('storageApp')?.addEventListener","$('posApp')?.addEventListener('click',()=>{$('posActivate').textContent=parent.OrdenPOS.enabled()?'Abrir Punto de venta':'Activar módulo';$('posDisable').hidden=!parent.OrdenPOS.enabled();$('posDetail').showModal()});$('storageApp')?.addEventListener");
  market=lr(market,"$('q').oninput=render;","$('posActivate').onclick=()=>{parent.OrdenPOS.enable(true);$('posDetail').close();parent.OrdenShow('pos')};$('posDisable').onclick=()=>{parent.OrdenPOS.enable(false);$('posDetail').close();render()};window.addEventListener('orden-pos-change',render);$('q').oninput=render;");
  const enc=x=>JSON.stringify(x).replace(/</g,'\\u003c');for(const k of ['venta','marketplace'])rep('"'+k+'":'+enc(v[k]),'"'+k+'":'+enc(k==='venta'?sale:market));
- rep('const routeMeta={"almacenamiento"','const routeMeta={"pos":["Punto de venta","Nueva venta · POS","V7"],"almacenamiento"');
+ rep('const routeMeta={"almacenamiento"','const routeMeta={"pos":["Punto de venta","Nueva venta · POS","V8"],"almacenamiento"');
  rep("function frameKey(k){if(k==='gastos'","function frameKey(k){if(k==='pos')return 'venta';if(k==='gastos'");
  rep('function show(key){if(key==="almacenamiento"','function show(key){if(key==="pos"&&!window.OrdenPOS?.enabled())key="marketplace";if(key==="almacenamiento"');
  rep("function ordenHasStock(key){return ['venta',","function ordenHasStock(key){return ['pos','venta',");
@@ -443,8 +459,8 @@ function patchKardex(s){
  const finalLine=s.split('\n').find(x=>x.startsWith('const views='));
  const next=JSON.parse(finalLine.slice(12,finalLine.lastIndexOf('};')+1));
  for(const k of Object.keys(v)){if(k!=='kardex'&&!routes.includes(k)&&next[k]!==v[k])throw Error('Kardex: cambio inesperado '+k)}
- s=s.replaceAll('V71.81','V71.88').replaceAll('v71.81','v71.88');
+ s=s.replaceAll('V71.81','V71.89').replaceAll('v71.81','v71.89');
  return s;
 }
 
-const out=path.resolve('dist');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});for(const name of fs.readdirSync('.')){if(['dist','.git','.vercel','node_modules','pos-build.cjs','vercel.json'].includes(name))continue;fs.cpSync(name,path.join(out,name),{recursive:true});}fs.writeFileSync(path.join(out,'index.html'),patchKardex(patchPOS(fs.readFileSync('index.html','utf8'))));console.log('Orden V71.88: retirar Vista normal del POS; resto conservado');
+const out=path.resolve('dist');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});for(const name of fs.readdirSync('.')){if(['dist','.git','.vercel','node_modules','pos-build.cjs','vercel.json'].includes(name))continue;fs.cpSync(name,path.join(out,name),{recursive:true});}fs.writeFileSync(path.join(out,'index.html'),patchKardex(patchPOS(fs.readFileSync('index.html','utf8'))));console.log('Orden V71.89: catálogo limpio, sin stock visible y tarjetas uniformes');
