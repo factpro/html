@@ -337,7 +337,8 @@ function patchKardex(s){
  h=swap(h,"const originalDetail=detail;detail=function(r){if(!r)return;selectedId=r.id;document.querySelectorAll('#rows tr[data-id]').forEach(tr=>tr.classList.toggle('selected',+tr.dataset.id===r.id));originalDetail(r)};","const originalDetail=detail;detail=function(r){if(r)originalDetail(r)};");
  // A single explicitly linked demo movement, using the existing sales document and its actual date/contact.
  h=swap(h,"['2026-11-27','Venta','F001-861','PED-061','Textiles del Sur'","['2026-11-27','Venta','F001-173','PED-061','Comercial Norte S.A.C.'");
- h=h.replaceAll('Kardex · Orden | V13','Kardex · Orden | V14');
+ h=h.replaceAll('Kardex · Orden | V13','Kardex · Orden | V15');
+ h=swap(h,'</body></html>',"<style id=\"ordenKardexStickyV15\">\n/* The two header tiers must always paint above frozen body and footer cells. */\n#ledgerPanel #ledgerTable thead tr:first-child th{top:0;z-index:14}\n#ledgerPanel #ledgerTable thead tr:nth-child(2) th{top:var(--orden-kardex-header-height,32px);z-index:12}\n#ledgerPanel #ledgerTable thead tr:nth-child(2) th.fixed-cell{z-index:13}\n#ledgerPanel #ledgerTable tbody td:not(.fixed-cell){position:static;left:auto}\n#ledgerPanel #ledgerTable tbody td.fixed-cell{top:auto;bottom:auto;z-index:2}\n#ledgerPanel #ledgerTable tfoot td{z-index:3}\n#ledgerPanel #ledgerTable tfoot td.fixed-cell{z-index:4}\n</style><script id=\"ordenKardexStickyScriptV15\">(function(){\n const table=document.getElementById('ledgerTable'),row=table.tHead.rows[0];\n function sync(){const h=row.getBoundingClientRect().height;if(h>0)table.style.setProperty('--orden-kardex-header-height',h+'px')}\n if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(sync);ro.observe(row)}\n window.addEventListener('resize',sync);sync();\n})();</script>"+'</body></html>');
  replaceView('kardex',h);
  const host=String(function(){
    const mapping={Compra:'compras-lista',Venta:'documentos',Bonificación:'documentos','Nota de crédito':'documentos',Devolución:'documentos',Traslado:'transferencias-lista',Transferencia:'transferencias-lista',Ajuste:'ajustes-lista',Merma:'ajustes-lista',Publicidad:'ajustes-lista','Orden de compra':'ordenes-lista'};
@@ -397,13 +398,13 @@ function patchKardex(s){
  const vm=require('node:vm');new vm.Script(apiCode);new vm.Script(hostCode);
  const tail=s.lastIndexOf('</body></html>');if(tail<0)throw Error('Kardex: cierre HTML no encontrado');
  s=s.slice(0,tail)+'<script id="ordenKardexHostV14">'+hostCode+'</script>'+s.slice(tail);
- s=swap(s,'"kardex":["Productos","Kardex","V13"]','"kardex":["Productos","Kardex","V14"]');
- s=swap(s,'data-view="kardex" title="Kardex"><span class="navsublabel">Kardex</span><small>V13</small>','data-view="kardex" title="Kardex"><span class="navsublabel">Kardex</span><small>V14</small>');
+ s=swap(s,'"kardex":["Productos","Kardex","V13"]','"kardex":["Productos","Kardex","V15"]');
+ s=swap(s,'data-view="kardex" title="Kardex"><span class="navsublabel">Kardex</span><small>V13</small>','data-view="kardex" title="Kardex"><span class="navsublabel">Kardex</span><small>V15</small>');
  const finalLine=s.split('\n').find(x=>x.startsWith('const views='));
  const next=JSON.parse(finalLine.slice(12,finalLine.lastIndexOf('};')+1));
  for(const k of Object.keys(v)){if(k!=='kardex'&&!routes.includes(k)&&next[k]!==v[k])throw Error('Kardex: cambio inesperado '+k)}
- s=s.replaceAll('V71.81','V71.82').replaceAll('v71.81','v71.82');
+ s=s.replaceAll('V71.81','V71.83').replaceAll('v71.81','v71.83');
  return s;
 }
 
-const out=path.resolve('dist');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});for(const name of fs.readdirSync('.')){if(['dist','.git','.vercel','node_modules','pos-build.cjs','vercel.json'].includes(name))continue;fs.cpSync(name,path.join(out,name),{recursive:true});}fs.writeFileSync(path.join(out,'index.html'),patchKardex(patchPOS(fs.readFileSync('index.html','utf8'))));console.log('Orden V71.82: Kardex conectado a los modales existentes; POS conservado');
+const out=path.resolve('dist');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});for(const name of fs.readdirSync('.')){if(['dist','.git','.vercel','node_modules','pos-build.cjs','vercel.json'].includes(name))continue;fs.cpSync(name,path.join(out,name),{recursive:true});}fs.writeFileSync(path.join(out,'index.html'),patchKardex(patchPOS(fs.readFileSync('index.html','utf8'))));console.log('Orden V71.83: Kardex conectado a los modales existentes; POS conservado');
