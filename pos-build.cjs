@@ -211,6 +211,17 @@ html body.pos-mode #pos #mobileRows .ord-mobile-detail input,html body.pos-mode 
 #pos .product.pos-picked{animation:posPicked .35s ease-out}
 @keyframes posPicked{0%{background:#eaf1ff;border-color:#8caee9;box-shadow:0 0 0 2px #dbe9ff}100%{background:#fff;border-color:#e3e6eb;box-shadow:none}}
 @media(prefers-reduced-motion:reduce){#pos .product.pos-picked{animation:none}#posPay .quick button,#pos .ptabnew{transition:none}}
+/* POS: documento y cliente, sin selector de serie ni acceso a movimientos */
+#pos .po .fields{grid-template-columns:minmax(104px,.8fr) minmax(0,1.2fr);gap:8px;align-items:end}
+#pos .po .fields .customer{grid-column:auto;min-width:0}
+#pos .po .fields .customer .fieldlabel{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:4px;min-height:20px}
+#pos .po .fields .customer .fieldlabel label{margin:0;min-width:0}
+#pos .po .fields .customer #ordenClientMoves,#pos .po .fields .customer .inputwrap>button{display:none!important}
+#pos .po .fields .customer .orden-client-actions{flex:none}
+#pos .po .fields .customer #ordenNewClient{display:inline-flex;align-items:center;justify-content:center;min-height:22px;padding:2px 8px;border:1px solid #d5e2f5;border-radius:6px;background:#edf3ff;color:#245ea8;font-size:11px;font-weight:650;line-height:1.2;white-space:nowrap}
+#pos .po .fields .customer #ordenNewClient:hover{background:#e2edff;border-color:#a7c1ed;filter:none}
+#pos .po .fields .customer .inputwrap input{width:100%;flex:1;min-width:0;padding:0 8px}
+#pos .po .fields .doctype label{min-height:20px;display:flex;align-items:center;margin:0}
 </style>`;
  function pos(){
   const p=id=>document.getElementById(id),q=s=>document.querySelector(s);let root,overlay,enabled=false,filter='all',barcode=false,list=false,moves=[],done=false,tabs=[],activeTab=0,sequence=0,blankFields=null,normalState=null,workspaceCompany="",switching=false,splitRatio=.70,soundOn=true,soundCtx=null,addedId=null,demoInserted=false,activePayId=null,keyBuffer=null;
@@ -308,7 +319,7 @@ html body.pos-mode #pos #mobileRows .ord-mobile-detail input,html body.pos-mode 
   const oldAddItem=addItem;addItem=function(){if(enabled&&!done)beep();let r=oldAddItem.apply(this,arguments);return r};
   const oldRender=render;render=function(){let r=oldRender.apply(this,arguments);drawCart();return r};const oldTotals=totals;totals=function(){let r=oldTotals.apply(this,arguments);update();return r};const oldCommit=commitDemoSale;commitDemoSale=function(){let was=demoSaleSaved,r=oldCommit.apply(this,arguments);if(enabled&&!was&&demoSaleSaved){done=true;update()}return r};
   function posAddLabel(on){let b=document.querySelector('.payment-list-head.cash-only button.pay-add');if(!b)return;let label=[...b.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(label)label.textContent=on?' Agregar pago':' Agregar cobro';b.title=on?'Añade otro importe y método de pago':'';}
-  window.OrdenSetPOS=function(on){if(on===enabled)return;if(on){mount();normalState=capture();enabled=true;document.body.classList.add('pos-mode');root.hidden=false;addDemoCatalog();move(q('.purchase-sheet .sales-fields .doctype'),p('pFields'));move(p('series').closest('.field'),p('pFields'));move(q('.purchase-sheet .sales-fields .customer'),p('pFields'));move(p('mobileRows'),p('pCart'));move(q('.summary-panel'),p('pSummary'));move(q('.payment-panel'),p('pPayment'));posAddLabel(true);if(!p('customer').value.trim()){p('customer').value='Cliente varios';p('customer').dispatchEvent(new Event('input',{bubbles:true}))}let key=companyKey();if(key!==workspaceCompany){tabs=[];activeTab=0;sequence=0;workspaceCompany=key}if(!tabs.length){let t=newTab(emptyState());activeTab=t.id}restoreState(tabs.find(t=>t.id===activeTab).state);drawCart();totals()}else{remember();overlay.hidden=true;posAddLabel(false);p('mobileRows').inert=false;p('pFields').inert=false;removeDemoCatalog();for(let [el,marker] of moves)marker.replaceWith(el);moves=[];enabled=false;document.body.classList.remove('pos-mode');root.hidden=true;root.classList.remove('review');if(normalState)restoreState(normalState);render()}};window.addEventListener('orden-pos-change',()=>{if(enabled&&workspaceCompany!==companyKey()){tabs=[];sequence=0;workspaceCompany=companyKey();let t=newTab(emptyState());activeTab=t.id;normalState=emptyState();restoreState(t.state)}});
+  window.OrdenSetPOS=function(on){if(on===enabled)return;if(on){mount();normalState=capture();enabled=true;document.body.classList.add('pos-mode');root.hidden=false;addDemoCatalog();move(q('.purchase-sheet .sales-fields .doctype'),p('pFields'));move(q('.purchase-sheet .sales-fields .customer'),p('pFields'));move(p('mobileRows'),p('pCart'));move(q('.summary-panel'),p('pSummary'));move(q('.payment-panel'),p('pPayment'));posAddLabel(true);if(!p('customer').value.trim()){p('customer').value='Cliente varios';p('customer').dispatchEvent(new Event('input',{bubbles:true}))}let key=companyKey();if(key!==workspaceCompany){tabs=[];activeTab=0;sequence=0;workspaceCompany=key}if(!tabs.length){let t=newTab(emptyState());activeTab=t.id}restoreState(tabs.find(t=>t.id===activeTab).state);drawCart();totals()}else{remember();overlay.hidden=true;posAddLabel(false);p('mobileRows').inert=false;p('pFields').inert=false;removeDemoCatalog();for(let [el,marker] of moves)marker.replaceWith(el);moves=[];enabled=false;document.body.classList.remove('pos-mode');root.hidden=true;root.classList.remove('review');if(normalState)restoreState(normalState);render()}};window.addEventListener('orden-pos-change',()=>{if(enabled&&workspaceCompany!==companyKey()){tabs=[];sequence=0;workspaceCompany=companyKey();let t=newTab(emptyState());activeTab=t.id;normalState=emptyState();restoreState(t.state)}});
  }
  const l=s.split('\n').find(x=>x.startsWith('const views=')),v=JSON.parse(l.slice(12,l.lastIndexOf('};')+1));let sale=v.venta,market=v.marketplace;
  const lr=(a,x,y)=>{if(!a.includes(x))throw Error('No se encontró '+x);return a.replace(x,()=>y)};
@@ -320,7 +331,7 @@ html body.pos-mode #pos #mobileRows .ord-mobile-detail input,html body.pos-mode 
  market=lr(market,"$('storageApp')?.addEventListener","$('posApp')?.addEventListener('click',()=>{$('posActivate').textContent=parent.OrdenPOS.enabled()?'Abrir Punto de venta':'Activar módulo';$('posDisable').hidden=!parent.OrdenPOS.enabled();$('posDetail').showModal()});$('storageApp')?.addEventListener");
  market=lr(market,"$('q').oninput=render;","$('posActivate').onclick=()=>{parent.OrdenPOS.enable(true);$('posDetail').close();parent.OrdenShow('pos')};$('posDisable').onclick=()=>{parent.OrdenPOS.enable(false);$('posDetail').close();render()};window.addEventListener('orden-pos-change',render);$('q').oninput=render;");
  const enc=x=>JSON.stringify(x).replace(/</g,'\\u003c');for(const k of ['venta','marketplace'])rep('"'+k+'":'+enc(v[k]),'"'+k+'":'+enc(k==='venta'?sale:market));
- rep('const routeMeta={"almacenamiento"','const routeMeta={"pos":["Punto de venta","Nueva venta · POS","V5"],"almacenamiento"');
+ rep('const routeMeta={"almacenamiento"','const routeMeta={"pos":["Punto de venta","Nueva venta · POS","V6"],"almacenamiento"');
  rep("function frameKey(k){if(k==='gastos'","function frameKey(k){if(k==='pos')return 'venta';if(k==='gastos'");
  rep('function show(key){if(key==="almacenamiento"','function show(key){if(key==="pos"&&!window.OrdenPOS?.enabled())key="marketplace";if(key==="almacenamiento"');
  rep("function ordenHasStock(key){return ['venta',","function ordenHasStock(key){return ['pos','venta',");
@@ -432,8 +443,8 @@ function patchKardex(s){
  const finalLine=s.split('\n').find(x=>x.startsWith('const views='));
  const next=JSON.parse(finalLine.slice(12,finalLine.lastIndexOf('};')+1));
  for(const k of Object.keys(v)){if(k!=='kardex'&&!routes.includes(k)&&next[k]!==v[k])throw Error('Kardex: cambio inesperado '+k)}
- s=s.replaceAll('V71.81','V71.86').replaceAll('v71.81','v71.86');
+ s=s.replaceAll('V71.81','V71.87').replaceAll('v71.81','v71.87');
  return s;
 }
 
-const out=path.resolve('dist');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});for(const name of fs.readdirSync('.')){if(['dist','.git','.vercel','node_modules','pos-build.cjs','vercel.json'].includes(name))continue;fs.cpSync(name,path.join(out,name),{recursive:true});}fs.writeFileSync(path.join(out,'index.html'),patchKardex(patchPOS(fs.readFileSync('index.html','utf8'))));console.log('Orden V71.86: catálogo, carrito, audio, pestañas y hover POS; resto conservado');
+const out=path.resolve('dist');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});for(const name of fs.readdirSync('.')){if(['dist','.git','.vercel','node_modules','pos-build.cjs','vercel.json'].includes(name))continue;fs.cpSync(name,path.join(out,name),{recursive:true});}fs.writeFileSync(path.join(out,'index.html'),patchKardex(patchPOS(fs.readFileSync('index.html','utf8'))));console.log('Orden V71.87: cabecera POS simplificada; serie interna y cliente Nuevo; resto conservado');
