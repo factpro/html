@@ -364,9 +364,9 @@ function patchKardex(s){
    }
    window.OrdenKardexOpen=async function(r){
      if(currentRoute!=='kardex'||session||!r)return;
+     const token=++pending, company=active;
      const key=mapping[r.type],no=String(r.doc||'').trim();
      if(!key||!no||no==='—'||no==='####')return;
-     const token=++pending, company=active;
      try{
        const f=await ready(key);
        if(token!==pending||currentRoute!=='kardex'||company!==active||session)return;
@@ -399,10 +399,10 @@ function patchKardex(s){
  s=s.slice(0,tail)+'<script id="ordenKardexHostV14">'+hostCode+'</script>'+s.slice(tail);
  s=swap(s,'"kardex":["Productos","Kardex","V13"]','"kardex":["Productos","Kardex","V14"]');
  s=swap(s,'data-view="kardex" title="Kardex"><span class="navsublabel">Kardex</span><small>V13</small>','data-view="kardex" title="Kardex"><span class="navsublabel">Kardex</span><small>V14</small>');
- s=s.replaceAll('V71.81','V71.82').replaceAll('v71.81','v71.82');
  const finalLine=s.split('\n').find(x=>x.startsWith('const views='));
  const next=JSON.parse(finalLine.slice(12,finalLine.lastIndexOf('};')+1));
  for(const k of Object.keys(v)){if(k!=='kardex'&&!routes.includes(k)&&next[k]!==v[k])throw Error('Kardex: cambio inesperado '+k)}
+ s=s.replaceAll('V71.81','V71.82').replaceAll('v71.81','v71.82');
  return s;
 }
 
