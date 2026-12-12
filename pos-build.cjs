@@ -238,6 +238,18 @@ html body.pos-mode #pos #mobileRows .ord-mobile-detail input,html body.pos-mode 
 #pos .pg.list .product .price{margin-left:auto;flex:none}
 @media(hover:hover) and (pointer:fine){#pos .pg .product:hover{border-color:#a9c2e9;background:#fafdff;box-shadow:0 2px 8px #2563eb12}}
 @media(max-width:700px){#pos .pg{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:7px}#pos .pg:not(.list) .product{padding:7px}}
+/* POS: catálogo adaptable a su ancho real, máximo cinco columnas */
+#pos .pc{container-type:inline-size}
+#pos .pg:not(.list){--catalog-gap:10px;gap:var(--catalog-gap);padding:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(155px,calc((100% - 4 * var(--catalog-gap)) / 5))),1fr))}
+#pos .pg:not(.list) .product{grid-template-rows:auto minmax(44px,1fr) auto;min-height:0;padding:10px;gap:7px}
+#pos .pg:not(.list) .product .photo{width:100%;height:auto;aspect-ratio:1.9/1;min-height:70px;max-height:132px}
+#pos .pg:not(.list) .product .photo svg{width:clamp(27px,3.2cqw,38px);height:clamp(27px,3.2cqw,38px)}
+#pos .pg:not(.list) .product .product-info strong{font-size:clamp(13px,1.35cqw,15px);line-height:1.35}
+#pos .pg:not(.list) .product .product-info small{font-size:clamp(10px,1.05cqw,12px)}
+#pos .pg:not(.list) .product .price{font-size:clamp(15px,1.6cqw,18px);line-height:1.3;align-self:end}
+#pos .pg:not(.list) .product.new{min-height:0;align-self:stretch}
+@media(max-width:700px){#pos .pg:not(.list){--catalog-gap:7px;padding:7px;grid-template-columns:repeat(2,minmax(0,1fr))}#pos .pg:not(.list) .product{padding:8px;gap:5px}}
+@container(max-width:285px){#pos .pg:not(.list){grid-template-columns:minmax(0,1fr)}}
 </style>`;
  function pos(){
   const p=id=>document.getElementById(id),q=s=>document.querySelector(s);let root,overlay,enabled=false,filter='all',barcode=false,list=false,moves=[],done=false,tabs=[],activeTab=0,sequence=0,blankFields=null,normalState=null,workspaceCompany="",switching=false,splitRatio=.70,soundOn=true,soundCtx=null,addedId=null,demoInserted=false,activePayId=null,keyBuffer=null;
@@ -347,7 +359,7 @@ html body.pos-mode #pos #mobileRows .ord-mobile-detail input,html body.pos-mode 
  market=lr(market,"$('storageApp')?.addEventListener","$('posApp')?.addEventListener('click',()=>{$('posActivate').textContent=parent.OrdenPOS.enabled()?'Abrir Punto de venta':'Activar módulo';$('posDisable').hidden=!parent.OrdenPOS.enabled();$('posDetail').showModal()});$('storageApp')?.addEventListener");
  market=lr(market,"$('q').oninput=render;","$('posActivate').onclick=()=>{parent.OrdenPOS.enable(true);$('posDetail').close();parent.OrdenShow('pos')};$('posDisable').onclick=()=>{parent.OrdenPOS.enable(false);$('posDetail').close();render()};window.addEventListener('orden-pos-change',render);$('q').oninput=render;");
  const enc=x=>JSON.stringify(x).replace(/</g,'\\u003c');for(const k of ['venta','marketplace'])rep('"'+k+'":'+enc(v[k]),'"'+k+'":'+enc(k==='venta'?sale:market));
- rep('const routeMeta={"almacenamiento"','const routeMeta={"pos":["Punto de venta","Nueva venta · POS","V8"],"almacenamiento"');
+ rep('const routeMeta={"almacenamiento"','const routeMeta={"pos":["Punto de venta","Nueva venta · POS","V9"],"almacenamiento"');
  rep("function frameKey(k){if(k==='gastos'","function frameKey(k){if(k==='pos')return 'venta';if(k==='gastos'");
  rep('function show(key){if(key==="almacenamiento"','function show(key){if(key==="pos"&&!window.OrdenPOS?.enabled())key="marketplace";if(key==="almacenamiento"');
  rep("function ordenHasStock(key){return ['venta',","function ordenHasStock(key){return ['pos','venta',");
@@ -459,8 +471,8 @@ function patchKardex(s){
  const finalLine=s.split('\n').find(x=>x.startsWith('const views='));
  const next=JSON.parse(finalLine.slice(12,finalLine.lastIndexOf('};')+1));
  for(const k of Object.keys(v)){if(k!=='kardex'&&!routes.includes(k)&&next[k]!==v[k])throw Error('Kardex: cambio inesperado '+k)}
- s=s.replaceAll('V71.81','V71.89').replaceAll('v71.81','v71.89');
+ s=s.replaceAll('V71.81','V71.90').replaceAll('v71.81','v71.90');
  return s;
 }
 
-const out=path.resolve('dist');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});for(const name of fs.readdirSync('.')){if(['dist','.git','.vercel','node_modules','pos-build.cjs','vercel.json'].includes(name))continue;fs.cpSync(name,path.join(out,name),{recursive:true});}fs.writeFileSync(path.join(out,'index.html'),patchKardex(patchPOS(fs.readFileSync('index.html','utf8'))));console.log('Orden V71.89: catálogo limpio, sin stock visible y tarjetas uniformes');
+const out=path.resolve('dist');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});for(const name of fs.readdirSync('.')){if(['dist','.git','.vercel','node_modules','pos-build.cjs','vercel.json'].includes(name))continue;fs.cpSync(name,path.join(out,name),{recursive:true});}fs.writeFileSync(path.join(out,'index.html'),patchKardex(patchPOS(fs.readFileSync('index.html','utf8'))));console.log('Orden V71.90: catálogo POS con máximo cinco columnas adaptables');
