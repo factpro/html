@@ -496,4 +496,22 @@ function patchKardex(s){
  return s;
 }
 
-const out=path.resolve('dist');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});for(const name of fs.readdirSync('.')){if(['dist','.git','.vercel','node_modules','pos-build.cjs','vercel.json'].includes(name))continue;fs.cpSync(name,path.join(out,name),{recursive:true});}fs.writeFileSync(path.join(out,'index.html'),patchKardex(patchPOS(fs.readFileSync('index.html','utf8'))));console.log('Orden V71.91: filas POS corregidas, cinco columnas y menú flotante');
+
+function patchSalesReport(s){
+ const swap=(a,b)=>{if(s.split(a).length!==2)throw Error('Reporte: ancla no única '+a);s=s.replace(a,()=>b)};
+ const nav='<button data-view="descarga-masiva" title="Descarga masiva">';
+ swap(nav,'<button data-view="analisis-ventas" title="Análisis de ventas"><span class="navsublabel">Análisis de ventas</span><small>V1</small></button>'+nav);
+ const meta='const routeMeta={';
+ swap(meta,meta+'"analisis-ventas":["Reportes","Análisis de ventas","V1"],');
+ const restore='restoreRoute();</script>';
+ swap(restore,'views["analisis-ventas"]="external";'+restore);
+ const frame='f.srcdoc=ordenDockFrameHtml(actual);';
+ swap(frame,'if(actual==="analisis-ventas")f.src="/analisis-ventas.html";else '+frame);
+ const moduleHtml=fs.readFileSync('analisis-ventas.html','utf8');
+ const scripts=[...moduleHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+ if(scripts.length!==1)throw Error('Reporte: script no encontrado');
+ new (require('node:vm').Script)(scripts[0][1]);
+ return s;
+}
+
+const out=path.resolve('dist');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});for(const name of fs.readdirSync('.')){if(['dist','.git','.vercel','node_modules','pos-build.cjs','vercel.json'].includes(name))continue;fs.cpSync(name,path.join(out,name),{recursive:true});}fs.writeFileSync(path.join(out,'index.html'),patchSalesReport(patchKardex(patchPOS(fs.readFileSync('index.html','utf8')))));console.log('Orden V71.91: filas POS corregidas, cinco columnas y menú flotante');
