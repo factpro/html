@@ -561,4 +561,20 @@ function patchSalesReport(s){
  return s;
 }
 
-const out=path.resolve('dist');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});for(const name of fs.readdirSync('.')){if(['dist','.git','.vercel','node_modules','pos-build.cjs','vercel.json'].includes(name))continue;fs.cpSync(name,path.join(out,name),{recursive:true});}fs.writeFileSync(path.join(out,'index.html'),patchSalesReport(patchKardex(patchPOS(fs.readFileSync('index.html','utf8')))));console.log('Orden V71.91: filas POS corregidas, cinco columnas y menú flotante');
+
+function patchPDFConfig(s){
+ const swap=(a,b)=>{if(s.split(a).length!==2)throw Error('Configuración PDF: ancla no única '+a);s=s.replace(a,()=>b)};
+ const nav='<button data-view="config-apps" title="Aplicaciones">';
+ swap(nav,'<button data-view="config-pdf" title="Configuración PDF"><span class="navsublabel">Configuración PDF</span><small>V1</small></button>'+nav);
+ const meta='const routeMeta={';
+ swap(meta,meta+'"config-pdf":["Ajustes","Configuración PDF","V1"],');
+ const html=fs.readFileSync('config-pdf.html','utf8');
+ const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+ if(scripts.length!==1)throw Error('Configuración PDF: script no encontrado');
+ new (require('node:vm').Script)(scripts[0][1]);
+ const view='\nconst views={"descarga-masiva":';
+ swap(view,'\nconst views={"config-pdf":'+JSON.stringify(html).replace(/</g,'\\u003c')+',"descarga-masiva":');
+ return s.replace('Sistema integrado V71.91','Sistema integrado V71.92').replace('<small>V71.91</small>','<small>V71.92</small>').replace("+' · V71.91'","+' · V71.92'");
+}
+
+const out=path.resolve('dist');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});for(const name of fs.readdirSync('.')){if(['dist','.git','.vercel','node_modules','pos-build.cjs','vercel.json'].includes(name))continue;fs.cpSync(name,path.join(out,name),{recursive:true});}fs.writeFileSync(path.join(out,'index.html'),patchPDFConfig(patchSalesReport(patchKardex(patchPOS(fs.readFileSync('index.html','utf8'))))));console.log('Orden V71.92: Configuración PDF; conserva POS, Kardex y reportes');
