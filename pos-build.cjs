@@ -390,6 +390,9 @@ html body.orden-pos-route .worknav .navcollapse{display:grid!important}
 html body.orden-pos-route #ordenMobileDock{display:none!important}
 /* El modal vive en el iframe: extender su velo a la cabecera y la barra exterior. */
 html body.orden-pos-route.orden-pos-pay-open .hub-layout>.hub-tools{position:relative}
+/* El borde de 1px de la cabecera queda fuera de su caja de relleno: cubrirlo sin cambiar alturas. */
+html body.orden-pos-route.orden-pos-pay-open .header{border-bottom-color:transparent;box-shadow:none}
+html body.orden-pos-route.orden-pos-pay-open .header::after{bottom:-1px}
 html body.orden-pos-route.orden-pos-pay-open .header::after,html body.orden-pos-route.orden-pos-pay-open .hub-layout>.hub-tools::after{content:"";position:absolute;inset:0;z-index:999;background:rgba(0,0,0,.46);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);pointer-events:auto}
 </style>`;
  const hostTail=s.lastIndexOf('</body></html>');if(hostTail<0)throw Error('POS drawer: cierre HTML');
