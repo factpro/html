@@ -567,6 +567,11 @@ function patchSalesReport(s){
 
 
 function patchPDFConfig(s){
+ const oldPayments="<div class=\"navgroup\" data-group=\"Mis Pagos\" style=\"--nav-accent:#a7bbd9\"><button class=\"navdirect\" type=\"button\" data-view=\"mis-pagos\" title=\"Mis Pagos\"><span class=\"navico\"><svg aria-hidden=\"true\" viewbox=\"0 0 24 24\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M7 12h2m6 0h2\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></span><span class=\"navlabel\">Mis Pagos</span></button></div>";
+ const oldDownload="<div class=\"navgroup\" data-group=\"Descargar HTML\" style=\"--nav-accent:#a7bbd9\"><button type=\"button\" class=\"navdirect\" id=\"navDownloadHTML\" title=\"Descargar HTML\" aria-label=\"Descargar HTML\" onclick=\"ordenDownloadHTML()\"><span class=\"navico\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path d=\"M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4\"/></svg></span><span class=\"navlabel\">HTML</span></button></div>";
+ if(s.split(oldPayments).length!==2||s.split(oldDownload).length!==2)throw Error('Mis pagos: ancla no única');
+ s=s.replace(oldPayments,'').replace(oldDownload,"<div class=\"navgroup\" data-group=\"Mis pagos\" style=\"--nav-accent:#a7bbd9\"><button class=\"navdirect\" type=\"button\" data-view=\"mis-pagos\" title=\"Mis pagos\"><span class=\"navico\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M7 12h2m6 0h2\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></span><span class=\"navlabel\">Mis pagos</span></button></div>");
+ s=s.replace('"mis-pagos":["Mis Pagos","Mis Pagos","original"]','"mis-pagos":["Mis pagos","Mis pagos","original"]');
  const swap=(a,b)=>{if(s.split(a).length!==2)throw Error('Configuración PDF: ancla no única '+a);s=s.replace(a,()=>b)};
  const nav='<button data-view="config-apps" title="Aplicaciones">';
  swap(nav,'<button data-view="config-pdf" title="Configuración PDF"><span class="navsublabel">Configuración PDF</span><small>V1</small></button>'+nav);
@@ -578,7 +583,7 @@ function patchPDFConfig(s){
  new (require('node:vm').Script)(scripts[0][1]);
  const view='\nconst views={"descarga-masiva":';
  swap(view,'\nconst views={"config-pdf":'+JSON.stringify(html).replace(/</g,'\\u003c')+',"descarga-masiva":');
- return s.replace('Sistema integrado V71.91','Sistema integrado V71.94').replace('<small>V71.91</small>','<small>V71.94</small>').replace("+' · V71.91'","+' · V71.94'");
+ return s.replace('Sistema integrado V71.91','Sistema integrado V71.95').replace('<small>V71.91</small>','<small>V71.95</small>').replace("+' · V71.91'","+' · V71.95'");
 }
 
-const out=path.resolve('dist');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});for(const name of fs.readdirSync('.')){if(['dist','.git','.vercel','node_modules','pos-build.cjs','vercel.json'].includes(name))continue;fs.cpSync(name,path.join(out,name),{recursive:true});}fs.writeFileSync(path.join(out,'index.html'),patchPDFConfig(patchSalesReport(patchKardex(patchPOS(fs.readFileSync('index.html','utf8'))))));console.log('Orden V71.94: POS activo por defecto con desactivación por empresa; conserva Configuración PDF, Kardex y reportes');
+const out=path.resolve('dist');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});for(const name of fs.readdirSync('.')){if(['dist','.git','.vercel','node_modules','pos-build.cjs','vercel.json'].includes(name))continue;fs.cpSync(name,path.join(out,name),{recursive:true});}fs.writeFileSync(path.join(out,'index.html'),patchPDFConfig(patchSalesReport(patchKardex(patchPOS(fs.readFileSync('index.html','utf8'))))));console.log('Orden V71.95: Mis pagos en lugar de HTML; POS activo por defecto; conserva Configuración PDF, Kardex y reportes');
