@@ -169,3 +169,10 @@ Historial inicial reconstruido a partir de los commits existentes en main, verif
 - Régimen laboral centralizado por empresa y fecha de vigencia, con referencia REMYPE y sustento; alta de trabajador y contratos muestran el régimen sin selector. Remuneraciones ya no crea contratos ni cambia el régimen.
 - Se preservan los contratos históricos y las planillas aprobadas. Regularización excepcional documentada en la ficha del trabajador; los borradores afectados requieren recálculo. La microempresa precargada es un ejemplo, sin validación oficial.
 - Pruebas de formularios, herencia por fecha, preservación de contratos y planillas, PersonalPRO y SUNAT.
+
+## 2026-12-16 — V72.14
+
+- Personal: egresos vinculados a planilla individual/masiva, beneficios y desembolso, ingreso por devolución; saldo desde las asignaciones de Movimientos, anulación controlada y preservación histórica.
+- Beneficios y liquidaciones: cálculo referencial CTS/gratificación por régimen, detalle de liquidación, borrador, aprobación y pago. Permisos y vacaciones: aprobación, goce, reprogramación, anulación, sustento y descuento de permisos sin goce.
+- Guía de reglas laborales, fórmulas y diseño escalable Perú 2026 en docs/personal-peru.md y vista /#/personal/formulas; explicita límites y funciones pendientes.
+- Pruebas automatizadas de asignaciones, saldos, reversión, régimen, CTS, gratificación y compilación; se mantienen pruebas previas de PersonalPRO y SUNAT.

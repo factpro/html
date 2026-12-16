@@ -7,6 +7,7 @@ const navLinks = [
  ['rrhh-nomina','Planillas','M6 3h12v18H6zM9 8h6m-6 4h6m-6 4h4'],
  ['rrhh-remuneraciones','Remuneraciones','M3 5h18v14H3zM3 9h18m-5 5h2'],
  ['rrhh-vacaciones','Vacaciones y permisos','M3 6h18v15H3zM7 3v6m10-6v6M3 11h18m-12 5 2 2 4-4'],
+ ['rrhh-beneficios','Beneficios y liquidaciones','M6 3h12v18H6zM9 8h6m-6 4h6m-6 4h4'],
  ['rrhh-adelantos','Adelantos y préstamos','M3 12h18m-6-6 6 6-6 6M3 5h6M3 19h6'],
  ['rrhh-ajustes','Configuración','M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2']
 ];
@@ -51,18 +52,21 @@ module.exports=function patchPersonal(s){
  const line=s.split('\n').find(x=>x.startsWith('const views='));
  const v=JSON.parse(line.slice(12,line.lastIndexOf('};')+1));
  const original=v['rrhh-empleados'];
- const source=fs.readFileSync(__dirname+'/personal-ui.js','utf8');
+ const source=fs.readFileSync(__dirname+'/personal-rules.js','utf8')+'\n'+fs.readFileSync(__dirname+'/personal-ui.js','utf8')+'\n'+fs.readFileSync(__dirname+'/personal-integracion.js','utf8');
+ const guide=fs.readFileSync(__dirname+'/docs/personal-peru.md','utf8');
+ const htmlGuide=guide.split('\n').map(line=>line).join('\n');
  const css=fs.readFileSync(__dirname+'/personal-ui.css','utf8');
  new vm.Script(source);
- const names={'personal':'personal','rrhh-remuneraciones':'remuneraciones','rrhh-vacaciones':'vacaciones','rrhh-adelantos':'adelantos','rrhh-ajustes':'ajustes'};
+ const names={'personal':'personal','rrhh-remuneraciones':'remuneraciones','rrhh-vacaciones':'vacaciones','rrhh-adelantos':'adelantos','rrhh-ajustes':'ajustes','rrhh-formulas':'formulas'};
  const tidy=h=>h.replace(/Recursos humanos/g,'Personal').replaceAll('RR. HH.','Personal').replace(/Nóminas/g,'Planillas').replace(/nóminas/g,'planillas').replace(/Nómina/g,'Planilla').replace(/nómina/g,'planilla').replaceAll('Nuevo empleado','Nuevo trabajador').replaceAll('Crear empleado','Crear trabajador').replaceAll("listbar('Empleado'","listbar('Trabajador'").replaceAll("'Empleado','Área","'Trabajador','Área");
  for(const k of [...Object.keys(v).filter(k=>k.startsWith('rrhh-')),...Object.keys(names)]){
    let h=names[k]?original.replace("const MODE='empleados'","const MODE='"+names[k]+"'"):v[k];
    h=patchLaborForms(patchWorkerModal(tidy(h)));
+   h=h.replaceAll("p.status!=='Borrador'&&p.month","!['Borrador','Anulada'].includes(p.status)&&p.month").replace("approved=state.runs.filter(p=>p.status!=='Borrador')","approved=state.runs.filter(p=>!['Borrador','Anulada'].includes(p.status))");
    h=h.replace('</head>','<style id="personalUI">'+css+'</style></head>');
    const last=h.lastIndexOf('\nrender();');
    if(last<0)throw Error('Personal: render no encontrado '+k);
-   h=h.slice(0,last)+'\n'+source+'\n'+h.slice(last);
+   h=h.slice(0,last)+'\nconst pRulesGuide='+JSON.stringify(k==='rrhh-formulas'?htmlGuide:'').replace(/</g,'\\u003c')+';\n'+source+'\n'+h.slice(last);
    // Keep JS syntactically valid before embedding.
    for(const m of h.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
    v[k]=h;
@@ -78,7 +82,7 @@ module.exports=function patchPersonal(s){
  s=s.slice(0,start)+launcher+s.slice(end);
  replace('<div class="navscroll" id="navScroll">','<div id="personalNav" class="navscroll"><div class="personal-exit navgroup">'+navButton('inicio','Volver a Orden','M19 12H5m7-7-7 7 7 7')+'</div><div class="personal-caption">PERSONAL</div>'+navLinks.map(([k,t,d])=>'<div class="navgroup" style="--nav-accent:#a6d8b0">'+navButton(k,t,d)+'</div>').join('')+'</div><div class="navscroll" id="navScroll">');
  const meta='const routeMeta={';
- replace(meta,meta+Object.entries({'personal':'Resumen','rrhh-remuneraciones':'Remuneraciones','rrhh-vacaciones':'Vacaciones y permisos','rrhh-adelantos':'Adelantos y préstamos','rrhh-ajustes':'Configuración'}).map(([k,t])=>JSON.stringify(k)+':'+JSON.stringify(['Personal',t,'V3'])+',').join(''));
+ replace(meta,meta+Object.entries({'personal':'Resumen','rrhh-remuneraciones':'Remuneraciones','rrhh-vacaciones':'Vacaciones y permisos','rrhh-adelantos':'Adelantos y préstamos','rrhh-ajustes':'Configuración','rrhh-formulas':'Fórmulas y reglas'}).map(([k,t])=>JSON.stringify(k)+':'+JSON.stringify(['Personal',t,'V3'])+',').join(''));
  s=s.replace('"rrhh-empleados":["Personal","Empleados","V2"]','"rrhh-empleados":["Personal","Trabajadores","V3"]').replace('"rrhh-empleado-crear":["Personal","Nuevo empleado","V2"]','"rrhh-empleado-crear":["Personal","Nuevo trabajador","V3"]').replace('"rrhh-asistencia":["Personal","Asistencia e incidencias","V2"]','"rrhh-asistencia":["Personal","Asistencia","V4"]').replace('"rrhh-nomina":["Personal","Nómina","V2"]','"rrhh-nomina":["Personal","Planillas","V3"]');
  replace('function show(key){','function show(key){const openWorkerModal=key==="rrhh-empleado-crear";if(openWorkerModal)key="rrhh-empleados";if(key==="personal"||key.startsWith("rrhh-")){if(!window.OrdenHRTool?.enabled()){key="marketplace"}}');
  replace("f.contentWindow.dispatchEvent(new f.contentWindow.Event('orden-funds-change'))}catch(err){console.warn(err)}})}","f.contentWindow.dispatchEvent(new f.contentWindow.Event('orden-funds-change'));if(openWorkerModal&&key==='rrhh-empleados')f.contentWindow.newEmployee()}catch(err){console.warn(err)}})}");
@@ -91,7 +95,7 @@ module.exports=function patchPersonal(s){
  // Direct entry from /personal, while preserving existing hash navigation.
  replace("return Object.hasOwn(routeMeta,key)?key:'inicio'","return Object.hasOwn(routeMeta,key)?key:(!key&&/^\\/personal\\/?$/.test(location.pathname)?'personal':'inicio')");
  // Preserve historical hash routes while exposing readable Personal routes.
- const alias={'personal':'personal','rrhh-empleados':'personal/trabajadores','rrhh-empleado-crear':'personal/trabajadores/nuevo','rrhh-asistencia':'personal/asistencia','rrhh-nomina':'personal/planillas','rrhh-remuneraciones':'personal/remuneraciones','rrhh-vacaciones':'personal/vacaciones','rrhh-adelantos':'personal/adelantos','rrhh-ajustes':'personal/configuracion','rrhh-contratos':'personal/contratos','rrhh-conceptos':'personal/conceptos','rrhh-organizacion':'personal/organizacion','rrhh-beneficios':'personal/beneficios','rrhh-plame':'personal/plame'};
+ const alias={'personal':'personal','rrhh-empleados':'personal/trabajadores','rrhh-empleado-crear':'personal/trabajadores/nuevo','rrhh-asistencia':'personal/asistencia','rrhh-nomina':'personal/planillas','rrhh-remuneraciones':'personal/remuneraciones','rrhh-vacaciones':'personal/vacaciones','rrhh-adelantos':'personal/adelantos','rrhh-ajustes':'personal/configuracion','rrhh-contratos':'personal/contratos','rrhh-conceptos':'personal/conceptos','rrhh-organizacion':'personal/organizacion','rrhh-beneficios':'personal/beneficios','rrhh-plame':'personal/plame','rrhh-formulas':'personal/formulas'};
  replace("function routeFromURL(){try{let key=decodeURIComponent(location.hash.replace(/^#\\/?/,''));","const personalRouteAliases="+JSON.stringify(alias)+";function routeFromURL(){try{let key=decodeURIComponent(location.hash.replace(/^#\\/?/,''));key=Object.keys(personalRouteAliases).find(k=>personalRouteAliases[k]===key)||key;");
  replace("function routeURL(key){return '#/'+encodeURIComponent(key)}","function routeURL(key){return '#/'+(personalRouteAliases[key]||encodeURIComponent(key))}");
  // Dedicated nav preserves mobile menu and rest of app unchanged.

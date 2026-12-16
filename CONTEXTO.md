@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-16
 Versión de partida verificada: V62
-Versión actual publicada por build: V72.13
+Versión actual publicada por build: V72.14
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Referencia previa a V72.13: 9d9d8e6b1d468e868c20ffb931ac1423aab10a41 (V72.12). Consultar main para el último commit.
+Referencia previa a V72.14: b78fdf2da74de327869879207c0f56a54cfb7cab (V72.13). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -60,3 +60,10 @@ Continúa el prototipo HTML de Orden desde factpro/html, rama main. Lee CONTEXTO
 - Personal > Configuración > Régimen laboral de empresa: vigencias por empresa, referencia REMYPE cuando corresponda y sustento. No es el régimen tributario.
 - Alta del trabajador y nuevo contrato muestran el régimen aplicable sin selector. Las incorporaciones heredan la vigencia por fecha; las renovaciones conservan el régimen registrado y las regularizaciones documentadas. Remuneraciones no crea contratos.
 - Mantener contratos y planillas aprobadas como históricos; las excepciones se registran por separado, con sustento y vigencia mensual. La configuración inicial microempresa es únicamente demostrativa. No se valida el REMYPE real ni se resuelve automáticamente la elegibilidad legal.
+
+## Integración Personal / Movimientos
+
+- La especificación de negocio y fórmulas está en docs/personal-peru.md, accesible en /#/personal/formulas. No sobrescribir tasas o reglas históricas; distinguir prototipo de producción.
+- personal-rules.js centraliza cálculos referenciales y validación de asignaciones en centavos; personal-integracion.js amplía ciclos de vida en Personal; personal-finance.cjs conecta al modal compartido de Movimientos. No crear segundo libro financiero.
+- Los egresos individuales/masivos de planilla y de beneficios y desembolsos, e ingresos de devolución, usan hrCompany + hrLinks para asignaciones y saldo. Anular movimiento reabre obligaciones; anular planillas sin pagos revierte deducciones. Históricos no se vuelven a pagar sin conciliación.
+- Probar con node pos-build.cjs y node personal-integration.test.cjs, personal-regime.test.cjs, personalpro.test.cjs, sunat.test.cjs. Sigue siendo demo local, no ejecución de banca ni motor laboral certificado.

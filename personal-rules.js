@@ -1,0 +1,65 @@
+/* Orden Personal — rules & allocation primitives. Demo; rates are dated, not tax advice. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.PersonalRules=api})(typeof window!=='undefined'?window:globalThis,function(){
+ const R={
+  General:{vac:30,cts:1,grat:1,indemnDays:45,indemnCap:360},
+  'Pequeña empresa (REMYPE)':{vac:15,cts:.5,grat:.5,ctsCap:90,indemnDays:20,indemnCap:120},
+  'Microempresa (REMYPE)':{vac:15,cts:0,grat:0,indemnDays:10,indemnCap:90}
+ };
+ const cent=n=>Math.round(Number(n)*100),money=n=>cent(n)/100,toNum=n=>Number(n||0),isAmount=n=>Number.isFinite(+n)&&+n>=0;
+ const leaves=['Vacaciones','Permiso remunerado','Permiso sin goce','Descanso médico','Licencia por maternidad','Licencia por paternidad','Licencia por fallecimiento','Licencia por adopción','Otra licencia'];
+ const approved=x=>['Programado','Gozado'].includes(x.status);
+ const days=(a,b)=>Math.max(0,Math.floor((Date.parse(b)-Date.parse(a))/86400000)+1);
+ const iso=d=>new Date(d).toISOString().slice(0,10);
+ const shift=(d,n)=>iso(Date.parse(d)+n*86400000);
+ const endMonth=m=>iso(Date.UTC(+m.slice(0,4),+m.slice(5),0));
+ function intersect(a,b,c,d){return days(a>c?a:c,b<d?b:d)}
+ function benefit(x){
+  const r=R[x.regime];if(!r)throw Error('Régimen por verificar.');
+  const s=toNum(x.base),m=toNum(x.months),d=toNum(x.days),bonus=toNum(x.bonus),previous=toNum(x.previous),ded=toNum(x.deduction);
+  if(![s,m,d,bonus,previous,ded].every(isAmount)||m%1||d%1||m>6||d>29)throw Error('Revisa bases, meses y días computables.');
+  let lines=[];
+  if(x.type==='CTS'){
+   const raw=money(s*r.cts*(m/12+d/360)),cap=r.ctsCap?money(s/30*Math.max(0,r.ctsCap-toNum(x.priorCtsDays))):Infinity;
+   lines=[{label:'CTS del período',amount:Math.min(raw,cap)}];
+  }else if(x.type==='Gratificación'){
+   const g=money(s*r.grat*m/6);lines=[{label:'Gratificación',amount:g},{label:'Bonificación extraordinaria',amount:money(g*bonus/100)}];
+  }else if(x.type==='Liquidación'){
+   for(let [key,label] of [['salary','Remuneración pendiente no planillada'],['cts','CTS pendiente/trunca'],['grat','Gratificación trunca'],['extra','Bonificación extraordinaria'],['vac','Vacaciones pendientes/truncas'],['indemn','Indemnización sustentada'],['other','Otros beneficios sustentados']]){if(!isAmount(x[key]))throw Error('Revisa '+label);lines.push({label,amount:money(x[key])})}
+   if((!r.cts&&toNum(x.cts))||(!r.grat&&(toNum(x.grat)||toNum(x.extra))))throw Error('CTS y gratificación no corresponden al régimen especial registrado. Revisa derechos conservados.');
+  }else if(x.type==='Utilidades'||x.type==='Otro beneficio'){lines=[{label:x.type,amount:money(s)}];if(x.type==='Utilidades'&&x.regime==='Microempresa (REMYPE)')throw Error('No corresponde automáticamente al régimen microempresa.')}
+  else throw Error('Concepto no admitido.');
+  let gross=money(lines.reduce((a,l)=>a+l.amount,0)),net=money(gross-previous-ded);
+  if(net<0)throw Error('Pagos previos y descuentos superan el importe.');
+  return{lines,gross,previous,deduction:ded,net,rule:'PE-2026-12',regime:x.regime};
+ }
+ function vacationEstimate(regime,months,daysWorked=0){let v=R[regime]?.vac;if(!v)return null;return Math.max(0,v*(months/12+daysWorked/360))}
+ function vacationTrunca(regime,base,months,daysWorked){return money(Number(base)*vacationEstimate(regime,months,daysWorked)/30)}
+ function indemnification(regime,base,years){let r=R[regime];if(!r)return null;return money(base/30*Math.min(r.indemnDays*years,r.indemnCap))}
+ function fifthAnnual(gross,uit){let base=Math.max(0,gross-7*uit),last=0,tax=0;for(let [lim,rate] of [[5,.08],[20,.14],[35,.17],[45,.20],[Infinity,.30]]){let amount=Math.max(0,Math.min(base,lim*uit)-last);tax+=amount*rate;last=lim*uit}return money(tax)}
+ // Ledger is source of truth. HR links are exact allocations in integer cents and company scoped.
+ function entries(ledger,company,kind,id,employee){return (ledger.movements||[]).filter(m=>m.status!=='void'&&m.hrCompany===company).flatMap(m=>(m.hrLinks||[]).filter(x=>x.kind===kind&&x.id===id&&(!employee||x.employee===employee)).map(x=>({...x,movementId:m.id,date:m.date,method:m.method,op:m.operation,amount:x.cents/100})))}
+ function totalEntries(ledger,c,k,id,e){return money(entries(ledger,c,k,id,e).reduce((a,x)=>a+x.amount,0))}
+ function lineNet(l){return money(toNum(l.base)+toNum(l.income)-toNum(l.deduct))}
+ function legacyPaid(l){return money(l.legacyPaid??((l.payments||[]).length?(l.payments||[]).filter(p=>!p.movementId).reduce((s,p)=>s+toNum(p.amount),0):toNum(l.paid)))}
+ function paid(ledger,c,run,l){return money(legacyPaid(l)+totalEntries(ledger,c,'payroll',run.id,l.employee))}
+ function loanApplied(s,id){return money((s.loans||[]).find(x=>x.id===id)?.applied?.reduce((a,x)=>a+toNum(x.amount),0)||0)}
+ function loanBalance(s,ledger,c,l){return Math.max(0,money(l.amount-loanApplied(s,l.id)-totalEntries(ledger,c,'recovery',l.id)))}
+ function loanFunded(s,ledger,c,l){return totalEntries(ledger,c,'disbursement',l.id)>=l.amount||loanApplied(s,l.id)>0}
+ function due(s,ledger,c,l,m){if(!loanFunded(s,ledger,c,l)||l.status==='Cancelado'||l.firstMonth>m||l.date>endMonth(m))return 0;const funded=entries(ledger,c,'disbursement',l.id)[0];if(funded&&funded.date>endMonth(m))return 0;return money(Math.min(loanBalance(s,ledger,c,l),l.type==='Adelanto'?l.amount:l.installment))}
+ function validate(s,ledger,c,links,type,date){
+  if(!Array.isArray(links)||!links.length||!date||!['in','out'].includes(type))throw Error('Movimiento incompleto.');
+  const keys=new Set();let total=0;
+  for(const x of links){const key=[x.kind,x.id,x.employee].join('|');if(keys.has(key)||!Number.isSafeInteger(x.cents)||x.cents<=0)throw Error('Importe o referencia duplicada.');keys.add(key);let max=0,minDate='';
+   if(x.kind==='payroll'&&type==='out'){let run=s.runs.find(r=>r.id===x.id),l=run?.lines.find(l=>l.employee===x.employee);if(!l||!['Aprobada','Pagada','Pago parcial'].includes(run.status))throw Error('Planilla no aprobada.');max=cent(lineNet(l)-paid(ledger,c,run,l));minDate=run.month+'-01';}
+   else if(x.kind==='benefit'&&type==='out'){let b=s.benefits.find(b=>b.id===x.id&&b.employee===x.employee);if(!b||!['Aprobado','Pagado','Pago parcial'].includes(b.status))throw Error('Beneficio no aprobado.');max=cent(b.amount-totalEntries(ledger,c,'benefit',b.id));minDate=b.date;}
+   else if(['disbursement','recovery'].includes(x.kind)){let l=s.loans.find(l=>l.id===x.id&&l.employee===x.employee);if(!l||l.status==='Cancelado')throw Error('Préstamo no disponible.');minDate=l.date;
+    if(x.kind==='disbursement'&&type==='out'){if(!l.rule||loanFunded(s,ledger,c,l)||x.cents!==cent(l.amount))throw Error('El desembolso ya existe o no coincide con el total.');max=cent(l.amount)}
+    else if(x.kind==='recovery'&&type==='in'&&loanFunded(s,ledger,c,l)){max=cent(loanBalance(s,ledger,c,l));const f=entries(ledger,c,'disbursement',l.id)[0];if(f&&f.date>minDate)minDate=f.date}
+    else throw Error('Tipo de movimiento no válido.');
+   }else throw Error('Origen de Personal no válido.');
+   if(x.cents>max||date<minDate)throw Error('El saldo cambió o la fecha es anterior al origen. Actualiza el registro.');total+=x.cents;
+  }return total
+ }
+ function canVoid(s,m){for(const x of m.hrLinks||[]){if(x.kind==='disbursement'&&loanApplied(s,x.id)>0)return false;}return true}
+ return {R,cent,money,leaves,approved,days,shift,endMonth,intersect,benefit,vacationEstimate,vacationTrunca,indemnification,fifthAnnual,entries,totalEntries,lineNet,legacyPaid,paid,loanApplied,loanBalance,loanFunded,due,validate,canVoid};
+});

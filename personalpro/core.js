@@ -19,9 +19,9 @@
  }
  function block(state,e,d){
   if(!isDemo(e)||e.status!=='Activo')return 'Esta demo solo admite trabajadores de ejemplo activos.';
-  if((state.runs||[]).some(p=>p.month===d.slice(0,7)&&p.status!=='Borrador'))return 'El período está cerrado.';
+  if((state.runs||[]).some(p=>p.month===d.slice(0,7)&&!['Borrador','Anulada'].includes(p.status)))return 'El período está cerrado.';
   if(!planned(e,d))return 'No tienes jornada programada para esta fecha.';
-  if((state.benefits||[]).some(x=>x.employee===e.id&&['Vacaciones','Permiso remunerado','Permiso sin goce','Descanso médico'].includes(x.type)&&['Programado','Gozado'].includes(x.status)&&x.date<=d&&(x.endDate||x.date)>=d))return 'Tienes una ausencia autorizada para esta fecha.';
+  if((state.benefits||[]).some(x=>x.employee===e.id&&['Vacaciones','Permiso remunerado','Permiso sin goce','Descanso médico','Licencia por maternidad','Licencia por paternidad','Licencia por fallecimiento','Licencia por adopción','Otra licencia'].includes(x.type)&&['Programado','Gozado'].includes(x.status)&&x.date<=d&&(x.endDate||x.date)>=d))return 'Tienes una ausencia autorizada para esta fecha.';
   let old=record(state,e,d);if(old?.status&&old.status!=='Presente')return 'La fecha tiene una incidencia registrada.';
   return '';
  }

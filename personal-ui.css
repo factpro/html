@@ -152,3 +152,6 @@ dialog.wide.p-worker-modal {width:min(940px,calc(100% - 24px));max-height:calc(1
 .p-regime-banner{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc}
 .p-regime-banner strong,.p-regime-banner small{display:block}.p-regime-banner strong{font-size:16px;margin:4px 0}.p-regime-banner small{color:#64748b;line-height:1.4}
 .p-company-labor small{line-height:1.4}
+
+/* Technical guide uses the same compact shell and table primitives. */
+.p-guide-actions{margin-bottom:10px}.p-guide-download{color:#334155;text-decoration:none;border:1px solid #dbe0e7;border-radius:7px;padding:7px 11px;font-weight:600;background:#fff;font-size:12px}.p-rule-guide{line-height:1.6;max-width:1250px}.p-rule-guide h2{margin:22px 0 8px;font-size:17px;border-bottom:1px solid #e2e8f0;padding-bottom:6px}.p-rule-guide h3{margin:15px 0 5px;font-size:14px}.p-rule-guide p{margin:8px 0;font-size:13px;overflow-wrap:anywhere}.p-rule-guide .p-gridtable{min-width:620px}.p-rule-guide .p-gridtable td{white-space:normal;vertical-align:top;min-width:125px}.p-guide-list{padding-left:10px}
