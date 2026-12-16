@@ -24,8 +24,8 @@
   if(['Aceptado','Anulado'].includes(d.status))return result;
   if(d.status==='En proceso'){result.stage='wait';return result}
   if(d.status==='Por verificar'||!result.deadline){result.stage='review';return result}
-  if(base==='boleta'&&d.channel!=='summary'&&result.remaining<0&&days(now,result.summaryDeadline)>=0){
-   result.deadline=result.summaryDeadline;result.remaining=days(now,result.deadline);result.stage=result.remaining===0?'today':'summary';result.rule='Vía individual vencida · evaluar envío por resumen diario';return result
+  if(base==='boleta'&&d.channel!=='summary'&&result.remaining<0){
+   result.deadline=result.summaryDeadline;result.remaining=days(now,result.deadline);result.stage=result.remaining<0?'late':result.remaining===0?'today':'summary';result.rule=result.remaining<0?'Vía individual y plazo de resumen diario vencidos':'Vía individual vencida · evaluar envío por resumen diario';return result
   }
   // For GRE, a calendar date alone cannot prove the transport has started.
   result.stage=result.remaining<0?'late':result.remaining===0?'today':result.remaining<=2?'soon':'ok';

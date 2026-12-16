@@ -12,6 +12,7 @@ module.exports=function patchSunat(s){
  views['sunat-control']=html;swap(line,'const views='+JSON.stringify(views).replace(/</g,'\\u003c')+';');
  // Link into the existing document detail. For guides, reuse the existing list.
  swap('window.OrdenShow=show;','window.OrdenShow=show;window.OrdenOpenSunatSource=r=>{if(!r||!["documentos","guias-lista"].includes(r.source))return;show(r.source);const f=frames[r.source],co=active;onReady(f,()=>{if(co!==active||currentRoute!==r.source)return;if(r.source==="documentos"){const api=f.contentWindow.OrdenKardexDocument,id=api?.find({no:r.no,date:r.date});if(id!=null)api.open(id)}else if(r.id&&typeof f.contentWindow.detail==="function")f.contentWindow.detail(r.id)});};');
+ swap("else if(act==='open'&&a?.route){a.read=true;put(s);close();","else if(act==='open'&&a?.route){a.read=true;put(s);if(a.sunatStage)window.OrdenSunat?.select(a.sunatStage);close();");
  // Persistent, grouped alert buckets. Unchanged membership must not re-notify;
  // new members re-open the group, and resolved groups remain in history.
  const sync=`function syncSunat(events){

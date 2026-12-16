@@ -7,6 +7,7 @@ assert.equal(r({type:'Boleta',date:'2026-12-11',channel:'individual'}).stage,'to
 assert.equal(r({type:'Boleta',date:'2026-12-09',channel:'individual'}).deadline,'2026-12-16');
 assert.equal(r({type:'Boleta',date:'2026-12-09',channel:'summary'}).stage,'today');
 assert.equal(r({type:'Boleta',date:'2026-12-08',channel:'summary'}).stage,'late');
+assert.equal(r({type:'Boleta',date:'2026-12-08',channel:'individual'}).deadline,'2026-12-15');assert.equal(r({type:'Boleta',date:'2026-12-08',channel:'individual'}).stage,'late');
 assert.equal(r({type:'Nota de crédito',ref:'F001-1'}).deadline,'2026-12-16');
 assert.equal(r({type:'Nota de débito',ref:'B001-1',channel:'summary'}).deadline,'2026-12-20');
 assert.equal(r({type:'Nota de crédito'}).stage,'review');
