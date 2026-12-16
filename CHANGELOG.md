@@ -116,3 +116,9 @@ Historial inicial reconstruido a partir de los commits existentes en main, verif
 
 - Acceso directo SUNAT en el menú principal, sin submenú; la ruta existente se conserva.
 - Se retira la matriz redundante por tipo de documento para priorizar los indicadores, alertas y listado de incidencias. Se mantiene el filtro por tipo, periodo, estado y prioridad, detalle, CSV y campana.
+
+## 2026-12-16 — V72.05
+
+- Estados SUNAT: Registrado, Rechazado, Aceptado, Por anular y Anulado. Los plazos continúan como alertas independientes; no son estados.
+- Acción Enviar solo para documentos registrados, en el listado y detalle de SUNAT, también en móvil. Reutiliza la confirmación existente en Documentos y simula el envío de las guías y ejemplos; sin conexión fiscal real.
+- Se alinean los filtros del listado de Documentos y los registros de demostración anteriores.
