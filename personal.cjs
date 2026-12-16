@@ -1,0 +1,83 @@
+const vm = require('node:vm');
+const fs = require('node:fs');
+const navLinks = [
+ ['personal','Resumen','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
+ ['rrhh-empleados','Trabajadores','M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3a4 4 0 0 1 0 8m6 10v-2a4 4 0 0 0-3-4M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8'],
+ ['rrhh-asistencia','Asistencia','M12 6v6l4 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18'],
+ ['rrhh-nomina','Planillas','M6 3h12v18H6zM9 8h6m-6 4h6m-6 4h4'],
+ ['rrhh-remuneraciones','Remuneraciones','M3 5h18v14H3zM3 9h18m-5 5h2'],
+ ['rrhh-vacaciones','Vacaciones y permisos','M3 6h18v15H3zM7 3v6m10-6v6M3 11h18m-12 5 2 2 4-4'],
+ ['rrhh-adelantos','Adelantos y préstamos','M3 12h18m-6-6 6 6-6 6M3 5h6M3 19h6'],
+ ['rrhh-ajustes','Configuración','M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2']
+];
+function icon(d){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'}
+function navButton(k,t,d){return '<button class="navdirect" type="button" data-view="'+k+'" title="'+t+'"><span class="navico">'+icon(d)+'</span><span class="navlabel">'+t+'</span></button>'}
+module.exports=function patchPersonal(s){
+ const replace=(a,b)=>{if(s.split(a).length!==2)throw Error('Personal: ancla no única '+a.slice(0,90));s=s.replace(a,()=>b)};
+ const line=s.split('\n').find(x=>x.startsWith('const views='));
+ const v=JSON.parse(line.slice(12,line.lastIndexOf('};')+1));
+ const original=v['rrhh-empleados'];
+ const source=fs.readFileSync(__dirname+'/personal-ui.js','utf8');
+ const css=fs.readFileSync(__dirname+'/personal-ui.css','utf8');
+ new vm.Script(source);
+ const names={'personal':'personal','rrhh-remuneraciones':'remuneraciones','rrhh-vacaciones':'vacaciones','rrhh-adelantos':'adelantos','rrhh-ajustes':'ajustes'};
+ const tidy=h=>h.replace(/Recursos humanos/g,'Personal').replaceAll('RR. HH.','Personal').replace(/Nóminas/g,'Planillas').replace(/nóminas/g,'planillas').replace(/Nómina/g,'Planilla').replace(/nómina/g,'planilla').replaceAll('Nuevo empleado','Nuevo trabajador').replaceAll('Crear empleado','Crear trabajador').replaceAll("listbar('Empleado'","listbar('Trabajador'").replaceAll("'Empleado','Área","'Trabajador','Área");
+ for(const k of [...Object.keys(v).filter(k=>k.startsWith('rrhh-')),...Object.keys(names)]){
+   let h=names[k]?original.replace("const MODE='empleados'","const MODE='"+names[k]+"'"):v[k];
+   h=tidy(h);
+   h=h.replace('</head>','<style id="personalUI">'+css+'</style></head>');
+   const last=h.lastIndexOf('\nrender();');
+   if(last<0)throw Error('Personal: render no encontrado '+k);
+   h=h.slice(0,last)+'\n'+source+'\n'+h.slice(last);
+   // Keep JS syntactically valid before embedding.
+   for(const m of h.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
+   v[k]=h;
+ }
+ const encoded='const views='+JSON.stringify(v).replace(/</g,'\\u003c')+';';
+ replace(line,encoded);
+ // Rename HR tool and module without touching financial or sales views.
+ s=s.replaceAll('Recursos humanos','Personal');
+ const navStart='<details class="navgroup" data-group="Personal" hidden style="--nav-accent:#a6d8b0">';
+ const start=s.indexOf(navStart),end=s.indexOf('</details>',start)+10;
+ if(start<0||end<10)throw Error('Personal: menú previo ausente');
+ const launcher='<div class="navgroup" data-group="Personal" style="--nav-accent:#a6d8b0" hidden>'+navButton('personal','Personal',navLinks[1][2])+'</div>';
+ s=s.slice(0,start)+launcher+s.slice(end);
+ replace('<div class="navscroll" id="navScroll">','<div id="personalNav" class="navscroll"><div class="personal-exit">'+navButton('inicio','Volver a Orden','M19 12H5m7-7-7 7 7 7')+'</div><div class="personal-caption">PERSONAL</div>'+navLinks.map(([k,t,d])=>'<div class="navgroup" style="--nav-accent:#a6d8b0">'+navButton(k,t,d)+'</div>').join('')+'</div><div class="navscroll" id="navScroll">');
+ const meta='const routeMeta={';
+ replace(meta,meta+Object.entries({'personal':'Resumen','rrhh-remuneraciones':'Remuneraciones','rrhh-vacaciones':'Vacaciones y permisos','rrhh-adelantos':'Adelantos y préstamos','rrhh-ajustes':'Configuración'}).map(([k,t])=>JSON.stringify(k)+':'+JSON.stringify(['Personal',t,'V3'])+',').join(''));
+ s=s.replace('"rrhh-empleados":["Personal","Empleados","V2"]','"rrhh-empleados":["Personal","Trabajadores","V3"]').replace('"rrhh-empleado-crear":["Personal","Nuevo empleado","V2"]','"rrhh-empleado-crear":["Personal","Nuevo trabajador","V3"]').replace('"rrhh-asistencia":["Personal","Asistencia e incidencias","V2"]','"rrhh-asistencia":["Personal","Asistencia","V3"]').replace('"rrhh-nomina":["Personal","Nómina","V2"]','"rrhh-nomina":["Personal","Planillas","V3"]');
+ replace('function show(key){','function show(key){if(key==="personal"||key.startsWith("rrhh-")){if(!window.OrdenHRTool?.enabled()){key="marketplace"}}');
+ replace('currentRoute=key;document.body.classList.toggle','currentRoute=key;document.body.classList.toggle("personal-route",key==="personal"||key.startsWith("rrhh-"));document.body.classList.toggle');
+ // Personal active by default for new companies; users retain explicit disabled preference.
+ const hrStart=s.indexOf('window.OrdenHRTool=(()=>'),hrEnd=s.indexOf('window.OrdenHRTool.refresh();',hrStart);
+ if(hrStart<0||hrEnd<0)throw Error('Personal: herramienta anterior ausente');
+ let tool=s.slice(hrStart,hrEnd).replace("(localStorage.getItem(key())??cache[key()])==='true'","(localStorage.getItem(key())??cache[key()]??'true')==='true'").replace("return cache[key()]==='true'","return (cache[key()]??'true')==='true'").replace("currentRoute?.startsWith('rrhh-')","(currentRoute==='personal'||currentRoute?.startsWith('rrhh-'))");
+ s=s.slice(0,hrStart)+tool+s.slice(hrEnd);
+ // Direct entry from /personal, while preserving existing hash navigation.
+ replace("return Object.hasOwn(routeMeta,key)?key:'inicio'","return Object.hasOwn(routeMeta,key)?key:(!key&&/^\\/personal\\/?$/.test(location.pathname)?'personal':'inicio')");
+ // Preserve historical hash routes while exposing readable Personal routes.
+ const alias={'personal':'personal','rrhh-empleados':'personal/trabajadores','rrhh-empleado-crear':'personal/trabajadores/nuevo','rrhh-asistencia':'personal/asistencia','rrhh-nomina':'personal/planillas','rrhh-remuneraciones':'personal/remuneraciones','rrhh-vacaciones':'personal/vacaciones','rrhh-adelantos':'personal/adelantos','rrhh-ajustes':'personal/configuracion','rrhh-contratos':'personal/contratos','rrhh-conceptos':'personal/conceptos','rrhh-organizacion':'personal/organizacion','rrhh-beneficios':'personal/beneficios','rrhh-plame':'personal/plame'};
+ replace("function routeFromURL(){try{let key=decodeURIComponent(location.hash.replace(/^#\\/?/,''));","const personalRouteAliases="+JSON.stringify(alias)+";function routeFromURL(){try{let key=decodeURIComponent(location.hash.replace(/^#\\/?/,''));key=Object.keys(personalRouteAliases).find(k=>personalRouteAliases[k]===key)||key;");
+ replace("function routeURL(key){return '#/'+encodeURIComponent(key)}","function routeURL(key){return '#/'+(personalRouteAliases[key]||encodeURIComponent(key))}");
+ // Dedicated nav preserves mobile menu and rest of app unchanged.
+ const dockMarker='<button type="button" data-dock="mas"';
+ const personalDock=navLinks.slice(0,4).map(([k,t,d])=>'<button type="button" data-dock="'+k+'" data-personal-dock aria-label="'+t+'"><span class="dock-icon">'+icon(d)+'</span><span class="dock-label">'+t+'</span></button>').join('');
+ replace(dockMarker,personalDock+dockMarker);
+ const dockKey="const key=currentRoute==='inicio'?'inicio':currentRoute==='venta'?'venta':group==='Productos'?'productos':group==='Ventas'?'documentos':'mas';";
+ replace(dockKey,"const key=(currentRoute==='personal'||currentRoute?.startsWith('rrhh-'))?(['personal','rrhh-empleados','rrhh-asistencia','rrhh-nomina'].includes(currentRoute)?currentRoute:'mas'):currentRoute==='inicio'?'inicio':currentRoute==='venta'?'venta':group==='Productos'?'productos':group==='Ventas'?'documentos':'mas';");
+ const hostCSS='<style id="personalNavStyle">.personal-route .createanchor{display:none!important}#ordenMobileDock [data-personal-dock]{display:none!important}.personal-route #ordenMobileDock button:not([data-personal-dock]):not([data-dock="mas"]){display:none!important}@media(max-width:599px){.personal-route #ordenMobileDock [data-personal-dock]{display:flex!important}}#personalNav{display:none}.personal-route #personalNav{display:block}.personal-route #navScroll,.personal-route #nav>.navfixed>.navgroup{display:none!important}#personalNav .personal-exit{padding:4px 0 12px;margin-bottom:12px;border-bottom:1px solid #ffffff24}#personalNav .personal-caption{font-size:10px;letter-spacing:.09em;color:#aab3bd;margin:7px 12px}#personalNav .navgroup{margin:3px 0}#personalNav .navlabel{white-space:normal}.navcollapsed:not(.navpeek) #personalNav .personal-caption{display:none}</style>';
+ s=s.replace('</head><body',()=>hostCSS+'</head><body');
+ // Seed existing repository demo only on new storage, and expose an additive demo in UI for prior data.
+ const seedStart=s.indexOf("const seed=()=>({employees:",s.indexOf("window.OrdenHR=(()=>"));
+ const seedEnd=s.indexOf('function read(){',seedStart);
+ if(seedStart<0||seedEnd<0)throw Error('Personal: seed ausente');
+ const seed=s.slice(seedStart,seedEnd);
+ let changed=seed.replace("area:'Administración',role:'Asistente administrativa',center:'Administración',site:'Oficina principal',access:''","area:'Administración',role:'Asistente administrativa',center:'Administración',site:'Oficina principal',access:'',dailyHours:8,shiftStart:'08:00',shiftEnd:'17:00',breakDefault:60,weekDays:5,daysOfWeek:[1,2,3,4,5],personalDemo:true").replace("type:'Plazo fijo',regime:'Pequeña empresa (REMYPE)',start:'2026-04-01',end:'2026-12-31',schedule:'Completa',hours:48","type:'Indeterminado',regime:'Microempresa (REMYPE)',start:'2026-04-01',end:'',schedule:'Completa',hours:40").replace("amount:2000,frequency:'Mensual',pension:'AFP'","amount:1500,frequency:'Mensual',pension:'ONP'");
+ const marks=Array.from({length:30},(_,i)=>new Date(Date.UTC(2026,10,i+1))).filter(d=>d.getUTCDay()>=1&&d.getUTCDay()<=5).map(d=>({employee:'demo1',date:d.toISOString().slice(0,10),status:'Presente',entry:'08:00',out:'17:00',breakMin:60,ordinary:8,ot:0,late:0,early:0,approved:true,note:'Ejemplo precargado',plannedStart:'08:00',plannedEnd:'17:00',plannedHours:8}));
+ if(!changed.includes('personalDemo:true'))throw Error('Personal: no se pudo adaptar el ejemplo');
+ changed=changed.replace('runs:[],attendance:[],benefits:[]','runs:[],attendance:[],benefits:[],loans:[],marksPE:'+JSON.stringify(marks));
+ // The original seed may already declare marksPE later.
+ changed=changed.replace(/,marksPE:\[\]/g,'');
+ s=s.slice(0,seedStart)+changed+s.slice(seedEnd);
+ return s.replace('Sistema integrado V71.96','Sistema integrado V71.98').replace("+' · V71.96'","+' · V71.98'");
+}
