@@ -32,6 +32,8 @@ module.exports=function patchSunat(s){
  swap('window.OrdenNotifications={publish:e=>publishMany([e]),publishMany,check,open:openCenter};',sync+'\n window.OrdenNotifications={publish:e=>publishMany([e]),publishMany,check,open:openCenter,syncSunat};');
  swap('if(a.route&&Object.hasOwn(routeMeta,a.route)){close();show(a.route)}else openCenter()', 'if(a.route&&Object.hasOwn(routeMeta,a.route)){if(a.sunatStage)window.OrdenSunat?.select(a.sunatStage);close();show(a.route)}else openCenter()');
  const js=['sunat-core.js','sunat-host.js'].map(f=>fs.readFileSync(path.join(__dirname,f),'utf8')).join('\n');new vm.Script(js);
+ // The previous Mis pagos replacement removed the old HTML button; keep responsive header initialization alive.
+ swap("document.getElementById('navDownloadHTML').closest('.navgroup')","document.querySelector('#nav [data-group=\"Mis pagos\"]')");
  // Insert at the end, after the existing shell, notifications and data bridges.
  if(!s.endsWith('</body></html>'))throw Error('SUNAT: cierre de host ausente');
  s=s.slice(0,-14)+'<script id="ordenSunatHost">'+js+'</script></body></html>';
