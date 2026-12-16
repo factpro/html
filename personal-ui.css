@@ -128,3 +128,14 @@ dialog.wide.p-worker-modal {width:min(940px,calc(100% - 24px));max-height:calc(1
   .p-worker-modal .p-worker-error:not(:empty) {flex:0 0 100%}
   .p-worker-modal .modalfoot button {flex:1}
 }
+
+
+/* Tablero administrativo de marcaciones: compact, scroll only inside the table. */
+.p-att-bar>.p-actions button{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:8px 9px}
+.p-att-bar>.p-actions svg{width:15px;height:15px}
+.p-board-filters{flex:1 1 650px}.p-board-filters input#pAttSearch{min-width:170px;flex:1 1 170px;max-width:330px}.p-board-filters select{min-width:110px;max-width:180px}
+.p-board-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.p-board-stats .p-stat{padding:10px 12px;border-radius:9px}.p-board-stats .p-stat b{font-size:20px;margin:2px 0}
+.p-board-scroll{max-height:calc(100dvh - 310px);min-height:140px}.p-board-table{min-width:1570px}.p-board-table thead th{position:sticky;top:0;z-index:3}.p-board-table thead th.freeze{z-index:5}.p-board-table td.freeze{min-width:200px;max-width:240px}.p-board-table td{padding:9px 10px;vertical-align:middle}.p-board-table .sub{max-width:230px;white-space:normal}.p-board-table .p-worker-link{text-align:left}.p-board-table .p-code{display:block;margin:3px 0 0 40px;font-size:10px;color:#748195}.p-punch-time{font-size:12px;padding:5px 8px;border-radius:6px;background:#eef2f7;color:#28384e;font-weight:600;font-variant-numeric:tabular-nums}.p-no-mark{color:#b4bdca}.p-shift{font-weight:600;color:#2857a8;background:#edf4ff;padding:5px 7px;border-radius:6px;display:inline-block}.p-warn-text{color:#b56a10;font-weight:600}.p-evidence-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.p-evidence-photo{width:100%;max-height:230px;object-fit:contain;margin-top:9px;border-radius:8px;background:#f2f4f8}
+@media(max-width:900px){.p-board-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.p-board-scroll{max-height:55vh}}
+@media(max-width:650px){.p-board-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.p-board-filters input#pAttSearch{max-width:none}.p-board-filters select{max-width:none;flex:1 1 40%}.p-board-table td.freeze{min-width:145px;max-width:155px}.p-board-table .p-code{margin-left:0}.p-att-bar>.p-actions button{min-height:36px}.p-evidence-grid{grid-template-columns:1fr}}
+@media(min-width:1200px){.p-board-stats{grid-template-columns:repeat(6,minmax(0,1fr))}}

@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-16
 Versión de partida verificada: V62
-Versión actual publicada por build: V72.10
+Versión actual publicada por build: V72.11
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Referencia previa a V72.10: 52f66ec357fcbda689ab80909c336a9147d30767 (V72.09). Consultar main para el último commit.
+Referencia previa a V72.11: 7f0cf7090e701e5a8abde23a7b8b0bc3af19bde8 (V72.10). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -46,3 +46,11 @@ Este repositorio es público. No registrar credenciales, datos de clientes, info
 ## Instrucción breve para un chat nuevo
 
 Continúa el prototipo HTML de Orden desde factpro/html, rama main. Lee CONTEXTO.md y CHANGELOG.md, revisa la última versión de index.html y aplica solo el cambio que solicite. Mantén las funciones y el diseño existentes; actualiza la versión y el historial cuando corresponda.
+
+
+## PersonalPRO — tres experiencias
+
+- Administración: `/#/personal/asistencia` — tablero, filtros, horarios, incidencias, mensual, revisión y configuración por empresa.
+- Trabajador: `/personalpro/` — interfaz web responsive independiente apta para envolver en WebView; solo marcaciones, horario, historial y QR individual.
+- Tablet/mostrador: `/personalpro/kiosko/` — identificación por código o QR, captura de foto según configuración y reinicio de sesión de marcación después de confirmar.
+- Las tres usan el mismo estado demo por empresa (`orden.hr.demo.v1.<id>`) en el navegador. Los códigos iniciales son 1001, 1002 y 1003. Las marcas nuevas no se aprueban automáticamente; la foto es evidencia y no reconocimiento facial. Para producción se requiere backend con autorización por rol/empresa, vinculación de dispositivo, hora de servidor, QR firmado y de un solo uso, almacenamiento privado de fotos, consentimiento/retención y WebView con permisos de cámara. No usar esta demo para registrar personas reales.

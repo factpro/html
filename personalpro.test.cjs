@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),P=require('./personalpro/core.js');
+const e={id:'demo1',first:'Andrea',last:'Demo',status:'Activo',join:'2026-01-01',daysOfWeek:[1,2,3,4,5],shiftStart:'08:00',shiftEnd:'17:00',dailyHours:8,breakDefault:60};
+const s={employees:[e],runs:[],benefits:[],marksPE:[]},date='2026-12-15',mark=(kind,time,extra={})=>P.punch(s,{employee:e.id,channel:'personal',kind,date,time,...extra});
+assert.equal(P.worker(s,'1001'),e);assert.equal(P.worker(s,'unknown'),undefined);
+assert.throws(()=>mark('out','07:00'),/secuencia/);assert.throws(()=>mark('entry','08:00',{channel:'kiosk'}),/selfie/);
+mark('entry','08:15');assert.throws(()=>mark('entry','08:20'),/secuencia/);assert.deepEqual(P.allowed(s.marksPE[0]),['lunchOut','out']);mark('lunchOut','13:00');assert.throws(()=>mark('out','16:00'),/secuencia/);assert.throws(()=>mark('lunchIn','12:30'),/posterior/);mark('lunchIn','14:10');
+const x=mark('out','16:50');assert.equal(x.late,15);assert.equal(x.early,10);assert.equal(x.breakOver,10);assert.equal(x.shortage,35);assert.equal(x.approved,false);assert.equal(x.punches.length,4);assert.throws(()=>mark('out','17:00'),/secuencia/);
+const photo='data:image/jpeg;base64,AAAA';const y=P.punch(s,{employee:e.id,channel:'kiosk',kind:'entry',date:'2026-12-16',time:'08:00',photo});assert.equal(y.punches[0].photo,photo);assert.equal(y.punches[0].source,'Kiosko');
+s.markingConfig={personal:'disabled',kiosk:'simple'};assert.throws(()=>mark('entry','08:00',{date:'2026-12-17'}),/Canal/);
+s.runs.push({month:'2026-12',status:'Aprobado'});assert.throws(()=>mark('entry','08:00',{channel:'kiosk',date:'2026-12-17'}),/cerrado/);
+console.log('PersonalPRO: secuencia, break, tardanzas, retiro, selfie, código, canal y período cerrado correctos.');

@@ -150,3 +150,11 @@ Historial inicial reconstruido a partir de los commits existentes en main, verif
 ## 2026-12-16 — V72.10
 
 - Análisis de ventas: revisión visual en navegador de cinco años y selección mensual. Se compactan filtros e indicadores en laptop y se evita el título duplicado dentro del sistema; en móvil los controles conservan su distribución adaptable. Build y pruebas de cálculo/SUNAT positivos.
+
+## 2026-12-16 — V72.11
+
+- Personal / Asistencia: tablero diario administrativo con sede, área, código, horario, cuatro marcaciones, refrigerio efectivo, horas, tardanzas, retiros anticipados, extras, estado y evidencia; filtros, CSV y matriz mensual conservada. Ejemplo diario pendiente de revisión.
+- PersonalPRO: vista web independiente preparada para WebView, con marcación secuencial, horario, historial individual, selfie configurable y QR rotativo local de 10 segundos.
+- PersonalPRO Kiosko: pantalla independiente para tablet/mostrador, teclado de código, marcación según secuencia, cámara en pantalla, confirmación con hora y reinicio para el siguiente trabajador. Configuración por empresa y canal desde administración; fotos de ejemplo consultables en el tablero.
+- Prototipo local: marcas, configuración y fotos permanecen en localStorage de la misma empresa y navegador; QR local y lector nativo si el navegador lo soporta. Solo identidades demo, sin autenticación, reconocimiento facial, almacenamiento remoto, geolocalización ni sincronización entre dispositivos real.
+- Build, pruebas SUNAT, pruebas de secuencia/horas/selfie y render del tablero y QR positivos.
