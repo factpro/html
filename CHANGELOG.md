@@ -122,3 +122,9 @@ Historial inicial reconstruido a partir de los commits existentes en main, verif
 - Estados SUNAT: Registrado, Rechazado, Aceptado, Por anular y Anulado. Los plazos continúan como alertas independientes; no son estados.
 - Acción Enviar solo para documentos registrados, en el listado y detalle de SUNAT, también en móvil. Reutiliza la confirmación existente en Documentos y simula el envío de las guías y ejemplos; sin conexión fiscal real.
 - Se alinean los filtros del listado de Documentos y los registros de demostración anteriores.
+
+## 2026-12-16 — V72.06
+
+- Envío directo del documento registrado en la demostración: sin confirmación ni cambio de vista; pasa a Aceptado y actualiza los indicadores.
+- Simular vencimiento SUNAT hoy en las preferencias de la campana crea un documento de prueba registrado, con fecha límite de hoy, y actualiza la agrupación de notificaciones. Al enviarlo se recalculan los pendientes y se conserva el historial resuelto.
+- Estado simulado de los comprobantes persistido localmente por empresa; sin transmisión real a SUNAT.
