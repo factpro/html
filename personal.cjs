@@ -22,14 +22,29 @@ function patchWorkerModal(h){
  const footerStart=block.indexOf('<div id="error" class="error"></div><div class="formfoot">',bodyStart);
  if(formStart<0||saveStart<0||bodyStart<0||footerStart<0||footerStart>saveStart)throw Error('Personal: estructura de formulario inesperada');
  // Keep every input and conditional section from the original employee form.
- const body=block.slice(bodyStart+'app.innerHTML='.length,footerStart)+'</form>`';
- const opener="function newEmployee(){employeeForm(null)}function editEmployee(id){employeeForm(id)}function employeeForm(id=null){state=api.read();if(id&&!emp(id))return toast('Trabajador no encontrado.');editing=id;api.edit=null;let e=emp(editing)||{},c=contract(editing)||{},r=comp(editing)||{};const body="+body+";modal(editing?'Editar trabajador':'Nuevo trabajador',body,'<div id=\"error\" role=\"alert\" class=\"error p-worker-error\"></div><button type=\"button\" onclick=\"closeModal()\">Cancelar</button><button class=\"primary\" type=\"submit\" form=\"form\">'+(editing?'Guardar cambios':'Crear trabajador')+'</button>',true);$('modal').classList.add('p-worker-modal');}";
+ const regimeSelect="sel('Régimen laboral','regime',['General','Microempresa (REMYPE)','Pequeña empresa (REMYPE)','Otro / por verificar'],'General','w4')";
+ const rawBody=block.slice(bodyStart+'app.innerHTML='.length,footerStart)+'</form>`';
+ if(!rawBody.includes(regimeSelect))throw Error('Personal: régimen inicial no encontrado');
+ const body=rawBody.replace(regimeSelect,"pRegimeReadout(null,today(),'w4')");
+ const opener="function newEmployee(){employeeForm(null)}function editEmployee(id){employeeForm(id)}function employeeForm(id=null){state=api.read();if(id&&!emp(id))return toast('Trabajador no encontrado.');editing=id;api.edit=null;let e=emp(editing)||{},c=contract(editing)||{},r=comp(editing)||{};const body="+body+";modal(editing?'Editar trabajador':'Nuevo trabajador',body,'<div id=\"error\" role=\"alert\" class=\"error p-worker-error\"></div><button type=\"button\" onclick=\"closeModal()\">Cancelar</button><button class=\"primary\" type=\"submit\" form=\"form\">'+(editing?'Guardar cambios':'Crear trabajador')+'</button>',true);$('modal').classList.add('p-worker-modal');if(!editing)pBindRegimeReadout(null,'cstart');}";
  let save=block.slice(saveStart);
  const tail="persist();api.edit=null;go('rrhh-empleados')";
  if(!save.includes(tail))throw Error('Personal: guardado de trabajador inesperado');
  save=save.replace("function saveEmployee(){let v=fv();","function saveEmployee(){let v=fv();state=api.read();if(editing&&!emp(editing))return err('El trabajador ya no está disponible.');")
+   .replace("let id=editing||uid(),e=","let inherited=!editing?pContractRegime(null,v.cstart):null;if(!editing&&(!v.cstart||!pRegimeValid(inherited.regime)))return err('Configura el régimen laboral de empresa vigente para la fecha del contrato en Personal > Configuración.');if(!editing)pEnsureCompanyHistory();let id=editing||uid(),e=")
+   .replace("regime:v.regime,start:v.cstart","regime:inherited.regime,regimeOrigin:'empresa',start:v.cstart")
    .replace(tail,"const wasEditing=!!editing;persist();api.edit=null;editing=null;closeModal();render();toast(wasEditing?'Trabajador actualizado.':'Trabajador creado.')");
  return h.slice(0,start)+opener+save+h.slice(end);
+}
+function patchLaborForms(h){
+ const replace=(a,b)=>{if(h.split(a).length!==2)throw Error('Personal: régimen, ancla inesperada '+a.slice(0,90));h=h.replace(a,()=>b)};
+ replace("sel('Régimen','regime',['General','Microempresa (REMYPE)','Pequeña empresa (REMYPE)','Otro / por verificar'],contract(id)?.regime||'General','w6')","pRegimeReadout(id,today(),'w6')");
+ replace("form=\"form\">Guardar contrato</button>')}", "form=\"form\">Guardar contrato</button>');pBindRegimeReadout(id,'start')}");
+ replace("function saveContract(id){let v=fv();","function saveContract(id){let v=fv();state=api.read();if(!emp(id)||!v.start)return err('Revisa trabajador y fecha de inicio.');");
+ replace("state.contracts.push({...v,id:uid(),employee:id});persist();employeeDetail(id,'Contratos')","let inherited=pContractRegime(id,v.start);if(!pRegimeValid(inherited.regime))return err('Revisa el régimen laboral aplicable antes de registrar el contrato.');pEnsureCompanyHistory();state.contracts.push({...v,id:uid(),employee:id,regime:inherited.regime,regimeOrigin:inherited.source,hours:Number(v.hours)});persist();employeeDetail(id,'Contratos')");
+ replace("esc(contract(e.id)?.regime||'—')","esc(pWorkerRegimeAt(e.id))");
+ replace("<dt>Régimen</dt><dd>${esc(c?.regime||'—')}</dd>","<dt>Régimen aplicable</dt><dd>${esc(pWorkerRegimeAt(id))} <button class=\"link\" onclick=\"pWorkerRegimeSettings('${id}')\">Revisar régimen</button></dd>");
+ return h;
 }
 module.exports=function patchPersonal(s){
  const replace=(a,b)=>{if(s.split(a).length!==2)throw Error('Personal: ancla no única '+a.slice(0,90));s=s.replace(a,()=>b)};
@@ -43,7 +58,7 @@ module.exports=function patchPersonal(s){
  const tidy=h=>h.replace(/Recursos humanos/g,'Personal').replaceAll('RR. HH.','Personal').replace(/Nóminas/g,'Planillas').replace(/nóminas/g,'planillas').replace(/Nómina/g,'Planilla').replace(/nómina/g,'planilla').replaceAll('Nuevo empleado','Nuevo trabajador').replaceAll('Crear empleado','Crear trabajador').replaceAll("listbar('Empleado'","listbar('Trabajador'").replaceAll("'Empleado','Área","'Trabajador','Área");
  for(const k of [...Object.keys(v).filter(k=>k.startsWith('rrhh-')),...Object.keys(names)]){
    let h=names[k]?original.replace("const MODE='empleados'","const MODE='"+names[k]+"'"):v[k];
-   h=patchWorkerModal(tidy(h));
+   h=patchLaborForms(patchWorkerModal(tidy(h)));
    h=h.replace('</head>','<style id="personalUI">'+css+'</style></head>');
    const last=h.lastIndexOf('\nrender();');
    if(last<0)throw Error('Personal: render no encontrado '+k);
@@ -99,7 +114,7 @@ module.exports=function patchPersonal(s){
  const samples=[['demo1','08:00','13:00','14:00','17:00'],['demo2','08:18','12:50','14:05','16:40'],['demo3','08:00','12:15','13:15','18:20']];
  for(const [employee,entry,lunchOut,lunchIn,out] of samples){const m=t=>Number(t.slice(0,2))*60+Number(t.slice(3));marks.push({employee,date:'2026-12-15',status:'Presente',entry,lunchOut,lunchIn,out,breakMin:m(lunchIn)-m(lunchOut),plannedBreak:60,ordinary:0,ot:0,late:Math.max(0,m(entry)-480),early:Math.max(0,1020-m(out)),approved:false,note:'Ejemplo de tablero',plannedStart:'08:00',plannedEnd:'17:00',plannedHours:8,punches:[['entry',entry],['lunchOut',lunchOut],['lunchIn',lunchIn],['out',out]].map(([type,time])=>({type,time,source:employee==='demo2'?'Kiosko':'PersonalPRO',demo:true}))})}
  if(!changed.includes('personalDemo:true'))throw Error('Personal: no se pudo adaptar el ejemplo');
- changed=changed.replace('runs:[],attendance:[],benefits:[]','runs:[],attendance:[],benefits:[],loans:[],marksPE:'+JSON.stringify(marks));
+ changed=changed.replace('runs:[],attendance:[],benefits:[]','runs:[],attendance:[],benefits:[],loans:[],laborRegimes:[{start:"2026-01-01",regime:"Microempresa (REMYPE)",reference:"Ejemplo · sin acreditación real",note:"Configuración de demostración",demo:true}],marksPE:'+JSON.stringify(marks));
  // The original seed may already declare marksPE later.
  changed=changed.replace(/,marksPE:\[\]/g,'');
  s=s.slice(0,seedStart)+changed+s.slice(seedEnd);

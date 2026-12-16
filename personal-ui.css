@@ -145,3 +145,10 @@ dialog.wide.p-worker-modal {width:min(940px,calc(100% - 24px));max-height:calc(1
 .p-board-table{min-width:1740px}.p-board-table td:nth-child(2){min-width:140px;max-width:160px}.p-board-table td:nth-child(13){min-width:165px;max-width:190px}.p-board-table .p-board-detail{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:165px}.p-board-table td:nth-child(2) .sub{white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis}.p-board-table td{padding:8px 10px}.p-board-table .p-code{margin-top:1px}.p-board-panel .p-top{padding:8px 12px}.p-board-scroll{max-height:calc(100dvh - 300px)}
 .p-att-filter .p-top{padding:8px 10px;gap:7px}.p-board-filters{gap:6px}.p-board-filters input,.p-board-filters select,.p-board-filters button{min-height:34px;padding-top:7px;padding-bottom:7px}.p-board-filters input#pAttSearch{min-width:150px;max-width:220px}.p-board-filters select{max-width:140px}
 @media(max-width:650px){.p-board-stats .p-stat{min-height:54px}.p-board-filters input#pAttSearch{max-width:none}.p-board-filters select{max-width:none}.p-board-scroll{max-height:55vh}}
+
+/* Regime inherited from employer: read-only on worker/contract forms. */
+.p-regime-value{display:flex;align-items:center;min-height:36px;border:1px solid #e5e7eb;border-radius:7px;background:#f6f7fb;padding:7px 10px;color:#374151;font-size:13px;font-weight:550}
+.p-regime-origin{font-size:11px;color:#64748b;line-height:1.35}
+.p-regime-banner{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc}
+.p-regime-banner strong,.p-regime-banner small{display:block}.p-regime-banner strong{font-size:16px;margin:4px 0}.p-regime-banner small{color:#64748b;line-height:1.4}
+.p-company-labor small{line-height:1.4}

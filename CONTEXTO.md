@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-16
 Versión de partida verificada: V62
-Versión actual publicada por build: V72.12
+Versión actual publicada por build: V72.13
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Referencia previa a V72.12: d39e25eaff878d356f4d9dca434c5bfca54361ec (V72.11). Consultar main para el último commit.
+Referencia previa a V72.13: 9d9d8e6b1d468e868c20ffb931ac1423aab10a41 (V72.12). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -54,3 +54,9 @@ Continúa el prototipo HTML de Orden desde factpro/html, rama main. Lee CONTEXTO
 - Trabajador: `/personalpro/` — interfaz web responsive independiente apta para envolver en WebView; solo marcaciones, horario, historial y QR individual.
 - Tablet/mostrador: `/personalpro/kiosko/` — identificación por código o QR, captura de foto según configuración y reinicio de sesión de marcación después de confirmar.
 - Las tres usan el mismo estado demo por empresa (`orden.hr.demo.v1.<id>`) en el navegador. Los códigos iniciales son 1001, 1002 y 1003. Las marcas nuevas no se aprueban automáticamente; la foto es evidencia y no reconocimiento facial. Para producción se requiere backend con autorización por rol/empresa, vinculación de dispositivo, hora de servidor, QR firmado y de un solo uso, almacenamiento privado de fotos, consentimiento/retención y WebView con permisos de cámara. No usar esta demo para registrar personas reales.
+
+## Régimen laboral por empresa
+
+- Personal > Configuración > Régimen laboral de empresa: vigencias por empresa, referencia REMYPE cuando corresponda y sustento. No es el régimen tributario.
+- Alta del trabajador y nuevo contrato muestran el régimen aplicable sin selector. Las incorporaciones heredan la vigencia por fecha; las renovaciones conservan el régimen registrado y las regularizaciones documentadas. Remuneraciones no crea contratos.
+- Mantener contratos y planillas aprobadas como históricos; las excepciones se registran por separado, con sustento y vigencia mensual. La configuración inicial microempresa es únicamente demostrativa. No se valida el REMYPE real ni se resuelve automáticamente la elegibilidad legal.

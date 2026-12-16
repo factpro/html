@@ -163,3 +163,9 @@ Historial inicial reconstruido a partir de los commits existentes en main, verif
 
 - Tras revisar el despliegue V72.11 en navegador, se compactan indicadores, filtros y filas del tablero. La incidencia conserva su detalle y el resumen aclara horas cumplidas/pendientes sin aumentar la altura de cada trabajador.
 - PersonalPRO y Kiosko: ajustes de marca y distribución para tablet vertical. Verificados en V72.11 el acceso de ejemplo, registro de entrada compartido con Kiosko, pantalla de selfie obligatoria y generación de QR. Captura real de cámara pendiente de prueba con un dispositivo.
+
+## 2026-12-16 — V72.13
+
+- Régimen laboral centralizado por empresa y fecha de vigencia, con referencia REMYPE y sustento; alta de trabajador y contratos muestran el régimen sin selector. Remuneraciones ya no crea contratos ni cambia el régimen.
+- Se preservan los contratos históricos y las planillas aprobadas. Regularización excepcional documentada en la ficha del trabajador; los borradores afectados requieren recálculo. La microempresa precargada es un ejemplo, sin validación oficial.
+- Pruebas de formularios, herencia por fecha, preservación de contratos y planillas, PersonalPRO y SUNAT.
