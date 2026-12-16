@@ -65,3 +65,46 @@
 .p-demo{font-size:11px;padding:5px 8px;border-radius:6px;background:#eef2f6;color:#526173;display:inline-block}
 @media(max-width:1050px){.p-dashboard,.p-calendar-layout{grid-template-columns:1fr}.p-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))}.p-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.page{padding:10px 10px 95px!important}.p-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.p-stat b{font-size:19px}.p-stat{padding:10px}.p-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.p-shortcut{padding:11px;gap:7px}.p-shortcut .glyph{width:28px;height:28px}.p-shortcut small{font-size:10px}.p-daygrid{gap:3px;padding:7px}.p-day{padding:5px;min-height:57px;gap:3px;align-items:center}.p-day .p-status{font-size:0;padding:0;width:7px;height:7px;border-radius:50%;align-self:center}.p-day .p-status.ok{background:#18a56c}.p-day .p-status.warn{background:#e8a044}.p-day .p-status.bad{background:#df5362}.p-day .p-status.blue{background:#3978df}.p-day .p-status:not(.ok,.warn,.bad,.blue){background:#adb9c7}.p-day small{font-size:9px}.p-top h1{font-size:20px}.p-actions{width:100%}.p-actions select{flex:1;min-width:0}.p-actions input{min-width:120px}.p-gridtable td,.p-gridtable th{padding:9px 8px}.p-card{padding:13px}.p-total b{font-size:19px}}
+/* Consolidated attendance and kiosk */
+.p-att-nav .p-tabs{border-bottom:0;padding:0 10px}
+.p-att-filter .p-top{border-bottom:0;padding:10px 14px}
+.p-att-filter input[aria-label="Buscar trabajador"]{min-width:220px}
+.p-month-scroll{max-height:62vh;overflow:auto}
+.p-matrix{width:max-content;min-width:100%;font-variant-numeric:tabular-nums}
+.p-matrix th{position:sticky;top:0;z-index:3;text-align:center}
+.p-matrix th.freeze{z-index:5;text-align:left}
+.p-matrix .freeze{min-width:185px;max-width:220px}
+.p-matrix th,.p-matrix td{padding:8px 7px}
+.p-matrix .p-m-day{padding:5px 3px;text-align:center;min-width:38px}
+.p-matrix .p-m-day small{display:block;font-size:10px;font-weight:400;color:#7a8799}
+.p-matrix .p-m-day b{display:block;font-size:13px}
+.p-matrix .p-current{background:#e9f1ff;color:#2563eb}
+.p-m-cell{font:600 12px/1 system-ui,sans-serif;display:inline-flex;justify-content:center;align-items:center;width:31px;height:31px;padding:0;border:1px solid #e2e7ee;color:#69788c;background:white;border-radius:7px;flex:none;font-style:normal}
+button.p-m-cell:hover{transform:none;box-shadow:0 0 0 2px #b8cdfb}
+.p-m-cell.ok{background:#e8f6ef;color:#16835b;border-color:#dceee3}
+.p-m-cell.warn{background:#fff2d9;color:#a96010;border-color:#f6e1b8}
+.p-m-cell.bad{background:#ffedf0;color:#bc3a4b;border-color:#f5dce2}
+.p-m-cell.blue{background:#e8f0ff;color:#235cbf;border-color:#dce8fa}
+.p-m-cell.off{background:#f4f6f8;color:#a0a9b6;border-color:#edf0f3}
+.p-worker-link{border:0;background:transparent;text-align:left;padding:0;max-width:100%;font-weight:400}
+.p-worker-link:hover{transform:none;color:#2563eb}
+.p-worker-link .sub{max-width:134px;overflow:hidden;text-overflow:ellipsis}
+.p-m-total{min-width:110px}
+.p-m-legend{padding:14px 12px 6px;gap:10px 16px}
+.p-m-legend>span{display:flex;align-items:center;gap:6px;font-size:11px;color:#64748b}
+.p-m-legend .p-m-cell{width:auto;min-width:23px;height:23px;padding:0 4px;font-size:10px}
+.p-att-note{padding:0 14px 13px}
+.p-att-individual h1{font-size:15px}
+.p-att-individual .p-top p{display:none}
+.p-kiosk{display:grid;gap:12px}
+.p-kiosk-clock{text-align:center;background:#f3f7ff;border:1px solid #e1eaff;padding:16px;border-radius:12px;display:grid;gap:4px;color:#627089}
+.p-kiosk-clock strong{font-size:36px;font-weight:700;line-height:1.1;letter-spacing:-1.5px;color:#203455;font-variant-numeric:tabular-nums}
+.p-kiosk-person{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.p-kiosk-person>span{color:#64748b;font-size:12px}
+.p-kiosk-steps{border:1px solid var(--line);border-radius:10px;padding:3px 12px}
+.p-kiosk-steps>div{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.p-kiosk-steps>div:last-child{border:0}
+.p-kiosk-steps b{margin-left:auto;font-variant-numeric:tabular-nums}
+.p-kiosk-dot{border-radius:50%;display:grid;place-items:center;width:25px;height:25px;background:#edf0f5;color:#64748b;font-size:12px;font-weight:600}
+.p-kiosk-dot.done{background:#e0f4e9;color:#14855e}
+@media(max-width:650px){.p-att-filter input[aria-label="Buscar trabajador"]{flex:1;min-width:160px;width:100%}.p-matrix .freeze{min-width:125px;max-width:140px}.p-matrix .p-worker-link{max-width:125px}.p-worker-link .avatar{display:none}.p-worker-link .sub{max-width:105px}.p-matrix .p-m-day{min-width:33px}.p-m-cell{width:28px;height:28px}.p-month-scroll{max-height:58vh}.p-m-legend{gap:8px 10px}.p-att-nav .p-tabs{padding:0 5px}.p-att-nav .p-tabs button{padding:10px 8px}}

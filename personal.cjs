@@ -73,11 +73,11 @@ module.exports=function patchPersonal(s){
  if(seedStart<0||seedEnd<0)throw Error('Personal: seed ausente');
  const seed=s.slice(seedStart,seedEnd);
  let changed=seed.replace("area:'Administración',role:'Asistente administrativa',center:'Administración',site:'Oficina principal',access:''","area:'Administración',role:'Asistente administrativa',center:'Administración',site:'Oficina principal',access:'',dailyHours:8,shiftStart:'08:00',shiftEnd:'17:00',breakDefault:60,weekDays:5,daysOfWeek:[1,2,3,4,5],personalDemo:true").replace("type:'Plazo fijo',regime:'Pequeña empresa (REMYPE)',start:'2026-04-01',end:'2026-12-31',schedule:'Completa',hours:48","type:'Indeterminado',regime:'Microempresa (REMYPE)',start:'2026-04-01',end:'',schedule:'Completa',hours:40").replace("amount:2000,frequency:'Mensual',pension:'AFP'","amount:1500,frequency:'Mensual',pension:'ONP'");
- const marks=Array.from({length:30},(_,i)=>new Date(Date.UTC(2026,10,i+1))).filter(d=>d.getUTCDay()>=1&&d.getUTCDay()<=5).map(d=>({employee:'demo1',date:d.toISOString().slice(0,10),status:'Presente',entry:'08:00',out:'17:00',breakMin:60,ordinary:8,ot:0,late:0,early:0,approved:true,note:'Ejemplo precargado',plannedStart:'08:00',plannedEnd:'17:00',plannedHours:8}));
+ const marks=Array.from({length:30},(_,i)=>new Date(Date.UTC(2026,10,i+1))).filter(d=>d.getUTCDay()>=1&&d.getUTCDay()<=5).map(d=>({employee:'demo1',date:d.toISOString().slice(0,10),status:'Presente',entry:'08:00',lunchOut:'13:00',lunchIn:'14:00',out:'17:00',breakMin:60,plannedBreak:60,ordinary:8,ot:0,late:0,early:0,approved:true,note:'Ejemplo precargado',plannedStart:'08:00',plannedEnd:'17:00',plannedHours:8}));
  if(!changed.includes('personalDemo:true'))throw Error('Personal: no se pudo adaptar el ejemplo');
  changed=changed.replace('runs:[],attendance:[],benefits:[]','runs:[],attendance:[],benefits:[],loans:[],marksPE:'+JSON.stringify(marks));
  // The original seed may already declare marksPE later.
  changed=changed.replace(/,marksPE:\[\]/g,'');
  s=s.slice(0,seedStart)+changed+s.slice(seedEnd);
- return s.replace('Sistema integrado V71.96','Sistema integrado V71.99').replace("+' · V71.96'","+' · V71.99'").replace('<small>V71.96</small>','<small>V71.99</small>');
+ return s.replace('Sistema integrado V71.96','Sistema integrado V72.00').replace("+' · V71.96'","+' · V72.00'").replace('<small>V71.96</small>','<small>V72.00</small>');
 }
