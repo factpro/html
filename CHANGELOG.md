@@ -145,3 +145,8 @@ Historial inicial reconstruido a partir de los commits existentes en main, verif
 - Tabla, leyenda y gráficos con colores consistentes por año, separación de grupos y selección plegable de indicadores. Se preservan filtros, subagrupación, detalle, paginación, CSV y reportes guardados.
 - Ventas brutas sin IGV antes de descuentos; ventas netas sin IGV, ajustes, IGV y total facturado separados. Datos demo; no se modifica la fiscalidad real.
 - Build completo y pruebas SUNAT existentes positivos; pruebas de cálculo del reporte (1 a 10.000 productos, cinco años, mensual/anual, importes y gráficos) positivas. Validación visual en navegador pendiente.
+
+
+## 2026-12-16 — V72.10
+
+- Análisis de ventas: revisión visual en navegador de cinco años y selección mensual. Se compactan filtros e indicadores en laptop y se evita el título duplicado dentro del sistema; en móvil los controles conservan su distribución adaptable. Build y pruebas de cálculo/SUNAT positivos.
