@@ -128,3 +128,7 @@ Historial inicial reconstruido a partir de los commits existentes en main, verif
 - Envío directo del documento registrado en la demostración: sin confirmación ni cambio de vista; pasa a Aceptado y actualiza los indicadores.
 - Simular vencimiento SUNAT hoy en las preferencias de la campana crea un documento de prueba registrado, con fecha límite de hoy, y actualiza la agrupación de notificaciones. Al enviarlo se recalculan los pendientes y se conserva el historial resuelto.
 - Estado simulado de los comprobantes persistido localmente por empresa; sin transmisión real a SUNAT.
+
+## 2026-12-16 — V72.07
+
+- El centro de notificaciones permite simular el envío de cada comprobante registrado que vence hoy, sin modal ni navegación. Actualiza el listado SUNAT, la alerta y la campana; confirma la aceptación simulada sin transmisión fiscal real.

@@ -52,6 +52,17 @@ module.exports=function patchSunat(s){
  }`;
  swap('window.OrdenNotifications={publish:e=>publishMany([e]),publishMany,check,open:openCenter};',sync+'\n window.OrdenNotifications={publish:e=>publishMany([e]),publishMany,check,open:openCenter,syncSunat};');
  swap('if(a.route&&Object.hasOwn(routeMeta,a.route)){close();show(a.route)}else openCenter()', 'if(a.route&&Object.hasOwn(routeMeta,a.route)){if(a.sunatStage)window.OrdenSunat?.select(a.sunatStage);close();show(a.route)}else openCenter()');
+ // Direct simulated send from today's notification group; no modal or navigation.
+ const todayRows = [
+  'function sunatTodayRows(a){const api=window.OrdenSunat;if(a?.sunatStage!=="today"||a.resolved||!api)return [];return api.rows().filter(d=>d.stage==="today"&&window.OrdenSunatRules.canSend(d)&&(a.sunatMembers||[]).includes(d.no+"|"+d.date))}',
+  'function sunatNoticeKey(d){return JSON.stringify([d.no,d.date,d.type,d.source||"",!!d.fixture])}',
+  'function sunatNoticeItems(a){const rows=sunatTodayRows(a);if(!rows.length)return "";return `<div class="sunat-notice-items" aria-label="Documentos registrados que vencen hoy">${rows.slice(0,10).map(d=>`<div class="sunat-notice-row"><div><b>${E(d.no)}</b><small>${E(d.type)} · Registrado</small></div><button type="button" class="sunat-notice-send" data-hact="sunatsend" data-hid="${E(a.id)}" data-val="${E(sunatNoticeKey(d))}" title="Simular aceptación de SUNAT">Enviar</button></div>`).join("")}${rows.length>10?`<small>Mostrando 10 de ${rows.length} · Ver incidencias para todos</small>`:""}</div>`}'
+ ].join('\n');
+ swap('function renderN(){const s=get(),items=s.alerts,body=$h(\'hubNotificationBody\');',todayRows+'\nfunction renderN(){const s=get(),items=s.alerts,body=$h(\'hubNotificationBody\');const result=$h("sunatNoticeResult");if(result.dataset.company!==String(active)){result.hidden=true;result.textContent=""}');
+ swap('<div class="hub-alert-actions">${a.route?', '${sunatNoticeItems(a)}<div class="hub-alert-actions">${a.route?');
+ swap("if(act==='read'&&a){a.read=true;put(s);renderN()}", `if(act==='sunatsend'&&a){const d=sunatTodayRows(a).find(d=>sunatNoticeKey(d)===v);const ok=!!d&&window.OrdenSunat.send(d);renderN();const result=$h("sunatNoticeResult");result.dataset.company=String(active);result.classList.toggle("error",!ok);result.textContent=ok?d.no+" · Aceptado (simulación)":"El documento ya no está disponible para enviar.";result.hidden=false}else if(act==='read'&&a){a.read=true;put(s);renderN()}`);
+ swap('<div class="hub-scroll" id="hubNotificationBody"></div>','<div id="sunatNoticeResult" class="sunat-notice-result" role="status" aria-live="polite" hidden></div><div class="hub-scroll" id="hubNotificationBody"></div>');
+ const noticeCss='<style id="sunatNoticeStyles">.sunat-notice-items{display:grid;gap:0;margin:7px 0;border-top:1px solid #e5e8ed}.sunat-notice-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #e5e8ed}.sunat-notice-row>div{min-width:0;overflow-wrap:anywhere}.sunat-notice-row b{display:block;font-size:12px}.sunat-notice-row small,.sunat-notice-items>small{display:block;color:#68717e;font-size:11px}.sunat-notice-send{flex:none;min-height:32px;padding:4px 12px;border:1px solid #b9cfe8;border-radius:6px;background:#f2f7ff;color:#195fa9;font-size:12px;font-weight:600}.sunat-notice-send:hover{background:#e3efff}.sunat-notice-result{padding:7px 13px;background:#e8f7ee;color:#167348;font-size:12px;font-weight:600}.sunat-notice-result.error{background:#faecec;color:#b83e44}@media(max-width:680px){.sunat-notice-send{min-height:40px}}</style>';
  // The notification simulator now creates a real demo row in SUNAT for today's expiry.
  swap('<button id="ordenNoticeTest" type="button">Simular 1.200 incidencias</button>','<button id="ordenNoticeTest" type="button">Simular 1.200 incidencias</button><button id="ordenSunatTodayTest" type="button" class="hub-btn">Simular vencimiento SUNAT hoy</button><small id="ordenSunatTodayResult" role="status" aria-live="polite"></small>');
  swap('sound.onchange=prefSave;visual.onchange=prefSave;prefLoad();','sound.onchange=prefSave;visual.onchange=prefSave;prefLoad();$h("ordenSunatTodayTest").onclick=()=>{const d=window.OrdenSunat?.simulateToday();$h("ordenSunatTodayResult").textContent=d?d.no+" · Registrado · vence hoy (demo)":"El simulador está iniciando.";if(d){noticePage=0;renderN();$h("hubNotificationBody").scrollTop=0;settings.hidden=true;$h("ordenNoticeGear").setAttribute("aria-expanded","false")}};');
@@ -60,6 +71,7 @@ module.exports=function patchSunat(s){
  swap("document.getElementById('navDownloadHTML').closest('.navgroup')","document.querySelector('#nav [data-group=\"Mis pagos\"]')");
  // Insert at the end, after the existing shell, notifications and data bridges.
  if(!s.endsWith('</body></html>'))throw Error('SUNAT: cierre de host ausente');
- s=s.slice(0,-14)+'<script id="ordenSunatHost">'+js+'</script></body></html>';
- return s.replaceAll('"status":"Por enviar"','"status":"Registrado"').replaceAll('"status":"Enviar SUNAT"','"status":"Registrado"').replaceAll('V72.02','V72.06');
+ s=s.slice(0,-14)+noticeCss+'<script id="ordenSunatHost">'+js+'</script></body></html>';
+ return s.replaceAll('"status":"Por enviar"','"status":"Registrado"').replaceAll('"status":"Enviar SUNAT"','"status":"Registrado"').replaceAll('V72.02','V72.07');
 }
+
