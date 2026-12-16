@@ -103,3 +103,11 @@ Historial inicial reconstruido a partir de los commits existentes en main, verif
 - Módulo o vista: cambio realizado.
 - Validación realizada y pendientes, si los hay.
 - Commit de referencia, cuando esté disponible.
+
+## 2026-12-16 — V72.03
+
+- Nuevo grupo SUNAT y Torre de control: periodo de emisión mensual o todos los periodos, resumen interactivo por estado y tipo, vencimientos, búsqueda, filtros, detalle y CSV.
+- Reglas de plazos separadas: factura y notas vinculadas +3 días; boleta y notas vinculadas +5 individual / +7 resumen; GRE antes del traslado. Alertas del prototipo agrupadas por empresa y prioridad en la campana existente, sin duplicar avisos sin cambios; conservación de grupos resueltos.
+- Datos de demostración claramente identificados; no consulta, transmisión, anulación o conciliación fiscal real. La lista de documentos de la base es compartida y se limita a la primera empresa de demostración; las guías locales se leen por empresa.
+- Portal contable multiempresa, buzón SOL, ficha RUC, obligaciones, declaraciones y pagos quedan como evolución futura, no se implementan aquí. Motor de notificaciones real deberá ejecutarse en servidor aun con usuarios desconectados.
+- Se mantiene V72.02 (incluyendo Personal). Pruebas unitarias de reglas y build positivos.
