@@ -132,3 +132,8 @@ Historial inicial reconstruido a partir de los commits existentes en main, verif
 ## 2026-12-16 — V72.07
 
 - El centro de notificaciones permite simular el envío de cada comprobante registrado que vence hoy, sin modal ni navegación. Actualiza el listado SUNAT, la alerta y la campana; confirma la aceptación simulada sin transmisión fiscal real.
+
+## 2026-12-16 — V72.08
+
+- Personal: se elimina la fila independiente de acciones; el resumen abre con los indicadores, las acciones se integran en sus tarjetas y los listados reutilizan las barras de búsqueda.
+- Asistencia reúne la marcación y el registro manual con sus pestañas; los controles individuales se integran con sus filtros. Se conservan modales, marcaciones, planillas y los cambios SUNAT de V72.07.

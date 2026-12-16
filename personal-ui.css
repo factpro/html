@@ -1,16 +1,12 @@
 /* Scoped to the existing Personal frames. */
 :root{--blue:#2563eb;--ink:#202a39;--muted:#64748b;--line:#e2e7ee}
-.page{padding:16px clamp(12px,2vw,28px) 30px!important;gap:14px!important;max-width:1600px;margin:auto}
+.page{padding:clamp(6px,1vw,12px)!important;gap:10px!important;max-width:none;margin:0}
 .page h1{font-size:23px;line-height:1.25;letter-spacing:-.5px;margin:0 0 4px}
 .p-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .p-top p{color:var(--muted);font-size:13px;margin-top:4px}
 .p-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .p-actions input,.p-actions select{width:auto;max-width:100%;background:white}
 .p-actions button{white-space:nowrap}
-/* The system header already contains the page title. Keep only action controls. */
-.p-page-actions{display:flex;justify-content:flex-end;align-items:center;min-width:0}
-.p-page-actions>.p-actions{justify-content:flex-end;width:auto;max-width:100%}
-@media(max-width:650px){.p-page-actions>.p-actions{width:100%}}
 .p-tabs{display:flex;gap:5px;border-bottom:1px solid var(--line);padding:0 2px;overflow:auto}
 .p-tabs button{border:0;background:transparent;white-space:nowrap;padding:11px 12px;color:var(--muted);border-radius:7px 7px 0 0;border-bottom:2px solid transparent}
 .p-tabs button.on{color:#215bd3;border-bottom-color:#2563eb;background:#eef4ff}
@@ -28,6 +24,9 @@
 .p-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
 .p-stat{padding:13px 14px;background:#fff;border:1px solid var(--line);border-radius:12px;min-width:0}
 .p-stat small{font-size:12px;display:block}
+.p-stat-head{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0}
+.p-stat-action{border:0;background:transparent;color:#2563eb;font-size:11px;font-weight:600;padding:0 2px;line-height:1.4;white-space:nowrap}
+.p-stat-action:hover{background:#eef4ff;border-radius:4px;transform:none}
 .p-stat b{display:block;font-weight:650;font-size:22px;letter-spacing:-.4px;margin:3px 0 2px}
 .p-stat.ok b{color:#14855e}.p-stat.warn b{color:#b56a10}.p-stat.bad b{color:#c33b49}.p-stat.blue b{color:#2563eb}
 .p-panel{background:#fff;border:1px solid var(--line);border-radius:12px;min-width:0;overflow:hidden}
@@ -68,9 +67,12 @@
 .p-form-preview span{font-size:12px;color:#627089}.p-form-preview b{display:block;color:#1d3555;font-size:17px}
 .p-demo{font-size:11px;padding:5px 8px;border-radius:6px;background:#eef2f6;color:#526173;display:inline-block}
 @media(max-width:1050px){.p-dashboard,.p-calendar-layout{grid-template-columns:1fr}.p-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))}.p-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:650px){.page{padding:10px 10px 95px!important}.p-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.p-stat b{font-size:19px}.p-stat{padding:10px}.p-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.p-shortcut{padding:11px;gap:7px}.p-shortcut .glyph{width:28px;height:28px}.p-shortcut small{font-size:10px}.p-daygrid{gap:3px;padding:7px}.p-day{padding:5px;min-height:57px;gap:3px;align-items:center}.p-day .p-status{font-size:0;padding:0;width:7px;height:7px;border-radius:50%;align-self:center}.p-day .p-status.ok{background:#18a56c}.p-day .p-status.warn{background:#e8a044}.p-day .p-status.bad{background:#df5362}.p-day .p-status.blue{background:#3978df}.p-day .p-status:not(.ok,.warn,.bad,.blue){background:#adb9c7}.p-day small{font-size:9px}.p-top h1{font-size:20px}.p-actions{width:100%}.p-actions select{flex:1;min-width:0}.p-actions input{min-width:120px}.p-gridtable td,.p-gridtable th{padding:9px 8px}.p-card{padding:13px}.p-total b{font-size:19px}}
+@media(max-width:650px){.page{padding:8px 8px 95px!important}.p-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.p-stat b{font-size:19px}.p-stat{padding:10px}.p-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.p-shortcut{padding:11px;gap:7px}.p-shortcut .glyph{width:28px;height:28px}.p-shortcut small{font-size:10px}.p-daygrid{gap:3px;padding:7px}.p-day{padding:5px;min-height:57px;gap:3px;align-items:center}.p-day .p-status{font-size:0;padding:0;width:7px;height:7px;border-radius:50%;align-self:center}.p-day .p-status.ok{background:#18a56c}.p-day .p-status.warn{background:#e8a044}.p-day .p-status.bad{background:#df5362}.p-day .p-status.blue{background:#3978df}.p-day .p-status:not(.ok,.warn,.bad,.blue){background:#adb9c7}.p-day small{font-size:9px}.p-top h1{font-size:20px}.p-actions{width:100%}.p-actions select{flex:1;min-width:0}.p-actions input{min-width:120px}.p-gridtable td,.p-gridtable th{padding:9px 8px}.p-card{padding:13px}.p-total b{font-size:19px}}
 /* Consolidated attendance and kiosk */
-.p-att-nav .p-tabs{border-bottom:0;padding:0 10px}
+.p-att-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:0 10px}
+.p-att-nav .p-tabs{flex:1 1 350px;min-width:0;border-bottom:0;padding:0}
+.p-att-bar>.p-actions{width:auto;max-width:100%;padding:5px 0;justify-content:flex-end}
+@media(max-width:650px){.p-att-bar>.p-actions{width:100%;padding:0 0 8px}}
 .p-att-filter .p-top{border-bottom:0;padding:10px 14px}
 .p-att-filter input[aria-label="Buscar trabajador"]{min-width:220px}
 .p-month-scroll{max-height:62vh;overflow:auto}

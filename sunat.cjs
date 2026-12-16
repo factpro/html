@@ -72,6 +72,6 @@ module.exports=function patchSunat(s){
  // Insert at the end, after the existing shell, notifications and data bridges.
  if(!s.endsWith('</body></html>'))throw Error('SUNAT: cierre de host ausente');
  s=s.slice(0,-14)+noticeCss+'<script id="ordenSunatHost">'+js+'</script></body></html>';
- return s.replaceAll('"status":"Por enviar"','"status":"Registrado"').replaceAll('"status":"Enviar SUNAT"','"status":"Registrado"').replaceAll('V72.02','V72.07');
+ return s.replaceAll('"status":"Por enviar"','"status":"Registrado"').replaceAll('"status":"Enviar SUNAT"','"status":"Registrado"').replaceAll('V72.02','V72.08');
 }
 
