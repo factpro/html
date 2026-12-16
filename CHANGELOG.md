@@ -111,3 +111,8 @@ Historial inicial reconstruido a partir de los commits existentes en main, verif
 - Datos de demostración claramente identificados; no consulta, transmisión, anulación o conciliación fiscal real. La lista de documentos de la base es compartida y se limita a la primera empresa de demostración; las guías locales se leen por empresa.
 - Portal contable multiempresa, buzón SOL, ficha RUC, obligaciones, declaraciones y pagos quedan como evolución futura, no se implementan aquí. Motor de notificaciones real deberá ejecutarse en servidor aun con usuarios desconectados.
 - Se mantiene V72.02 (incluyendo Personal). Pruebas unitarias de reglas y build positivos.
+
+## 2026-12-16 — V72.04
+
+- Acceso directo SUNAT en el menú principal, sin submenú; la ruta existente se conserva.
+- Se retira la matriz redundante por tipo de documento para priorizar los indicadores, alertas y listado de incidencias. Se mantiene el filtro por tipo, periodo, estado y prioridad, detalle, CSV y campana.

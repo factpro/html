@@ -2,9 +2,9 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 module.exports=function patchSunat(s){
  const swap=(a,b)=>{if(s.split(a).length!==2)throw Error('SUNAT: ancla no única '+a.slice(0,90));s=s.replace(a,()=>b)};
  const nav='<details class="navgroup" data-group="Reportes"';
- const group='<details class="navgroup" data-group="SUNAT" style="--nav-accent:#a7bbd9"><summary title="SUNAT"><span class="navico"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6zM8 12l3 3 5-6"/></svg></span><span class="navlabel">SUNAT</span><svg aria-hidden="true" class="navchev" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></summary><button data-view="sunat-control" title="Torre de control"><span class="navsublabel">Torre de control</span><small>V1</small></button></details>';
+ const group='<div class="navgroup" data-group="SUNAT" style="--nav-accent:#a7bbd9"><button class="navdirect" type="button" data-view="sunat-control" title="SUNAT"><span class="navico"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6zM8 12l3 3 5-6"/></svg></span><span class="navlabel">SUNAT</span></button></div>';
  swap(nav,group+nav);
- swap('const routeMeta={','const routeMeta={"sunat-control":["SUNAT","Torre de control","V1"],');
+ swap('const routeMeta={','const routeMeta={"sunat-control":["SUNAT","SUNAT","V1"],');
  const line=s.split('\n').find(x=>x.startsWith('const views='));
  const views=JSON.parse(line.slice(12,line.lastIndexOf('};')+1));
  const html=fs.readFileSync(path.join(__dirname,'sunat-control.html'),'utf8');
@@ -38,5 +38,5 @@ module.exports=function patchSunat(s){
  // Insert at the end, after the existing shell, notifications and data bridges.
  if(!s.endsWith('</body></html>'))throw Error('SUNAT: cierre de host ausente');
  s=s.slice(0,-14)+'<script id="ordenSunatHost">'+js+'</script></body></html>';
- return s.replaceAll('V72.02','V72.03');
+ return s.replaceAll('V72.02','V72.04');
 }
