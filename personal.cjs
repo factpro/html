@@ -99,5 +99,5 @@ module.exports=function patchPersonal(s){
  // The original seed may already declare marksPE later.
  changed=changed.replace(/,marksPE:\[\]/g,'');
  s=s.slice(0,seedStart)+changed+s.slice(seedEnd);
- return s.replace('Sistema integrado V71.96','Sistema integrado V72.01').replace("+' · V71.96'","+' · V72.01'").replace('<small>V71.96</small>','<small>V72.01</small>');
+ return s.replace('Sistema integrado V71.96','Sistema integrado V72.02').replace("+' · V71.96'","+' · V72.02'").replace('<small>V71.96</small>','<small>V72.02</small>');
 }

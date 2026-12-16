@@ -7,6 +7,10 @@
 .p-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .p-actions input,.p-actions select{width:auto;max-width:100%;background:white}
 .p-actions button{white-space:nowrap}
+/* The system header already contains the page title. Keep only action controls. */
+.p-page-actions{display:flex;justify-content:flex-end;align-items:center;min-width:0}
+.p-page-actions>.p-actions{justify-content:flex-end;width:auto;max-width:100%}
+@media(max-width:650px){.p-page-actions>.p-actions{width:100%}}
 .p-tabs{display:flex;gap:5px;border-bottom:1px solid var(--line);padding:0 2px;overflow:auto}
 .p-tabs button{border:0;background:transparent;white-space:nowrap;padding:11px 12px;color:var(--muted);border-radius:7px 7px 0 0;border-bottom:2px solid transparent}
 .p-tabs button.on{color:#215bd3;border-bottom-color:#2563eb;background:#eef4ff}
@@ -94,8 +98,6 @@ button.p-m-cell:hover{transform:none;box-shadow:0 0 0 2px #b8cdfb}
 .p-m-legend>span{display:flex;align-items:center;gap:6px;font-size:11px;color:#64748b}
 .p-m-legend .p-m-cell{width:auto;min-width:23px;height:23px;padding:0 4px;font-size:10px}
 .p-att-note{padding:0 14px 13px}
-.p-att-individual h1{font-size:15px}
-.p-att-individual .p-top p{display:none}
 .p-kiosk{display:grid;gap:12px}
 .p-kiosk-clock{text-align:center;background:#f3f7ff;border:1px solid #e1eaff;padding:16px;border-radius:12px;display:grid;gap:4px;color:#627089}
 .p-kiosk-clock strong{font-size:36px;font-weight:700;line-height:1.1;letter-spacing:-1.5px;color:#203455;font-variant-numeric:tabular-nums}
