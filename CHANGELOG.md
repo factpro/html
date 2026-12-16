@@ -158,3 +158,8 @@ Historial inicial reconstruido a partir de los commits existentes en main, verif
 - PersonalPRO Kiosko: pantalla independiente para tablet/mostrador, teclado de código, marcación según secuencia, cámara en pantalla, confirmación con hora y reinicio para el siguiente trabajador. Configuración por empresa y canal desde administración; fotos de ejemplo consultables en el tablero.
 - Prototipo local: marcas, configuración y fotos permanecen en localStorage de la misma empresa y navegador; QR local y lector nativo si el navegador lo soporta. Solo identidades demo, sin autenticación, reconocimiento facial, almacenamiento remoto, geolocalización ni sincronización entre dispositivos real.
 - Build, pruebas SUNAT, pruebas de secuencia/horas/selfie y render del tablero y QR positivos.
+
+## 2026-12-16 — V72.12
+
+- Tras revisar el despliegue V72.11 en navegador, se compactan indicadores, filtros y filas del tablero. La incidencia conserva su detalle y el resumen aclara horas cumplidas/pendientes sin aumentar la altura de cada trabajador.
+- PersonalPRO y Kiosko: ajustes de marca y distribución para tablet vertical. Verificados en V72.11 el acceso de ejemplo, registro de entrada compartido con Kiosko, pantalla de selfie obligatoria y generación de QR. Captura real de cámara pendiente de prueba con un dispositivo.
