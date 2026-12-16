@@ -552,9 +552,9 @@ function patchKardex(s){
 function patchSalesReport(s){
  const swap=(a,b)=>{if(s.split(a).length!==2)throw Error('Reporte: ancla no única '+a);s=s.replace(a,()=>b)};
  const nav='<button data-view="descarga-masiva" title="Descarga masiva">';
- swap(nav,'<button data-view="analisis-ventas" title="Análisis de ventas"><span class="navsublabel">Análisis de ventas</span><small>V1</small></button>'+nav);
+ swap(nav,'<button data-view="analisis-ventas" title="Análisis de ventas"><span class="navsublabel">Análisis de ventas</span><small>V2</small></button>'+nav);
  const meta='const routeMeta={';
- swap(meta,meta+'"analisis-ventas":["Reportes","Análisis de ventas","V1"],');
+ swap(meta,meta+'"analisis-ventas":["Reportes","Análisis de ventas","V2"],');
  const restore='restoreRoute();</script>';
  swap(restore,'views["analisis-ventas"]="external";'+restore);
  const frame='f.srcdoc=ordenDockFrameHtml(actual);';
@@ -587,5 +587,5 @@ function patchPDFConfig(s){
  return s.replace('Sistema integrado V71.91','Sistema integrado V71.96').replace('<small>V71.91</small>','<small>V71.96</small>').replace("+' · V71.91'","+' · V71.96'");
 }
 
-const out=path.resolve('dist');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});for(const name of fs.readdirSync('.')){if(['dist','.git','.vercel','node_modules','pos-build.cjs','personal.cjs','personal-ui.js','personal-ui.css','sunat.cjs','sunat-core.js','sunat-host.js','sunat-control.html','sunat.test.cjs','vercel.json'].includes(name))continue;fs.cpSync(name,path.join(out,name),{recursive:true});}const built=require('./sunat.cjs')(require('./personal.cjs')(patchPDFConfig(patchSalesReport(patchKardex(patchPOS(fs.readFileSync('index.html','utf8')))))));fs.writeFileSync(path.join(out,'index.html'),built);fs.mkdirSync(path.join(out,'personal'),{recursive:true});fs.writeFileSync(path.join(out,'personal','index.html'),built);console.log('Orden V72.08: acciones compactas de Personal; conserva los cambios SUNAT');
+const out=path.resolve('dist');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});for(const name of fs.readdirSync('.')){if(['dist','.git','.vercel','node_modules','pos-build.cjs','personal.cjs','personal-ui.js','personal-ui.css','sunat.cjs','sunat-core.js','sunat-host.js','sunat-control.html','sunat.test.cjs','vercel.json'].includes(name))continue;fs.cpSync(name,path.join(out,name),{recursive:true});}const built=require('./sunat.cjs')(require('./personal.cjs')(patchPDFConfig(patchSalesReport(patchKardex(patchPOS(fs.readFileSync('index.html','utf8'))))))).replaceAll('V72.08','V72.09').replaceAll('v72.08','v72.09');fs.writeFileSync(path.join(out,'index.html'),built);fs.mkdirSync(path.join(out,'personal'),{recursive:true});fs.writeFileSync(path.join(out,'personal','index.html'),built);console.log('Orden V72.09: análisis de ventas V2; conserva Personal y SUNAT');
 

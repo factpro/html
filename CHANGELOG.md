@@ -137,3 +137,11 @@ Historial inicial reconstruido a partir de los commits existentes en main, verif
 
 - Personal: se elimina la fila independiente de acciones; el resumen abre con los indicadores, las acciones se integran en sus tarjetas y los listados reutilizan las barras de búsqueda.
 - Asistencia reúne la marcación y el registro manual con sus pestañas; los controles individuales se integran con sus filtros. Se conservan modales, marcaciones, planillas y los cambios SUNAT de V72.07.
+
+
+## 2026-12-16 — V72.09
+
+- Análisis de ventas V2: filtro Periodo Anual/Mensual, selector compacto de varios años y mes explícito; comparación de diciembre parcial con el mismo corte y aviso de año incompleto.
+- Tabla, leyenda y gráficos con colores consistentes por año, separación de grupos y selección plegable de indicadores. Se preservan filtros, subagrupación, detalle, paginación, CSV y reportes guardados.
+- Ventas brutas sin IGV antes de descuentos; ventas netas sin IGV, ajustes, IGV y total facturado separados. Datos demo; no se modifica la fiscalidad real.
+- Build completo y pruebas SUNAT existentes positivos; pruebas de cálculo del reporte (1 a 10.000 productos, cinco años, mensual/anual, importes y gráficos) positivas. Validación visual en navegador pendiente.
