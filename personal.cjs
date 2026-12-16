@@ -42,7 +42,7 @@ module.exports=function patchPersonal(s){
  if(start<0||end<10)throw Error('Personal: menú previo ausente');
  const launcher='<div class="navgroup" data-group="Personal" style="--nav-accent:#a6d8b0" hidden>'+navButton('personal','Personal',navLinks[1][2])+'</div>';
  s=s.slice(0,start)+launcher+s.slice(end);
- replace('<div class="navscroll" id="navScroll">','<div id="personalNav" class="navscroll"><div class="personal-exit">'+navButton('inicio','Volver a Orden','M19 12H5m7-7-7 7 7 7')+'</div><div class="personal-caption">PERSONAL</div>'+navLinks.map(([k,t,d])=>'<div class="navgroup" style="--nav-accent:#a6d8b0">'+navButton(k,t,d)+'</div>').join('')+'</div><div class="navscroll" id="navScroll">');
+ replace('<div class="navscroll" id="navScroll">','<div id="personalNav" class="navscroll"><div class="personal-exit navgroup">'+navButton('inicio','Volver a Orden','M19 12H5m7-7-7 7 7 7')+'</div><div class="personal-caption">PERSONAL</div>'+navLinks.map(([k,t,d])=>'<div class="navgroup" style="--nav-accent:#a6d8b0">'+navButton(k,t,d)+'</div>').join('')+'</div><div class="navscroll" id="navScroll">');
  const meta='const routeMeta={';
  replace(meta,meta+Object.entries({'personal':'Resumen','rrhh-remuneraciones':'Remuneraciones','rrhh-vacaciones':'Vacaciones y permisos','rrhh-adelantos':'Adelantos y préstamos','rrhh-ajustes':'Configuración'}).map(([k,t])=>JSON.stringify(k)+':'+JSON.stringify(['Personal',t,'V3'])+',').join(''));
  s=s.replace('"rrhh-empleados":["Personal","Empleados","V2"]','"rrhh-empleados":["Personal","Trabajadores","V3"]').replace('"rrhh-empleado-crear":["Personal","Nuevo empleado","V2"]','"rrhh-empleado-crear":["Personal","Nuevo trabajador","V3"]').replace('"rrhh-asistencia":["Personal","Asistencia e incidencias","V2"]','"rrhh-asistencia":["Personal","Asistencia","V3"]').replace('"rrhh-nomina":["Personal","Nómina","V2"]','"rrhh-nomina":["Personal","Planillas","V3"]');
@@ -79,5 +79,5 @@ module.exports=function patchPersonal(s){
  // The original seed may already declare marksPE later.
  changed=changed.replace(/,marksPE:\[\]/g,'');
  s=s.slice(0,seedStart)+changed+s.slice(seedEnd);
- return s.replace('Sistema integrado V71.96','Sistema integrado V71.98').replace("+' · V71.96'","+' · V71.98'");
+ return s.replace('Sistema integrado V71.96','Sistema integrado V71.99').replace("+' · V71.96'","+' · V71.99'").replace('<small>V71.96</small>','<small>V71.99</small>');
 }
