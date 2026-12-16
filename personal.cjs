@@ -12,6 +12,25 @@ const navLinks = [
 ];
 function icon(d){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'}
 function navButton(k,t,d){return '<button class="navdirect" type="button" data-view="'+k+'" title="'+t+'"><span class="navico">'+icon(d)+'</span><span class="navlabel">'+t+'</span></button>'}
+// Reuse the original worker form and save validations inside the shared dialog.
+function patchWorkerModal(h){
+ const start=h.indexOf('function newEmployee(){'),end=h.indexOf('function employeeDetail(',start);
+ if(start<0||end<0)throw Error('Personal: formulario de trabajador ausente');
+ let block=h.slice(start,end);
+ const formStart=block.indexOf('function employeeForm(){'),saveStart=block.indexOf('function saveEmployee(){');
+ const bodyStart=block.indexOf('app.innerHTML=`<form',formStart);
+ const footerStart=block.indexOf('<div id="error" class="error"></div><div class="formfoot">',bodyStart);
+ if(formStart<0||saveStart<0||bodyStart<0||footerStart<0||footerStart>saveStart)throw Error('Personal: estructura de formulario inesperada');
+ // Keep every input and conditional section from the original employee form.
+ const body=block.slice(bodyStart+'app.innerHTML='.length,footerStart)+'</form>`';
+ const opener="function newEmployee(){employeeForm(null)}function editEmployee(id){employeeForm(id)}function employeeForm(id=null){state=api.read();if(id&&!emp(id))return toast('Trabajador no encontrado.');editing=id;api.edit=null;let e=emp(editing)||{},c=contract(editing)||{},r=comp(editing)||{};const body="+body+";modal(editing?'Editar trabajador':'Nuevo trabajador',body,'<div id=\"error\" role=\"alert\" class=\"error p-worker-error\"></div><button type=\"button\" onclick=\"closeModal()\">Cancelar</button><button class=\"primary\" type=\"submit\" form=\"form\">'+(editing?'Guardar cambios':'Crear trabajador')+'</button>',true);$('modal').classList.add('p-worker-modal');}";
+ let save=block.slice(saveStart);
+ const tail="persist();api.edit=null;go('rrhh-empleados')";
+ if(!save.includes(tail))throw Error('Personal: guardado de trabajador inesperado');
+ save=save.replace("function saveEmployee(){let v=fv();","function saveEmployee(){let v=fv();state=api.read();if(editing&&!emp(editing))return err('El trabajador ya no está disponible.');")
+   .replace(tail,"const wasEditing=!!editing;persist();api.edit=null;editing=null;closeModal();render();toast(wasEditing?'Trabajador actualizado.':'Trabajador creado.')");
+ return h.slice(0,start)+opener+save+h.slice(end);
+}
 module.exports=function patchPersonal(s){
  const replace=(a,b)=>{if(s.split(a).length!==2)throw Error('Personal: ancla no única '+a.slice(0,90));s=s.replace(a,()=>b)};
  const line=s.split('\n').find(x=>x.startsWith('const views='));
@@ -24,7 +43,7 @@ module.exports=function patchPersonal(s){
  const tidy=h=>h.replace(/Recursos humanos/g,'Personal').replaceAll('RR. HH.','Personal').replace(/Nóminas/g,'Planillas').replace(/nóminas/g,'planillas').replace(/Nómina/g,'Planilla').replace(/nómina/g,'planilla').replaceAll('Nuevo empleado','Nuevo trabajador').replaceAll('Crear empleado','Crear trabajador').replaceAll("listbar('Empleado'","listbar('Trabajador'").replaceAll("'Empleado','Área","'Trabajador','Área");
  for(const k of [...Object.keys(v).filter(k=>k.startsWith('rrhh-')),...Object.keys(names)]){
    let h=names[k]?original.replace("const MODE='empleados'","const MODE='"+names[k]+"'"):v[k];
-   h=tidy(h);
+   h=patchWorkerModal(tidy(h));
    h=h.replace('</head>','<style id="personalUI">'+css+'</style></head>');
    const last=h.lastIndexOf('\nrender();');
    if(last<0)throw Error('Personal: render no encontrado '+k);
@@ -46,7 +65,8 @@ module.exports=function patchPersonal(s){
  const meta='const routeMeta={';
  replace(meta,meta+Object.entries({'personal':'Resumen','rrhh-remuneraciones':'Remuneraciones','rrhh-vacaciones':'Vacaciones y permisos','rrhh-adelantos':'Adelantos y préstamos','rrhh-ajustes':'Configuración'}).map(([k,t])=>JSON.stringify(k)+':'+JSON.stringify(['Personal',t,'V3'])+',').join(''));
  s=s.replace('"rrhh-empleados":["Personal","Empleados","V2"]','"rrhh-empleados":["Personal","Trabajadores","V3"]').replace('"rrhh-empleado-crear":["Personal","Nuevo empleado","V2"]','"rrhh-empleado-crear":["Personal","Nuevo trabajador","V3"]').replace('"rrhh-asistencia":["Personal","Asistencia e incidencias","V2"]','"rrhh-asistencia":["Personal","Asistencia","V3"]').replace('"rrhh-nomina":["Personal","Nómina","V2"]','"rrhh-nomina":["Personal","Planillas","V3"]');
- replace('function show(key){','function show(key){if(key==="personal"||key.startsWith("rrhh-")){if(!window.OrdenHRTool?.enabled()){key="marketplace"}}');
+ replace('function show(key){','function show(key){const openWorkerModal=key==="rrhh-empleado-crear";if(openWorkerModal)key="rrhh-empleados";if(key==="personal"||key.startsWith("rrhh-")){if(!window.OrdenHRTool?.enabled()){key="marketplace"}}');
+ replace("f.contentWindow.dispatchEvent(new f.contentWindow.Event('orden-funds-change'))}catch(err){console.warn(err)}})}","f.contentWindow.dispatchEvent(new f.contentWindow.Event('orden-funds-change'));if(openWorkerModal&&key==='rrhh-empleados')f.contentWindow.newEmployee()}catch(err){console.warn(err)}})}");
  replace('currentRoute=key;document.body.classList.toggle','currentRoute=key;document.body.classList.toggle("personal-route",key==="personal"||key.startsWith("rrhh-"));document.body.classList.toggle');
  // Personal active by default for new companies; users retain explicit disabled preference.
  const hrStart=s.indexOf('window.OrdenHRTool=(()=>'),hrEnd=s.indexOf('window.OrdenHRTool.refresh();',hrStart);
@@ -79,5 +99,5 @@ module.exports=function patchPersonal(s){
  // The original seed may already declare marksPE later.
  changed=changed.replace(/,marksPE:\[\]/g,'');
  s=s.slice(0,seedStart)+changed+s.slice(seedEnd);
- return s.replace('Sistema integrado V71.96','Sistema integrado V72.00').replace("+' · V71.96'","+' · V72.00'").replace('<small>V71.96</small>','<small>V72.00</small>');
+ return s.replace('Sistema integrado V71.96','Sistema integrado V72.01').replace("+' · V71.96'","+' · V72.01'").replace('<small>V71.96</small>','<small>V72.01</small>');
 }

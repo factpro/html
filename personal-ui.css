@@ -108,3 +108,19 @@ button.p-m-cell:hover{transform:none;box-shadow:0 0 0 2px #b8cdfb}
 .p-kiosk-dot{border-radius:50%;display:grid;place-items:center;width:25px;height:25px;background:#edf0f5;color:#64748b;font-size:12px;font-weight:600}
 .p-kiosk-dot.done{background:#e0f4e9;color:#14855e}
 @media(max-width:650px){.p-att-filter input[aria-label="Buscar trabajador"]{flex:1;min-width:160px;width:100%}.p-matrix .freeze{min-width:125px;max-width:140px}.p-matrix .p-worker-link{max-width:125px}.p-worker-link .avatar{display:none}.p-worker-link .sub{max-width:105px}.p-matrix .p-m-day{min-width:33px}.p-m-cell{width:28px;height:28px}.p-month-scroll{max-height:58vh}.p-m-legend{gap:8px 10px}.p-att-nav .p-tabs{padding:0 5px}.p-att-nav .p-tabs button{padding:10px 8px}}
+
+/* Worker creation and editing use the shared Personal dialog. */
+dialog.wide.p-worker-modal {width:min(940px,calc(100% - 24px));max-height:calc(100dvh - 24px)}
+.p-worker-modal .modalbody {background:#f6f7fb;overscroll-behavior:contain}
+.p-worker-modal .modalbody .stack {gap:12px}
+.p-worker-modal .modalbody .card {margin:0;box-shadow:none}
+.p-worker-modal .modalfoot {flex-wrap:wrap;background:#fff}
+.p-worker-modal .p-worker-error {flex:1;min-width:0;margin:0;line-height:1.4}
+.p-worker-modal .p-worker-error:empty {display:none}
+.p-worker-modal .modalfoot button {white-space:nowrap}
+@media(max-width:520px){
+  dialog.wide.p-worker-modal {width:calc(100% - 12px);max-height:calc(100dvh - 12px)}
+  .p-worker-modal .modalbody {padding:10px}
+  .p-worker-modal .p-worker-error:not(:empty) {flex:0 0 100%}
+  .p-worker-modal .modalfoot button {flex:1}
+}
