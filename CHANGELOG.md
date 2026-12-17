@@ -1,5 +1,9 @@
 # Historial de versiones — Orden HTML
 
+## V72.24 — 2026-12-17
+
+- Herramientas > Análisis de ventas: activar, abrir y desactivar por empresa, desactivado por defecto. Sincroniza Reportes y Mis aplicaciones; conserva los reportes guardados y los cálculos existentes.
+
 ## V72.23 — 2026-12-17
 
 - Almacenamiento se ubica en el menú desplazable antes de Ajustes; deja de estar fijo en el pie del menú. Se conserva su activación por empresa.

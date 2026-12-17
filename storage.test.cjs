@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const html=fs.readFileSync('dist/index.html','utf8');
-assert.ok(html.includes('V72.23'));
+assert.ok(html.includes('V72.24'));
 const scrollStart=html.indexOf('<div class="navscroll" id="navScroll">'),fixedStart=html.indexOf('<div class="navfixed">',scrollStart),storageStart=html.indexOf('id="storageNav"');
 assert.ok(scrollStart>=0&&storageStart>scrollStart&&storageStart<fixedStart,'Almacenamiento debe estar en el menú desplazable');
 assert.equal(html.match(/id="storageNav"/g).length,1,'Un solo acceso de Almacenamiento');
@@ -14,16 +14,16 @@ const marketplaceCode=[...market.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)]
 assert.ok(hostCode&&marketplaceCode);
 const db=new Map([['unrelated','keep']]);let co='1',route='marketplace',reports=[],blocked=false;
 const nav={hidden:true},hub={hidden:true},hostListeners={},frameListeners={};
-const parent={addEventListener:(k,fn)=>{hostListeners[k]=fn},OrdenSign:{get:()=>({enabled:false})},OrdenReminders:{get:()=>({enabled:false})},OrdenHRTool:{enabled:()=>false},OrdenPOS:{enabled:()=>false},OrdenShow:k=>{route=k}};
+const parent={addEventListener:(k,fn)=>{hostListeners[k]=fn},OrdenSign:{get:()=>({enabled:false})},OrdenReminders:{get:()=>({enabled:false})},OrdenHRTool:{enabled:()=>false},OrdenPOS:{enabled:()=>false},OrdenSalesReport:{enabled:()=>false},OrdenShow:k=>{route=k}};
 const storage={getItem:k=>{if(blocked)throw Error('blocked');return db.get(k)??null},setItem:(k,v)=>{if(blocked)throw Error('blocked');db.set(k,v)}};
 const ctx={window:parent,localStorage:storage,company:()=>co,list(){},remove(){throw Error('unexpected deletion')},queue(){},save(){},draw(){},toggle(){},reportJobs:()=>reports,document:{getElementById:id=>id==='storageNav'?nav:hub},signal(){frameListeners['orden-storage-change']?.()},show:k=>{route=k}};
 Object.defineProperty(ctx,'currentRoute',{get:()=>route});
 vm.runInNewContext(hostCode,ctx);
 const S=parent.OrdenStorage;
 function element(){return {value:'',hidden:false,textContent:'',dataset:{},classList:{toggle(){}},showModal(){this.open=true},close(){this.open=false},addEventListener(k,fn){this['on'+k]=fn}}}
-const nodes=Object.fromEntries(['q','storageDetail','storageClose','storageDisable','storageActivate','remActivate','hrActivate','posActivate','posDisable','activate','remDetail','detail'].map(id=>[id,element()]));
+const nodes=Object.fromEntries(['q','salesReportDetail','salesReportClose','salesReportDisable','salesReportActivate','storageDetail','storageClose','storageDisable','storageActivate','remActivate','hrActivate','posActivate','posDisable','activate','remDetail','detail'].map(id=>[id,element()]));
 const cards=nodes.cards=element();let htmlCards='';
-Object.defineProperty(cards,'innerHTML',{get:()=>htmlCards,set:value=>{htmlCards=value;for(const id of ['app','remApp','hrApp','posApp','storageApp']){delete nodes[id];if(value.includes('id="'+id+'"'))nodes[id]=element()}}});
+Object.defineProperty(cards,'innerHTML',{get:()=>htmlCards,set:value=>{htmlCards=value;for(const id of ['app','remApp','hrApp','posApp','salesReportApp','storageApp']){delete nodes[id];if(value.includes('id="'+id+'"'))nodes[id]=element()}}});
 const filters=['all','installed'].map(filter=>Object.assign(element(),{dataset:{filter}}));
 vm.runInNewContext(marketplaceCode,{parent,window:{addEventListener:(k,fn)=>{frameListeners[k]=fn}},document:{getElementById:id=>nodes[id]||null,querySelectorAll:()=>filters}});
 S.refresh();
