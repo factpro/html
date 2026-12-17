@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-17
 Versión de partida verificada: V62
-Versión actual del build: V72.26
+Versión actual del build: V72.27
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.26: ebd5d1681a4dc9f1611f7ec2b0af24408b98d992 (V72.25). Consultar main para el último commit.
+Base verificada para V72.27: 0bc28c25064a84bac3a90d0cb1bf68767da2d08b (V72.26). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -99,3 +99,8 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Ficha: código, motivo de cese, horario, familia acreditada, remunerativos fijos, AFP/CUSPP, salud, SIS/EPS/Vida Ley/SCTR, CTS, saldos iniciales y cortes previos. Novedades del período separadas de marcaciones y de caja. Sueldo segmentado por vigencia; revisión de casos especiales. Cuarta por honorarios en simulador separado; primera/tercera no son impuestos de planilla. Ocultar PLAME de navegación y redirigir antiguo acceso a Configuración.
 - Beneficios: sugerencias desde meses aprobados, promedios y saldos; liquidación propuesta por cese con confirmación y descuento de pagos previos; no automatizar causal de indemnización. No confundir demo con certificación laboral.
 - Finanzas: retenciones y aportes tienen obligaciones por concepto/trabajador, pagan con Egreso compartido (hrLinks authority), pagos de netos separados, anulación protege obligaciones pagadas. Paneles de datos reales en Flujo/Por pagar/Balance operativo, separados de los datos de simulación para no duplicar. Pendiente unificar reportes globales y validar liquidaciones especiales. Revisar docs antes de modificar.
+
+## Personal — aprobación del ejemplo V72.27
+- En Planillas, las alertas del motor aparecen también dentro del borrador con acceso a ficha, asistencia del trabajador/período y tablas legales. Recalcular borrador está disponible explícitamente tras corregir datos.
+- Preparar ejemplo, previa confirmación, completa únicamente datos faltantes de trabajadores identificados como demo (AFP Habitat/Flujo si faltan y existe tabla del período; ONP si sistema indefinido) y revisa marcas completas precargadas con origen demo inequívoco, sin autorizar extras ni tocar marcas editadas/reales. Recalcula la línea afectada del borrador, sin aprobarlo ni mover dinero. No modifica meses con aprobados posteriores. El tercer trabajador inicial usa ONP de ejemplo. No se relajan validaciones reales ni se fabrican tasas futuras.
+- En planilla aprobada: Pagar por trabajador o Pago masivo con selección; ambos conservan Egreso compartido. Pruebas automatizadas de recuperación del ejemplo y regresión; pendiente revisión visual en navegador local.

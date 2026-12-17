@@ -1,5 +1,11 @@
 # Historial de versiones — Orden HTML
 
+## V72.27 — 2026-12-17
+
+- Planillas: resolver alertas AFP y asistencia desde el propio borrador; acción explícita Recalcular borrador.
+- Preparar ejemplo completa datos demo faltantes con las tasas existentes y confirma únicamente marcaciones sintéticas completas, sin modificar datos reales ni aprobados. El pago masivo se identifica con ese nombre; se conserva pago por trabajador y egreso compartido.
+- Build y ocho suites, incluyendo regresión de datos demo antiguos y protección de marcas reales/meses aprobados. Revisión visual local pendiente.
+
 ## V72.26 — 2026-12-17
 
 - Personal: ficha ampliada, horario, datos previsionales, saldos de migración; novedades por trabajador y período, parámetros vigentes, motor común con sueldo segmentado, asistencia, 25/35%, asignación, AFP/ONP, salud, quinta y simulación separada de cuarta. Retira accesos PLAME y conserva cálculo.

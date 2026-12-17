@@ -26,7 +26,7 @@ runDetail=function(id){
  pOldRunDisplay(id);
  $('mb').innerHTML=$('mb').innerHTML.replace('Aprobar reconoce la obligación en esta demo de Personal; registrar un pago no crea un egreso real en Finanzas.','Los pagos abren el egreso compartido de Movimientos. La aprobación no mueve dinero.').replace('Esta demo no calcula AFP, ONP, EsSalud ni retenciones automáticamente.','Revisa las bases, tasas y retenciones antes de aprobar.');
  let buttons='';
- if(p.status!=='Borrador'&&p.lines.some(l=>net(l)>l.paid))buttons+='<button class="primary" onclick="pBatchPay(\''+id+'\')">Pagar selección</button>';
+ if(p.status!=='Borrador'&&p.lines.some(l=>net(l)>l.paid))buttons+='<button class="primary" onclick="pBatchPay(\''+id+'\')">Pago masivo</button>';
  if(p.status==='Borrador'||p.lines.every(l=>!l.paid))buttons+='<button onclick="pVoidRun(\''+id+'\')">Anular planilla</button>';
  $('mf').insertAdjacentHTML('beforeend',buttons);
 };

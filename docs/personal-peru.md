@@ -187,3 +187,7 @@ Fuentes contrastadas al 17/12/2026:
 - Liquidación (referencia oficial): https://www.gob.pe/72288
 
 Pruebas: node pos-build.cjs; node personal-payroll.test.cjs; además las siete suites existentes. No es una planilla legal certificada; falta validar con contador casos específicos y parámetros nuevos de 2027. No se ejecutan macros ni se incluyen datos del archivo de referencia.
+
+## 10. V72.27 — Probar aprobación y pagos con datos de demostración
+
+En Planillas, generar un borrador en noviembre/diciembre 2026. Si un ejemplo guardado de versiones anteriores tiene AFP incompleta o marcas de tablero pendientes, pulsar Preparar ejemplo y confirmar la propuesta visible. Solo se completan datos faltantes demo; las marcas precargadas deben ser completas, sin edición, evidencia real ni horas extra autorizadas automáticamente. Las tasas vigentes y todos los bloqueos del motor permanecen intactos. Para datos reales usar Editar ficha, Revisar asistencia y Tablas legales, después Recalcular borrador. Aprobar explícitamente. En el detalle aprobado, Pagar en cada fila o Pago masivo para el lote; ninguno crea un egreso hasta confirmar en Movimientos.
