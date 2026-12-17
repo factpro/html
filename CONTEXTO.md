@@ -6,6 +6,7 @@ Versión actual publicada por build: V72.24
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
+Referencia V72.24 (último cambio funcional verificado): b75189277a2423f5a83f5ff42e21b5ef063496f0.
 Referencia previa a V72.24: d30b16f9c24b635dbe3c8a174f67570633ba3cba (V72.23). Consultar main para el último commit.
 
 ## Objetivo
@@ -15,12 +16,12 @@ Mantener un único prototipo HTML integrado de Orden, accesible por navegador y 
 ## Cómo continuar desde cualquier chat
 
 1. Consultar la rama main y su último commit real antes de editar.
-2. Leer este archivo y CHANGELOG.md; inspeccionar el index.html existente y la sección concreta solicitada.
+2. Leer AGENTS.md, este archivo y CHANGELOG.md, así como la documentación del módulo pertinente en docs/; inspeccionar el index.html existente y la sección concreta solicitada.
 3. Modificar únicamente el alcance solicitado, preservando el resto de los módulos, navegación, rutas compartibles y comportamiento.
 4. No reconstruir el sistema ni sustituir módulos aprobados por ejemplos nuevos. No usar una copia antigua del HTML si GitHub tiene una más reciente.
 5. Verificar el diff y probar las rutas, botones, formularios y tamaños de pantalla afectados; comprobar que no haya regresiones en el encabezado compartido.
 6. En un cambio funcional o visual, incrementar la versión global y sincronizar el título, navegación y referencia de descarga; actualizar las versiones de los módulos afectados cuando existan. Cambios exclusivamente documentales no incrementan la versión del HTML.
-7. Actualizar CHANGELOG.md con fecha, versión y cambios reales. Actualizar este documento si se aprueba una regla nueva o cambia la referencia del HTML.
+7. Actualizar este archivo (CONTEXTO.md, memoria oficial) y CHANGELOG.md en cada actualización, incluidos cambios pequeños: fecha, versión, alcance, estado vigente, nuevas decisiones, pruebas realizadas y pendientes relevantes. Mantener los detalles de docs/ si cambian sus reglas; guardar código y memoria juntos en Git.
 8. Publicar los cambios autorizados en GitHub. Cuando corresponda, comprobar la publicación de Vercel y comunicar la URL real y el estado; no afirmar que se publicó sin verificarlo.
 
 ## Diseño y reglas de continuidad
@@ -45,7 +46,7 @@ Este repositorio es público. No registrar credenciales, datos de clientes, info
 
 ## Instrucción breve para un chat nuevo
 
-Continúa el prototipo HTML de Orden desde factpro/html, rama main. Lee CONTEXTO.md y CHANGELOG.md, revisa la última versión de index.html y aplica solo el cambio que solicite. Mantén las funciones y el diseño existentes; actualiza la versión y el historial cuando corresponda.
+Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro/html, rama main; no confundir con otros repositorios. Lee AGENTS.md, CONTEXTO.md y CHANGELOG.md, revisa la última versión de index.html y aplica solo el cambio solicitado. Mantén las funciones y el diseño existentes; actualiza la versión cuando corresponda, la memoria y el historial en cada cambio. Los archivos CLAUDE.md y GEMINI.md remiten a estas mismas instrucciones para otros asistentes.
 
 
 ## PersonalPRO — tres experiencias

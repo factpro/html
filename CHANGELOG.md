@@ -1,5 +1,11 @@
 # Historial de versiones — Orden HTML
 
+## Continuidad multiplataforma — 2026-12-17 (V72.24 sin cambios funcionales)
+
+- Se incorpora AGENTS.md como protocolo común de trabajo, CLAUDE.md y GEMINI.md como entradas para otros asistentes. Se mantiene CONTEXTO.md como memoria oficial y única.
+- Se exige actualizar CONTEXTO.md y CHANGELOG.md junto con cada cambio; consultar siempre el estado vigente de factpro/html en main y preservar el historial, los módulos y la URL del proyecto.
+- Base verificada: `b751892` (V72.24). Se revisaron los archivos de documentación y el árbol del repositorio. No se modificó código ni se ejecutaron pruebas funcionales o de despliegue.
+
 ## V72.24 — 2026-12-17
 
 - Herramientas > Análisis de ventas: activar, abrir y desactivar por empresa, desactivado por defecto. Sincroniza Reportes y Mis aplicaciones; conserva los reportes guardados y los cálculos existentes.
