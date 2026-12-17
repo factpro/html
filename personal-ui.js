@@ -353,4 +353,17 @@ function pPunch(key,skip=false){
 render=function(){state=api.read();let choice=api.personalSelection;if(choice&&choice.company===api.company()&&choice.target===pMode){pMonth=choice.month;if(pMode==='asistencia'){pWorker=choice.worker;pAttView=choice.worker?'Por trabajador':'Mensual'}if(pMode==='nomina'){pPayrollWorker=choice.worker;pInitialPayroll=true;pSource='Asistencia'}api.personalSelection=null}if(pMode==='personal')return pOverview();if(pMode==='asistencia')return pAttendance();if(pMode==='remuneraciones')return pRemunerations();if(pMode==='vacaciones')return pVacations();if(pMode==='adelantos')return pLoanPage();if(pMode==='ajustes')return pSettings();if(pMode==='formulas')return pFormulas();personalRender();if(pMode==='empleados'){app.innerHTML=pWithListActions(app.innerHTML,'<button onclick="go(\'rrhh-remuneraciones\')">Remuneraciones</button>'+(!state.employees.some(e=>e.personalDemo)?'<button onclick="pLoadDemo()">Cargar ejemplo</button>':''));}}
 
 
+// Keep the existing list controls on the first row, as in Orden's standard lists.
+// Move the original node (not a copy): search/filter focus, IDs, handlers and modals stay intact.
+function pRaiseListToolbar(root){
+ const list=root.querySelector?.(':scope > .listcard');
+ const bar=list?.querySelector(':scope > .toolbar');
+ if(!bar)return;
+ bar.classList.add('card','p-list-toolbar');
+ root.prepend(bar);
+}
+const pRenderBeforeListToolbar=render;
+render=function(){pRenderBeforeListToolbar();pRaiseListToolbar(app)};
+
+
 window.addEventListener('storage',ev=>{if(pMode==='asistencia'&&ev.key==='orden.hr.demo.v1.'+api.company()&&!$('modal').open&&!document.hidden)render()});

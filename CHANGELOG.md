@@ -176,3 +176,8 @@ Historial inicial reconstruido a partir de los commits existentes en main, verif
 - Beneficios y liquidaciones: cálculo referencial CTS/gratificación por régimen, detalle de liquidación, borrador, aprobación y pago. Permisos y vacaciones: aprobación, goce, reprogramación, anulación, sustento y descuento de permisos sin goce.
 - Guía de reglas laborales, fórmulas y diseño escalable Perú 2026 en docs/personal-peru.md y vista /#/personal/formulas; explicita límites y funciones pendientes.
 - Pruebas automatizadas de asignaciones, saldos, reversión, régimen, CTS, gratificación y compilación; se mantienen pruebas previas de PersonalPRO y SUNAT.
+
+## 2026-12-16 — V72.15
+
+- Personal: se sitúa la barra de búsqueda, filtros y acciones (Crear / nuevo registro) inmediatamente debajo del encabezado en los listados; conserva los mismos controles y manejadores. Las métricas permanecen visibles pero más compactas. Los paneles de simulación y saldo vacacional permanecen disponibles debajo de la barra.
+- Se limita el ajuste a los listados de Personal, sin modificar cálculos, pagos, asistencia, modales ni otras vistas de Orden.

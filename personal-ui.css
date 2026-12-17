@@ -155,3 +155,23 @@ dialog.wide.p-worker-modal {width:min(940px,calc(100% - 24px));max-height:calc(1
 
 /* Technical guide uses the same compact shell and table primitives. */
 .p-guide-actions{margin-bottom:10px}.p-guide-download{color:#334155;text-decoration:none;border:1px solid #dbe0e7;border-radius:7px;padding:7px 11px;font-weight:600;background:#fff;font-size:12px}.p-rule-guide{line-height:1.6;max-width:1250px}.p-rule-guide h2{margin:22px 0 8px;font-size:17px;border-bottom:1px solid #e2e8f0;padding-bottom:6px}.p-rule-guide h3{margin:15px 0 5px;font-size:14px}.p-rule-guide p{margin:8px 0;font-size:13px;overflow-wrap:anywhere}.p-rule-guide .p-gridtable{min-width:620px}.p-rule-guide .p-gridtable td{white-space:normal;vertical-align:top;min-width:125px}.p-guide-list{padding-left:10px}
+
+
+/* V72.15: first-row list actions, aligned with the standard Orden list.
+   Only Personal's top-level toolbars and summaries are affected. */
+.page{padding-top:8px!important;gap:8px!important;justify-content:flex-start}
+.page>.p-list-toolbar{flex:none;margin:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;min-width:0;align-items:center}
+.p-list-toolbar>.seg{max-width:100%;min-width:0}
+.p-list-toolbar>.search{min-width:150px;min-height:36px}
+.p-list-toolbar>button{white-space:nowrap;min-height:36px;padding:8px 12px}
+.page>.metrics{gap:8px}
+.page>.metrics>.metric{padding:8px 12px}
+.page>.metrics>.metric .glyph{width:26px;height:26px;border-radius:7px}
+.page>.metrics>.metric strong{margin:3px 0 0;font-size:20px;line-height:1.25}
+@media(max-width:650px){
+ .page>.p-list-toolbar{padding:7px 8px;gap:6px}
+ .p-list-toolbar>.seg{flex:0 1 auto}
+ .p-list-toolbar>.search{flex:1 1 100%;min-width:0}
+ .p-list-toolbar>button{flex:0 0 auto}
+ .page>.metrics>.metric{padding:7px 9px}
+}

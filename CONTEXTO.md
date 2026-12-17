@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-16
 Versión de partida verificada: V62
-Versión actual publicada por build: V72.14
+Versión actual publicada por build: V72.15
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Referencia previa a V72.14: b78fdf2da74de327869879207c0f56a54cfb7cab (V72.13). Consultar main para el último commit.
+Referencia previa a V72.15: baaa0ea0301e856b84a4a0f0760d4e363c1c34da (V72.14). Consultar main para el último commit.
 
 ## Objetivo
 

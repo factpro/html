@@ -27,3 +27,16 @@ const built=fs.readFileSync('dist/index.html','utf8'),line=built.split('\n').fin
 assert.ok(v['rrhh-formulas'].includes('Arquitectura de módulos'));assert.ok(v.movimientos.includes('OrdenOpenPersonalMovement'));assert.ok(built.includes('pAfterMovement?.(saved)'));
 for(const m of built.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)){if(m[1].trim())new vm.Script(m[1])}
 console.log('Personal: matriz de régimen, CTS, gratificación, vacaciones, quinta anual, préstamos, pago masivo/individual, reversión, saldo, empresa y compilación correctos.');
+
+
+// UI regression: the shared first-row action bar moves the same node and only
+// affects a direct listcard, keeping its existing controls and event handlers.
+const ui=fs.readFileSync('personal-ui.js','utf8');
+const toolbarFn=ui.slice(ui.indexOf('function pRaiseListToolbar('),ui.indexOf('const pRenderBeforeListToolbar='));
+const raise=vm.runInNewContext(toolbarFn+';pRaiseListToolbar');
+const classes=new Set(),button={id:'create',onclick:()=>42},bar={classList:{add:(...x)=>x.forEach(c=>classes.add(c))},button};
+let list={querySelector:s=>{assert.equal(s,':scope > .toolbar');return bar}},root={querySelector:s=>{assert.equal(s,':scope > .listcard');return list},prepend:n=>{assert.equal(n,bar);root.first=n;list.querySelector=()=>null}};
+raise(root);assert.equal(root.first,bar);assert.equal(root.first.button.onclick(),42);assert.ok(classes.has('p-list-toolbar'));raise(root);
+assert.doesNotThrow(()=>raise({querySelector:()=>null}));
+for(const key of ['rrhh-empleados','rrhh-nomina','rrhh-beneficios','rrhh-vacaciones','rrhh-adelantos','rrhh-remuneraciones'])assert.ok(v[key].includes('pRaiseListToolbar(app)'));
+console.log('Personal: barra de acciones en primera fila, preservando controles; vista sin listado intacta.');
