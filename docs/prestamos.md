@@ -1,10 +1,16 @@
-# Préstamos empresariales — Orden V72.17
+# Préstamos empresariales — Orden V72.18
 Prototipo HTML con estado local por empresa. No es motor financiero certificado, contabilidad de devengo ni integración bancaria.
 ## Fuentes y prioridad
 1. Cronograma firmado/emitido por el acreedor, incluyendo reprogramaciones, seguros, comisiones y mora.
 2. Cálculo estimado para elaborar una propuesta; jamás reemplaza datos contractuales. Se importan fechas e importes del cronograma y se valida exactamente el total del capital.
 - SBS, Reglamento de Gestión de Conducta de Mercado del Sistema Financiero, Res. SBS 3274-2017, art. 13 y anexo 1: https://www.sbs.gob.pe/Portals/0/jer/Auto_Nuevas_Empresas/Sistema_Financiero/7.%20Reg.%20de%20Gesti%C3%B3n%20de%20Conducta%20de%20Mercado_%20Res.%20SBS%20N%C2%B0%203274-2017.pdf
 - NIC 7 (MEF), actividades de financiación y exclusión de transacciones sin efectivo: https://www.gob.pe/institucion/mef/informes-publicaciones/6863222-nic-7-del-2023-estado-de-flujos-de-efectivo
+## Captura del cronograma real (V2)
+- Opción predeterminada. Número de cuotas, primer vencimiento y periodicidad preparan filas vacías, sin simular amortización. TEA/TCEA son referencia informativa; total del banco opcional. Pegar tabla directamente o pegar bloques desde una celda. No se recalculan los datos con TEA.
+- Columnas: fecha, saldo capital inicial, amortización, interés, seguro, comisión/cargos (incluye envío de estado de cuenta), mora, cuota banco. La cuota calculada es la suma de componentes. El saldo esperado comienza en el principal y resta cada amortización; saldo inicial y cuota banco son opcionales, si presentes se validan sin tolerancia al confirmar. Total esperado y número de cuotas se comprueban cuando se informan. Nunca se crea un pago por importar.
+- Importación TSV/CSV punto y coma, CSV separado por comas con campos entre comillas si incluyen millares. Acepta DD/MM/AAAA e ISO, cifras de tipo 1,234.56 y 1.234,56. Reconoce encabezados habituales y el orden de siete columnas del cronograma bancario. Datos no identificables requieren ajustar encabezados. No OCR/PDF ni lectura directa de XLSX.
+- Diferencias impresas debidas a truncamiento: la acción Conciliar centavos propone y exige aceptación explícita para discrepancias de hasta 3 centavos por ajuste. Si se informaron todos los saldos de inicio, determina capital como saldo inicial menos saldo inicial siguiente (último contra cero). Sin todos los saldos, permite solo ajustar el último capital hasta 3 centavos. En cuotas declaradas, el interés es el residual para cuadrar cuota después de capital/seguro/cargos/mora, hasta 3 centavos por ajuste. No altera seguros ni comisiones. Si la diferencia es mayor, no concilia y exige revisión real. Preserva bankOriginal de cada fila y muestra original en detalle; capital e interés ajustados son asignaciones operativas y no sustituyen un certificado del acreedor. En producción guardar además documento original, operador y evidencia de redondeo, y conciliar la distribución real con el banco.
+- El cronograma real puede editarse en borrador. Una vez confirmado, reprogramar pendientes preserva revisiones y no altera pagos previos. Préstamo existente: cargar únicamente cuotas pendientes al corte (no duplicar las ya pagadas). No publicar ni almacenar datos bancarios reales en la demo pública.
 ## Fórmulas implementadas
 Importes enteros en centavos; tasas decimales internamente. f = número de cuotas por año, n = cuotas, P = principal.
 - TEA a tasa periódica: i = (1 + TEA)^(1/f) - 1.

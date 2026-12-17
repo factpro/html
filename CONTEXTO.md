@@ -1,12 +1,12 @@
 # Orden — continuidad del prototipo HTML
 
-Actualizado: 2026-12-16
+Actualizado: 2026-12-17
 Versión de partida verificada: V62
-Versión actual publicada por build: V72.17
+Versión actual publicada por build: V72.18
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Referencia previa a V72.17: 259affabeacc0697bad0ad85f1ed3be35620d884 (V72.16). Consultar main para el último commit.
+Referencia previa a V72.18: c9bc27425b3ee7c271f52247a6f2d516d0d72ce3 (V72.17). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -72,3 +72,5 @@ Continúa el prototipo HTML de Orden desde factpro/html, rama main. Lee CONTEXTO
 
 - Finanzas > Préstamos: contratos nuevos, saldos vigentes y refinanciación directa. Cronograma estimado o datos reales del banco; diferencia de capital debe ser cero. Fórmulas visibles y especificación en docs/prestamos.md.
 - Reutilizar Movimientos para desembolsos y pagos, con loanCompany y loanLink. Cuentas por pagar, Bancos y cajas, flujo y balance usan registros compartidos, sin duplicar movimientos. Simulación local; no contabilidad ni integración bancaria certificadas. Ejecutar node pos-build.cjs y node prestamos.test.cjs.
+
+- V72.18: cronograma oficial por defecto; cuadrícula editable y pegable, cuota/saldo declarados independientes, conciliación de céntimos con confirmación explícita y original conservado. No cargar información bancaria real en el repositorio público.

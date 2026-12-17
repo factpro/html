@@ -1,5 +1,11 @@
 # Historial de versiones — Orden HTML
 
+## V72.18 — 2026-12-17
+
+- Préstamos V2: cronograma del banco por defecto, tabla tipo hoja de cálculo, preparación de filas y pegado desde Excel/CSV con fechas DD/MM/AAAA y separadores de importes.
+- Saldo inicial, cuota declarada, TEA/TCEA informativas, totales y diferencias visibles antes de guardar. Conciliación explícita de hasta 3 céntimos por ajuste; conserva referencias originales.
+- Editor compartido con reprogramaciones; mantiene el flujo de movimientos y pagos existentes.
+
 ## V72.17 — 2026-12-17
 
 - Finanzas > Préstamos empresariales: alta, edición, cronograma manual/importado o estimado, cargos, pago parcial, amortización, reprogramación, refinanciamiento y anulación.
