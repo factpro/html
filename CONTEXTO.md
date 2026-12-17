@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-17
 Versión de partida verificada: V62
-Versión actual publicada por build: V72.22
+Versión actual publicada por build: V72.23
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Referencia previa a V72.22: f7084d52f60dd7e8d254e89b1b2fdc6d08530af3 (V72.21). Consultar main para el último commit.
+Referencia previa a V72.23: 832d3d8ee8139f0ad2032102d5cbd42043dbd13c (V72.22). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -81,4 +81,4 @@ Continúa el prototipo HTML de Orden desde factpro/html, rama main. Lee CONTEXTO
 
 ## Almacenamiento
 
-- Herramientas > Almacenamiento permite activar, abrir y desactivar por empresa. Desactivar oculta el acceso del menú sin borrar archivos, descargas ni afectar Descarga masiva de Reportes.
+- Herramientas > Almacenamiento permite activar, abrir y desactivar por empresa. Su acceso va en el menú desplazable antes de Ajustes, no en el pie fijo. Desactivar oculta el acceso del menú sin borrar archivos, descargas ni afectar Descarga masiva de Reportes.

@@ -1,6 +1,10 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const html=fs.readFileSync('dist/index.html','utf8');
-assert.ok(html.includes('V72.22'));
+assert.ok(html.includes('V72.23'));
+const scrollStart=html.indexOf('<div class="navscroll" id="navScroll">'),fixedStart=html.indexOf('<div class="navfixed">',scrollStart),storageStart=html.indexOf('id="storageNav"');
+assert.ok(scrollStart>=0&&storageStart>scrollStart&&storageStart<fixedStart,'Almacenamiento debe estar en el menú desplazable');
+assert.equal(html.match(/id="storageNav"/g).length,1,'Un solo acceso de Almacenamiento');
+
 const views=JSON.parse(html.match(/const views=(.*?);\n/)[1]);
 const market=views.marketplace;
 assert.match(market,/<button class="btn" id="storageDisable" hidden>Desactivar<\/button>/);

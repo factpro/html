@@ -1,5 +1,9 @@
 # Historial de versiones — Orden HTML
 
+## V72.23 — 2026-12-17
+
+- Almacenamiento se ubica en el menú desplazable antes de Ajustes; deja de estar fijo en el pie del menú. Se conserva su activación por empresa.
+
 ## V72.22 — 2026-12-17
 
 - Herramientas > Almacenamiento: activar, abrir y desactivar por empresa; sincroniza el menú y Mis aplicaciones. Se conservan archivos y descargas, así como Descarga masiva de Reportes.
