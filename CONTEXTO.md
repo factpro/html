@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-17
 Versión de partida verificada: V62
-Versión actual del build: V72.25
+Versión actual del build: V72.26
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.25: d270526050ad5c0e7f209cc74405b67b0b12b290 (V72.24 + continuidad). Consultar main para el último commit.
+Base verificada para V72.26: ebd5d1681a4dc9f1611f7ec2b0af24408b98d992 (V72.25). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -92,3 +92,10 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 ## Análisis de ventas
 
 - Herramientas > Análisis de ventas permite activar, abrir y desactivar por empresa; desactivado inicialmente. Solo las empresas habilitadas ven el acceso bajo Reportes; la desactivación no modifica ventas ni reportes guardados.
+
+
+## Personal — motor V72.26
+- Usar personal-payroll-engine.js como motor matemático común y personal-payroll-ui.js como integración; casos y fuentes en docs/personal-peru.md, pruebas en personal-payroll.test.cjs. Mantener datos por empresa y vigencia. RMV 1,230 desde 01/10/2026, UIT 2026 5,500; no inventar parámetros 2027, exigir fuente oficial y vigencia para aprobar.
+- Ficha: código, motivo de cese, horario, familia acreditada, remunerativos fijos, AFP/CUSPP, salud, SIS/EPS/Vida Ley/SCTR, CTS, saldos iniciales y cortes previos. Novedades del período separadas de marcaciones y de caja. Sueldo segmentado por vigencia; revisión de casos especiales. Cuarta por honorarios en simulador separado; primera/tercera no son impuestos de planilla. Ocultar PLAME de navegación y redirigir antiguo acceso a Configuración.
+- Beneficios: sugerencias desde meses aprobados, promedios y saldos; liquidación propuesta por cese con confirmación y descuento de pagos previos; no automatizar causal de indemnización. No confundir demo con certificación laboral.
+- Finanzas: retenciones y aportes tienen obligaciones por concepto/trabajador, pagan con Egreso compartido (hrLinks authority), pagos de netos separados, anulación protege obligaciones pagadas. Paneles de datos reales en Flujo/Por pagar/Balance operativo, separados de los datos de simulación para no duplicar. Pendiente unificar reportes globales y validar liquidaciones especiales. Revisar docs antes de modificar.

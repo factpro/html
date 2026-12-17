@@ -31,7 +31,7 @@ Beneficios: Borrador → Aprobado → Pagado (o parcial) → anulación con moti
 
 | Concepto | General privado | Pequeña empresa REMYPE | Microempresa REMYPE |
 | --- | --- | --- | --- |
-| Sueldo mínimo jornada completa (RMV) | S/ 1,130 | S/ 1,130 | S/ 1,130 |
+| Sueldo mínimo jornada completa (RMV) | S/ 1,230 desde 01/10/2026 | S/ 1,230 desde 01/10/2026 | S/ 1,230 desde 01/10/2026 |
 | Jornada ordinaria máxima | 8h/día o 48h/semana | Igual | Igual |
 | Vacaciones estándar (año y récord cumplidos) | 30 días calendario | 15 días calendario | 15 días calendario |
 | CTS | 1 remuneración computable por año aprox. | 15 días remuneración/año; tope 90 días | No prevista por régimen especial |
@@ -54,7 +54,7 @@ No existe un factor 50% que reduzca todo en microempresa. El factor de media rem
 | Hora ordinaria | Remuneración diaria / horas ordinarias pactadas (incluye remunerativos computables) |
 | Base mes completo | Remuneración mensual; días calendario de mes completo se normalizan a 30 |
 | Base mes parcial | Salario / 30 × días remunerables verificados; considerar alta/cese y vigencias |
-| Asignación familiar | 10% de RMV = S/ 113 si corresponde y se acredita; incluir en bases que correspondan |
+| Asignación familiar | 10% de RMV = S/ 123 desde octubre 2026 si corresponde y se acredita; incluir en bases que correspondan |
 | Minutos de tardanza/retiro | Minutos efectivos no trabajados × valor hora / 60; evitar solapamiento con falta y refrigerio |
 | Falta injustificada | Día no trabajado × valor día; revisar también pérdida proporcional DSO según semana y calendario |
 | Permiso sin goce | Días de suspensión dentro del período × valor día; no duplicar faltas |
@@ -145,3 +145,45 @@ Implementado en el prototipo: cálculo referencial CTS/gratificación por base y
 - MTPE, gratificaciones: https://cdn.www.gob.pe/uploads/document/file/3321103/guia_gratificaciones.pdf
 - SUNAFIL, utilidades 2026: https://www.gob.pe/institucion/sunafil/noticias/1366244
 - MTPE, utilidades: https://www.gob.pe/1044-que-son-las-utilidades
+
+
+## 9. V72.26 — Motor ejecutable y casos para el desarrollador
+
+- Fuente de parámetros: personal-payroll-engine.js (módulo puro JS); personal-payroll-ui.js integra ficha, novedades, cortes migrados, cálculo, beneficios y validación. No copia el Excel privado ni depende de macros. personal-rules.js valida las asignaciones de tesorería y personal-report.js expone datos reales vinculados.
+- DS 015-2026-TR: RMV S/ 1,130 hasta septiembre 2026; S/ 1,230 desde octubre. El segundo incremento de S/ 70 requiere norma de vigencia en 2027. UIT 2026 S/ 5,500 según DS 301-2025-EF. La UIT 2027 y AFP por mes no confirmados no se rellenan por extrapolación; Configuración > Tablas legales permite registrarlos con fuente, bloqueando aprobación si faltan. Las tasas AFP nov/dic 2026 son las de referencia SBS. No guardar información del contador en Git.
+- Remuneración ordinaria: salario por vigencia y días comerciales del período, remunerativos fijos, asignación familiar acreditada; remuneración mensual normalizada a 30 días. Horas extras por día, 25% primeras dos y 35% posteriores, valor hora según salario vigente en la fecha. Feriado o DSO trabajado sin sustitución: dos remuneraciones adicionales a la ya incluida en sueldo, según tiempo revisado. Distinguir descanso compensado. Complemento para jornada íntegramente nocturna hasta RMV x 1.35; turnos mixtos, nocturnos que cruzan medianoche, jornadas atípicas y reglas DSO requieren revisión específica. No convertir falta de marcación en falta.
+- Novedades por trabajador/mes: comisiones, bono remunerativo, no remunerativo afecto o no a quinta, subsidio, feriados, DSO, retención judicial, EPS. El usuario documenta la clasificación y los importes que no se pueden inferir automáticamente. No se graban egresos por una novedad.
+- Pensión: ONP 13% de base afecta; AFP fondo 10%, prima hasta tope asegurable, comisión flujo según administradora; sobre saldo no se descuenta la comisión anual del sueldo. Confirmar edad, cobertura y excepciones previsionales con contador. Salud: EsSalud 9% a cargo del empleador, mínimo referencial; SIS exige afiliación y monto confirmado, EPS exige costo/crédito revisados, Vida Ley y SCTR se registran con valores sustentados.
+- Quinta: ingreso ordinario anual proyectado + gratificaciones y acumulados + variable extraordinaria, menos 7 UIT y escala progresiva. La retención se divide según el corte SUNAT; los pagos extraordinarios se calculan por diferencia de impuesto anual. En ejercicio iniciado a mitad de año importar acumulados y retenciones al corte, incluidos otros empleadores, sin recontar planillas anteriores. Revisar devolución, otros empleadores, subsidios, faltantes de historial y beneficios extraordinarios.
+- Cuarta categoría: simulador separado de planilla. 8% sobre recibo bruto superior a S/ 1,500 si el pagador es agente y no hay suspensión válida. Primera (rentas de predios) y tercera (renta empresarial) no se descuentan como impuestos salariales. No crear contabilidad ni declaración PLAME/AFPnet en esta etapa. Recibos se registran en el módulo de gastos/compras aplicable y se paga por Movimientos; no simular contratación laboral mediante honorarios.
+- CTS: base al cierre del semestre + fijos + asignación familiar + promedio separado de variables regulares (al menos tres meses según concepto) + 1/6 de gratificación efectivamente percibida. Días comerciales menos faltas/ausencias no computables, factor 100% general, 50% pequeña y no aplicable micro; tope pequeña 90 días remunerativos acumulados. Mes mínimo y jornada se validan de forma referencial; confirmar incapacidades, derechos conservados y acumulados del semestre previo.
+- Gratificación: base al cierre, meses completos y descuento de días no computables (base/180 por día dentro de meses completos) x factor de régimen; bonificación 9% EsSalud o 6.75% EPS. No volver a incluir en planilla si se paga como beneficio separado.
+- Liquidación: propuesta de sueldo no planillado, CTS y gratificación truncas, bono, vacaciones pendientes/truncas; excluye beneficios ya reconocidos. No presume indemnización por despido; el motor incluye fórmula solo con procedencia acreditada, separar indemnización vacacional. El responsable confirma períodos, récord, ausencias, base por concepto, deducciones y obligaciones previas; el prototipo no resuelve todos los supuestos de cese ni impuestos especiales sobre liquidación.
+- Aprobación: congelar base, jornadas, tasas y resultado; no modificar conceptos calculados directamente, cambiar novedades y regenerar borrador. Las retenciones/afiliaciones pendientes bloquean la aprobación cuando faltan parámetros; las alertas de casos especiales requieren revisión. Los pagos netos y aportes/retenciones se registran como obligaciones distintas usando el modal compartido de Egreso. Anular planilla requiere previamente anular/reconciliar ambos tipos de movimientos. Adelanto al entregar = egreso, descuento en planilla = compensación sin otro ingreso.
+- Informes: flujo de caja lista exclusivamente egresos/ingresos reales de Personal según fecha de movimiento; por pagar muestra saldo neto, beneficios y obligaciones a terceros; balance operativo muestra costo devengado de planilla y beneficios. Se muestran en paneles vinculados separados de las cifras de ejemplo existentes, no se mezclan ni duplican. Pendiente integrar las cifras de demostración de todos los módulos en un único reporte y las obligaciones a terceros de liquidaciones/beneficios especiales.
+
+### Casos verificables (sin descuentos o conceptos no indicados)
+
+| Caso | Entrada | Resultado |
+| --- | --- | --- |
+| General, sueldo S/ 1,500, ONP y EsSalud | Mes completo | Neto 1,305; ONP 195; EsSalud 135; costo 1,635 |
+| General, asignación familiar acreditada | S/ 1,500 + S/ 123 y ONP | Neto 1,412.01 |
+| AFP Habitat flujo (nov/dic 2026) | Base S/ 1,500 | Fondo 150, prima 20.55, comisión 22.05 |
+| Horas extra en dos días | 3 h día 1 y 1 h día 2, hora S/ 6.25 | 3 h al 25% + 1 h al 35% = 31.88 |
+| CTS general | Base 1,750, 6 meses | 875 |
+| CTS pequeña | Base 1,625, 6 meses | 406.25 antes del tope |
+| Gratificación general / pequeña / micro | Base 1,500, semestre completo, EsSalud | 1,635 / 817.50 / 0 |
+| Vacaciones truncas | Base 1,500, seis meses, general / micro | 750 / 375, sujeto a récord y elegibilidad |
+| Honorarios | Recibo 2,000, agente, sin suspensión | Retención 160, neto 1,840 |
+| Movimiento | Neto 1,305 y luego ONP 195 y EsSalud 135 | Tres obligaciones, egresos reales acumulados 1,635, mismo costo devengado 1,635 |
+
+Fuentes contrastadas al 17/12/2026:
+- RMV: https://busquedas.elperuano.pe/dispositivo/EX/2559163-1
+- UIT: https://www.gob.pe/institucion/mef/normas-legales/7540449-301-2025-ef
+- Quinta: https://personas.sunat.gob.pe/trabajador-dependiente/como-me-deben-hacer-retencion-impuesto
+- Cuarta: https://personas.sunat.gob.pe/trabajador-independiente/declaracion-pago
+- AFP: https://www.sbs.gob.pe/app/spp/empleadores/comisiones_spp/paginas/comision_prima.aspx
+- MYPE: https://cdn.www.gob.pe/uploads/document/file/2248797/guia_micro_pequena_empresa.pdf
+- Liquidación (referencia oficial): https://www.gob.pe/72288
+
+Pruebas: node pos-build.cjs; node personal-payroll.test.cjs; además las siete suites existentes. No es una planilla legal certificada; falta validar con contador casos específicos y parámetros nuevos de 2027. No se ejecutan macros ni se incluyen datos del archivo de referencia.

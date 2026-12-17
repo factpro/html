@@ -22,7 +22,7 @@
    const raw=money(s*r.cts*(m/12+d/360)),cap=r.ctsCap?money(s/30*Math.max(0,r.ctsCap-toNum(x.priorCtsDays))):Infinity;
    lines=[{label:'CTS del período',amount:Math.min(raw,cap)}];
   }else if(x.type==='Gratificación'){
-   const g=money(s*r.grat*m/6);lines=[{label:'Gratificación',amount:g},{label:'Bonificación extraordinaria',amount:money(g*bonus/100)}];
+   const g=money(Math.max(0,s*r.grat*(m/6-toNum(x.nonComputable)/180)));lines=[{label:'Gratificación',amount:g},{label:'Bonificación extraordinaria',amount:money(g*bonus/100)}];
   }else if(x.type==='Liquidación'){
    for(let [key,label] of [['salary','Remuneración pendiente no planillada'],['cts','CTS pendiente/trunca'],['grat','Gratificación trunca'],['extra','Bonificación extraordinaria'],['vac','Vacaciones pendientes/truncas'],['indemn','Indemnización sustentada'],['other','Otros beneficios sustentados']]){if(!isAmount(x[key]))throw Error('Revisa '+label);lines.push({label,amount:money(x[key])})}
    if((!r.cts&&toNum(x.cts))||(!r.grat&&(toNum(x.grat)||toNum(x.extra))))throw Error('CTS y gratificación no corresponden al régimen especial registrado. Revisa derechos conservados.');
@@ -46,11 +46,22 @@
  function loanBalance(s,ledger,c,l){return Math.max(0,money(l.amount-loanApplied(s,l.id)-totalEntries(ledger,c,'recovery',l.id)))}
  function loanFunded(s,ledger,c,l){return totalEntries(ledger,c,'disbursement',l.id)>=l.amount||loanApplied(s,l.id)>0}
  function due(s,ledger,c,l,m){if(!loanFunded(s,ledger,c,l)||l.status==='Cancelado'||l.firstMonth>m||l.date>endMonth(m))return 0;const funded=entries(ledger,c,'disbursement',l.id)[0];if(funded&&funded.date>endMonth(m))return 0;return money(Math.min(loanBalance(s,ledger,c,l),l.type==='Adelanto'?l.amount:l.installment))}
+ function authorityRows(s,ledger,c,runId){
+  return (s.runs||[]).filter(r=>(!runId||r.id===runId)&&['Aprobada','Pagada','Pago parcial'].includes(r.status)).flatMap(r=>(r.lines||[]).flatMap(l=>(l.items||[]).filter(a=>a.type==='Aporte empleador'||['c101','c102','c103','c104','c105','pe-judicial'].includes(a.id)).map(a=>{let id=r.id+':'+a.id,amount=money(a.amount),paid=totalEntries(ledger,c,'authority',id,l.employee);return {id,run:r.id,month:r.month,employee:l.employee,name:l.name,label:a.name,amount,paid,balance:Math.max(0,money(amount-paid))}})));
+ }
+ function financeSummary(s,ledger,c,from,to){
+  let cash=(ledger.movements||[]).filter(m=>m.status!=='void'&&m.hrCompany===c&&m.date>=from&&m.date<=to).flatMap(m=>(m.hrLinks||[]).map(l=>({...l,date:m.date,type:m.type,movementId:m.id,amount:l.cents/100})));
+  const approved=(s.runs||[]).filter(r=>['Aprobada','Pagada','Pago parcial'].includes(r.status)),wages=approved.filter(r=>r.month>=from.slice(0,7)&&r.month<=to.slice(0,7)).flatMap(r=>r.lines||[]);
+  const benefits=(s.benefits||[]).filter(b=>b.rule&&['Aprobado','Pago parcial','Pagado'].includes(b.status));
+  let due=approved.flatMap(r=>r.lines.map(l=>({kind:'Planilla',label:l.name,period:r.month,id:r.id,employee:l.employee,balance:Math.max(0,money(lineNet(l)-paid(ledger,c,r,l)))}))).concat(benefits.map(b=>({kind:'Beneficio',label:b.type,period:b.period,id:b.id,employee:b.employee,balance:Math.max(0,money(b.amount-totalEntries(ledger,c,'benefit',b.id)))})),authorityRows(s,ledger,c).map(a=>({...a,kind:'Retención / aporte',period:a.month}))).filter(x=>x.balance>0);
+  return {cash,due,incoming:money(cash.filter(x=>x.type==='in').reduce((a,x)=>a+x.amount,0)),outgoing:money(cash.filter(x=>x.type==='out').reduce((a,x)=>a+x.amount,0)),wageCost:money(wages.reduce((a,l)=>a+(l.calc?.motor?.cost??(l.base+l.income+l.employer-(l.items||[]).filter(x=>x.id==='c108').reduce((a,x)=>a+x.amount,0))),0)),benefitCost:money(benefits.filter(b=>b.date>=from&&b.date<=to).reduce((a,b)=>a+Math.max(0,(b.calc?.gross??b.amount)-(b.calc?.previous||0)),0))};
+ }
  function validate(s,ledger,c,links,type,date){
   if(!Array.isArray(links)||!links.length||!date||!['in','out'].includes(type))throw Error('Movimiento incompleto.');
   const keys=new Set();let total=0;
   for(const x of links){const key=[x.kind,x.id,x.employee].join('|');if(keys.has(key)||!Number.isSafeInteger(x.cents)||x.cents<=0)throw Error('Importe o referencia duplicada.');keys.add(key);let max=0,minDate='';
    if(x.kind==='payroll'&&type==='out'){let run=s.runs.find(r=>r.id===x.id),l=run?.lines.find(l=>l.employee===x.employee);if(!l||!['Aprobada','Pagada','Pago parcial'].includes(run.status))throw Error('Planilla no aprobada.');max=cent(lineNet(l)-paid(ledger,c,run,l));minDate=run.month+'-01';}
+   else if(x.kind==='authority'&&type==='out'){const row=authorityRows(s,ledger,c).find(a=>a.id===x.id&&a.employee===x.employee);if(!row)throw Error('Retención o aporte no disponible.');max=cent(row.balance);minDate=row.month+'-01';}
    else if(x.kind==='benefit'&&type==='out'){let b=s.benefits.find(b=>b.id===x.id&&b.employee===x.employee);if(!b||!['Aprobado','Pagado','Pago parcial'].includes(b.status))throw Error('Beneficio no aprobado.');max=cent(b.amount-totalEntries(ledger,c,'benefit',b.id));minDate=b.date;}
    else if(['disbursement','recovery'].includes(x.kind)){let l=s.loans.find(l=>l.id===x.id&&l.employee===x.employee);if(!l||l.status==='Cancelado')throw Error('Préstamo no disponible.');minDate=l.date;
     if(x.kind==='disbursement'&&type==='out'){if(!l.rule||loanFunded(s,ledger,c,l)||x.cents!==cent(l.amount))throw Error('El desembolso ya existe o no coincide con el total.');max=cent(l.amount)}
@@ -61,5 +72,5 @@
   }return total
  }
  function canVoid(s,m){for(const x of m.hrLinks||[]){if(x.kind==='disbursement'&&loanApplied(s,x.id)>0)return false;}return true}
- return {R,cent,money,leaves,approved,days,shift,endMonth,intersect,benefit,vacationEstimate,vacationTrunca,indemnification,fifthAnnual,entries,totalEntries,lineNet,legacyPaid,paid,loanApplied,loanBalance,loanFunded,due,validate,canVoid};
+ return {R,cent,money,leaves,approved,days,shift,endMonth,intersect,benefit,vacationEstimate,vacationTrunca,indemnification,fifthAnnual,entries,totalEntries,lineNet,legacyPaid,paid,loanApplied,loanBalance,loanFunded,due,validate,canVoid,authorityRows,financeSummary};
 });

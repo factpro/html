@@ -4,6 +4,7 @@ module.exports=function(s){
  const host=rules+`
  window.OrdenHRFinance={
   read(){try{return JSON.parse(window.OrdenDemoStore.get('orden-funds-demo-v4')||'{}')}catch{return {}}},
+  summary(from,to){return PersonalRules.financeSummary(window.OrdenHR.read(),this.read(),window.OrdenHR.company(),from,to)},
   validate(links,type,date,company){if(company!==window.OrdenHR.company())throw Error('Cambió la empresa activa.');return PersonalRules.validate(window.OrdenHR.read(),this.read(),company,links,type,date)},
   void(id){let ledger=this.read(),m=(ledger.movements||[]).find(m=>m.id===id&&m.hrCompany===window.OrdenHR.company()&&m.status!=='void');if(!m||!PersonalRules.canVoid(window.OrdenHR.read(),m)||(m.hrLinks||[]).some(x=>x.kind==='disbursement'&&PersonalRules.totalEntries(ledger,m.hrCompany,'recovery',x.id)>0))throw Error('El movimiento ya fue anulado o tiene descuentos aplicados.');m.status='void';m.voidedAt=new Date().toISOString();window.OrdenDemoStore.set('orden-funds-demo-v4',JSON.stringify(ledger));return true;},
   open(type,items){return window.OrdenOpenAccountMovement(type,{company:window.OrdenHR.company(),links:items},'personal')}

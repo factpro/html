@@ -25,15 +25,15 @@ function patchWorkerModal(h){
  const regimeSelect="sel('Régimen laboral','regime',['General','Microempresa (REMYPE)','Pequeña empresa (REMYPE)','Otro / por verificar'],'General','w4')";
  const rawBody=block.slice(bodyStart+'app.innerHTML='.length,footerStart)+'</form>`';
  if(!rawBody.includes(regimeSelect))throw Error('Personal: régimen inicial no encontrado');
- const body=rawBody.replace(regimeSelect,"pRegimeReadout(null,today(),'w4')");
+ const body=rawBody.replace(regimeSelect,"pRegimeReadout(null,today(),'w4')").replace('</form>`','${pmWorkerFields(e)}</form>`');
  const opener="function newEmployee(){employeeForm(null)}function editEmployee(id){employeeForm(id)}function employeeForm(id=null){state=api.read();if(id&&!emp(id))return toast('Trabajador no encontrado.');editing=id;api.edit=null;let e=emp(editing)||{},c=contract(editing)||{},r=comp(editing)||{};const body="+body+";modal(editing?'Editar trabajador':'Nuevo trabajador',body,'<div id=\"error\" role=\"alert\" class=\"error p-worker-error\"></div><button type=\"button\" onclick=\"closeModal()\">Cancelar</button><button class=\"primary\" type=\"submit\" form=\"form\">'+(editing?'Guardar cambios':'Crear trabajador')+'</button>',true);$('modal').classList.add('p-worker-modal');if(!editing)pBindRegimeReadout(null,'cstart');}";
  let save=block.slice(saveStart);
  const tail="persist();api.edit=null;go('rrhh-empleados')";
  if(!save.includes(tail))throw Error('Personal: guardado de trabajador inesperado');
- save=save.replace("function saveEmployee(){let v=fv();","function saveEmployee(){let v=fv();state=api.read();if(editing&&!emp(editing))return err('El trabajador ya no está disponible.');")
+ save=save.replace("function saveEmployee(){let v=fv();","function saveEmployee(){let v=fv();state=api.read();if(editing&&!emp(editing))return err('El trabajador ya no está disponible.');if(!pmValidateProfile(v,editing))return;")
    .replace("let id=editing||uid(),e=","let inherited=!editing?pContractRegime(null,v.cstart):null;if(!editing&&(!v.cstart||!pRegimeValid(inherited.regime)))return err('Configura el régimen laboral de empresa vigente para la fecha del contrato en Personal > Configuración.');if(!editing)pEnsureCompanyHistory();let id=editing||uid(),e=")
    .replace("regime:v.regime,start:v.cstart","regime:inherited.regime,regimeOrigin:'empresa',start:v.cstart")
-   .replace(tail,"const wasEditing=!!editing;persist();api.edit=null;editing=null;closeModal();render();toast(wasEditing?'Trabajador actualizado.':'Trabajador creado.')");
+   .replace(tail,"pmSaveProfile(v,e);const wasEditing=!!editing;persist();api.edit=null;editing=null;closeModal();render();toast(wasEditing?'Trabajador actualizado.':'Trabajador creado.')");
  return h.slice(0,start)+opener+save+h.slice(end);
 }
 function patchLaborForms(h){
@@ -51,7 +51,7 @@ module.exports=function patchPersonal(s){
  const line=s.split('\n').find(x=>x.startsWith('const views='));
  const v=JSON.parse(line.slice(12,line.lastIndexOf('};')+1));
  const original=v['rrhh-empleados'];
- const source=fs.readFileSync(__dirname+'/personal-rules.js','utf8')+'\n'+fs.readFileSync(__dirname+'/personal-ui.js','utf8')+'\n'+fs.readFileSync(__dirname+'/personal-integracion.js','utf8');
+ const source=fs.readFileSync(__dirname+'/personal-rules.js','utf8')+'\n'+fs.readFileSync(__dirname+'/personal-ui.js','utf8')+'\n'+fs.readFileSync(__dirname+'/personal-integracion.js','utf8')+'\n'+fs.readFileSync(__dirname+'/personal-payroll-engine.js','utf8')+'\n'+fs.readFileSync(__dirname+'/personal-payroll-ui.js','utf8');
  const guide=fs.readFileSync(__dirname+'/docs/personal-peru.md','utf8');
  const htmlGuide=guide.split('\n').map(line=>line).join('\n');
  const css=fs.readFileSync(__dirname+'/personal-ui.css','utf8');
@@ -60,7 +60,7 @@ module.exports=function patchPersonal(s){
  const tidy=h=>h.replace(/Recursos humanos/g,'Personal').replaceAll('RR. HH.','Personal').replace(/Nóminas/g,'Planillas').replace(/nóminas/g,'planillas').replace(/Nómina/g,'Planilla').replace(/nómina/g,'planilla').replaceAll('Nuevo empleado','Nuevo trabajador').replaceAll('Crear empleado','Crear trabajador').replaceAll("listbar('Empleado'","listbar('Trabajador'").replaceAll("'Empleado','Área","'Trabajador','Área");
  for(const k of [...Object.keys(v).filter(k=>k.startsWith('rrhh-')),...Object.keys(names)]){
    let h=names[k]?original.replace("const MODE='empleados'","const MODE='"+names[k]+"'"):v[k];
-   h=patchLaborForms(patchWorkerModal(tidy(h)));
+   h=patchLaborForms(patchWorkerModal(tidy(h)));h=h.replace('cost=l=>round(l.base+l.income+l.employer)','cost=l=>l.calc?.motor?.cost??round(l.base+l.income+l.employer)');
    h=h.replaceAll("p.status!=='Borrador'&&p.month","!['Borrador','Anulada'].includes(p.status)&&p.month").replace("approved=state.runs.filter(p=>p.status!=='Borrador')","approved=state.runs.filter(p=>!['Borrador','Anulada'].includes(p.status))");
    h=h.replace('</head>','<style id="personalUI">'+css+'</style></head>');
    const last=h.lastIndexOf('\nrender();');
@@ -83,7 +83,7 @@ module.exports=function patchPersonal(s){
  const meta='const routeMeta={';
  replace(meta,meta+Object.entries({'personal':'Resumen','rrhh-remuneraciones':'Remuneraciones','rrhh-vacaciones':'Vacaciones y permisos','rrhh-adelantos':'Adelantos y préstamos','rrhh-ajustes':'Configuración','rrhh-formulas':'Fórmulas y reglas'}).map(([k,t])=>JSON.stringify(k)+':'+JSON.stringify(['Personal',t,'V3'])+',').join(''));
  s=s.replace('"rrhh-empleados":["Personal","Empleados","V2"]','"rrhh-empleados":["Personal","Trabajadores","V3"]').replace('"rrhh-empleado-crear":["Personal","Nuevo empleado","V2"]','"rrhh-empleado-crear":["Personal","Nuevo trabajador","V3"]').replace('"rrhh-asistencia":["Personal","Asistencia e incidencias","V2"]','"rrhh-asistencia":["Personal","Asistencia","V4"]').replace('"rrhh-nomina":["Personal","Nómina","V2"]','"rrhh-nomina":["Personal","Planillas","V3"]');
- replace('function show(key){','function show(key){if(key==="personal")key="rrhh-empleados";const openWorkerModal=key==="rrhh-empleado-crear";if(openWorkerModal)key="rrhh-empleados";if(key==="personal"||key.startsWith("rrhh-")){if(!window.OrdenHRTool?.enabled()){key="marketplace"}}');
+ replace('function show(key){','function show(key){if(key==="personal")key="rrhh-empleados";if(key==="rrhh-plame")key="rrhh-ajustes";const openWorkerModal=key==="rrhh-empleado-crear";if(openWorkerModal)key="rrhh-empleados";if(key==="personal"||key.startsWith("rrhh-")){if(!window.OrdenHRTool?.enabled()){key="marketplace"}}');
  replace("f.contentWindow.dispatchEvent(new f.contentWindow.Event('orden-funds-change'))}catch(err){console.warn(err)}})}","f.contentWindow.dispatchEvent(new f.contentWindow.Event('orden-funds-change'));if(openWorkerModal&&key==='rrhh-empleados')f.contentWindow.newEmployee()}catch(err){console.warn(err)}})}");
  replace('currentRoute=key;document.body.classList.toggle','currentRoute=key;document.body.classList.toggle("personal-route",key==="personal"||key.startsWith("rrhh-"));document.body.classList.toggle');
  // Personal active by default for new companies; users retain explicit disabled preference.

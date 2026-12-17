@@ -1,5 +1,12 @@
 # Historial de versiones — Orden HTML
 
+## V72.26 — 2026-12-17
+
+- Personal: ficha ampliada, horario, datos previsionales, saldos de migración; novedades por trabajador y período, parámetros vigentes, motor común con sueldo segmentado, asistencia, 25/35%, asignación, AFP/ONP, salud, quinta y simulación separada de cuarta. Retira accesos PLAME y conserva cálculo.
+- Beneficios con base histórica, variables regulares, períodos CTS/gratificación, saldo vacacional y propuesta de liquidación revisable. Las tasas futuras y casos especiales requieren confirmación.
+- Egreso compartido para retenciones/aportes; paneles conectados de flujo real, por pagar y resultado operativo devengado sin sumar a cifras ficticias.
+- Documentación, memoria y casos de prueba en el repositorio. Build y ocho suites automatizadas; pendiente revisión visual por falta del binario local Chromium y validación de regímenes/casos especiales con contador. No se ejecutaron macros ni se copiaron datos privados.
+
 ## V72.25 — 2026-12-17
 
 - App > Personal: se retira Resumen del menú lateral y del dock móvil; la entrada y los enlaces anteriores abren Trabajadores. Se cambia «Volver a Orden» por «Volver», manteniendo la acción y el estilo. Las otras vistas no se modifican.
