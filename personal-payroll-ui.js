@@ -47,16 +47,18 @@ function pmNoveltyForm(worker=pPayrollWorker||pWorkerObj()?.id,month=pMonth){
  $('form').elements.employee.onchange=()=>pmNoveltyForm($('form').elements.employee.value,$('form').elements.month.value);$('form').elements.month.onchange=()=>pmNoveltyForm($('form').elements.employee.value,$('form').elements.month.value);
 }
 function pmSaveNovelty(){const v=fv();state=api.read();if(!emp(v.employee)||!pmMonth(v.month)||pLocked(v.month))return err('Revisa trabajador y período abierto.');
- const x={employee:v.employee,month:v.month,note:v.note||''};for(const [k] of pmNovelFields){x[k]=Number(v[k]||0);if(!Number.isFinite(x[k])||x[k]<0)return err('Importe inválido.')}if(pmNovelFields.some(([k])=>x[k])&&!x.note.trim())return err('Indica el sustento de los conceptos.');state.payNovelties=pmNovel().filter(a=>a.employee!==x.employee||a.month!==x.month);state.payNovelties.push(x);persist();closeModal();render();toast('Novedades guardadas. Recalcula el borrador.')}
+ const x={employee:v.employee,month:v.month,note:v.note||''};for(const [k] of pmNovelFields){x[k]=Number(v[k]||0);if(!Number.isFinite(x[k])||x[k]<0)return err('Importe inválido.')}state.payNovelties=pmNovel().filter(a=>a.employee!==x.employee||a.month!==x.month);state.payNovelties.push(x);persist();closeModal();render();toast('Novedades guardadas. Los borradores se actualizan automáticamente.')}
 function pmParameters(month=pMonth){
  state=api.read();let q=PM.params(month,state.payParameters||{}),a=q.afp||{},o=state.payParameters?.[month]||{};
  modal('Tablas legales por vigencia','<form id="form" onsubmit="event.preventDefault();pmSaveParams()"><div class="fields">'+field('Mes de devengo','month',month,'month','w6','required')+field('RMV (S/)','rmv',q.rmv||'','number','w6','min="1" step="0.01" required')+field('UIT del ejercicio (S/)','uit',q.uit||'','number','w6','min="1" step="0.01" required')+
  field('AFP fondo (%)','aporte',a.aporte!=null?a.aporte*100:10,'number','w6','min="0" max="100" step="0.01"')+field('AFP prima (%)','prima',a.prima!=null?a.prima*100:'','number','w6','min="0" max="100" step="0.01"')+field('AFP tope asegurable','tope',a.tope||'','number','w6','min="0" step="0.01"')+
- ['Habitat','Integra','Prima','Profuturo'].map(k=>field(k+' flujo (%)',k,a.flujo?.[k]!=null?a.flujo[k]*100:'','number','w6','min="0" max="100" step="0.01"')).join('')+area('Fuente oficial / referencia verificada', 'source',o.source||'')+'</div><p class="p-note">RMV S/ 1,230 desde 01/10/2026. UIT 2026 S/ 5,500. No se presupone UIT o tasas AFP 2027. Completa una fuente oficial por devengo; no altera planillas aprobadas.</p><div id="error" class="error"></div></form>','<button onclick="closeModal()">Cancelar</button><button class="primary" type="submit" form="form">Confirmar parámetros</button>',true);
+ ['Habitat','Integra','Prima','Profuturo'].map(k=>field(k+' flujo (%)',k,a.flujo?.[k]!=null?a.flujo[k]*100:'','number','w6','min="0" max="100" step="0.01"')).join('')+['Habitat','Integra','Prima','Profuturo'].map(k=>field(k+' saldo anual (%)','saldo_'+k,a.saldo?.[k]!=null?a.saldo[k]*100:'','number','w6','min="0" max="100" step="0.01"')).join('')+area('Fuente oficial / referencia verificada', 'source',o.source||(q.afp&&q.confirmed?'SBS · '+month+' · https://www.sbs.gob.pe/app/spp/empleadores/comisiones_spp/Paginas/comision_prima.aspx':''))+'</div><p class="p-note">RMV S/ 1,230 desde 01/10/2026. UIT 2026 S/ 5,500. No se presupone UIT o tasas AFP 2027. Registro central por devengo; las planillas toman estas tasas automáticamente. <a target="_blank" rel="noopener" href="https://www.sbs.gob.pe/app/spp/empleadores/comisiones_spp/Paginas/comision_prima.aspx">Consultar SBS</a>. No altera planillas aprobadas.</p><div id="error" class="error"></div></form>','<button onclick="closeModal()">Cancelar</button><button class="primary" type="submit" form="form">Confirmar parámetros</button>',true);
  $('form').elements.month.onchange=()=>pmParameters($('form').elements.month.value);
 }
 function pmSaveParams(){let v=fv();state=api.read();if(!pmMonth(v.month)||pLocked(v.month)||!(+v.rmv>0)||!(+v.uit>0)||!String(v.source||'').trim())return err('Revisa período abierto, RMV, UIT y fuente oficial.');let keys=['aporte','prima','tope','Habitat','Integra','Prima','Profuturo'],provided=keys.every(k=>v[k]!==''&&v[k]!=null),a=null;if(provided){if(keys.some(k=>!Number.isFinite(+v[k])||+v[k]<0||(k!=='tope'&&+v[k]>100))||!(+v.tope>0))return err('Revisa tasas AFP.');a={aporte:+v.aporte/100,prima:+v.prima/100,tope:+v.tope,flujo:Object.fromEntries(keys.slice(3).map(k=>[k,+v[k]/100]))}}
- state.payParameters=state.payParameters||{};state.payParameters[v.month]={rmv:+v.rmv,uit:+v.uit,afp:a,source:v.source.trim(),verified:true};persist();closeModal();render();toast('Parámetros guardados. Recalcula el borrador.')}
+ if(!provided&&keys.slice(1).some(k=>v[k]!==''&&v[k]!=null))return err('Completa la tabla AFP o deja las tasas sin registrar.');
+ if(a){const saldoKeys=['Habitat','Integra','Prima','Profuturo'];const providedSaldo=saldoKeys.every(k=>v['saldo_'+k]!==''&&v['saldo_'+k]!=null);if(!providedSaldo&&saldoKeys.some(k=>v['saldo_'+k]!==''&&v['saldo_'+k]!=null))return err('Completa las cuatro comisiones sobre saldo.');if(providedSaldo){if(saldoKeys.some(k=>!Number.isFinite(+v['saldo_'+k])||+v['saldo_'+k]<0||+v['saldo_'+k]>100))return err('Revisa comisión anual sobre saldo.');a.saldo=Object.fromEntries(saldoKeys.map(k=>[k,+v['saldo_'+k]/100]))}}
+ state.payParameters=state.payParameters||{};state.payParameters[v.month]={rmv:+v.rmv,uit:+v.uit,afp:a,source:v.source.trim(),verified:true};persist();closeModal();render();toast('Parámetros guardados. Los borradores se actualizan automáticamente.')}
 function pmPrior(e,m,p){
  let y=m.slice(0,4),cutoff=p.openingMonth||'',rows=state.runs.filter(r=>pmApproved(r)&&r.month>=y+'-01'&&r.month<m&&r.month>cutoff).flatMap(r=>r.lines.filter(l=>l.employee===e.id).map(l=>({month:r.month,line:l})));
  let previousGross=rows.reduce((s,x)=>s+Number(x.line.calc?.motor?.taxable5??(x.line.base+x.line.income-(x.line.items.find(a=>a.id==='c108')?.amount||0))),0),retentions=rows.map(x=>({month:x.month,amount:Number(x.line.items.find(a=>a.id==='c105')?.amount||0)}));
@@ -65,20 +67,20 @@ function pmPrior(e,m,p){
  return {previousGross,retentions,rows};
 }
 const pmPreviousCalc=payrollCalc;
-payrollCalc=function(e,m,source='Asistencia'){
+payrollCalc=function(e,m,source='Asistencia',options={}){
  let l=pmPreviousCalc(e,m,source);if(!l)return null;
- const end=PM.dateEnd(m),p=pmProfile(e,end),params=PM.params(m,state.payParameters||{}),c=l.calc||{},n=pmNovel().find(x=>x.employee===e.id&&x.month===m)||{},prev=pmPrior(e,m,p);
+ const end=PM.dateEnd(m),input=options.input??pmMonthInput(e.id,m),master=pmProfile(e,end),p=pmEffectiveProfile(e,m,input),params=PM.params(m,state.payParameters||{}),c=l.calc||{},n=options.novelties??(pmNovel().find(x=>x.employee===e.id&&x.month===m)||{}),prev=pmPrior(e,m,p);
  let begin=e.join>m+'-01'?e.join:m+'-01',finish=e.exit&&e.exit<end?e.exit:end;
  const ct=state.contracts.filter(x=>x.employee===e.id&&x.start<=end&&(!x.end||x.end>=begin)).sort((a,b)=>b.start.localeCompare(a.start))[0];
  if(ct?.start>begin)begin=ct.start;if(ct?.end&&ct.end<finish)finish=ct.end;
  const marks=source==='Manual'?[]:(state.marksPE||[]).filter(x=>x.employee===e.id&&x.date>=begin&&x.date<=finish&&x.approved&&!pLeave(e,x.date));
- const salaryHistory=state.comps.filter(a=>a.employee===e.id),segments=PM.salarySegments(m,begin,finish,salaryHistory),salaryAt=d=>salaryHistory.filter(a=>a.start<=d).sort((a,b)=>b.start.localeCompare(a.start))[0]?.amount??c.salary,days=segments.days,regime=c.regime,month=+m.slice(5),r=PM.R[regime],futureMonths=e.exit&&e.exit.startsWith(m.slice(0,4))?Math.max(0,+e.exit.slice(5,7)-month):12-month;
- const annualSalary=c.salary+Number(p.fixed||0)+(p.family==='SI'&&(regime==='General'||p.familySpecial==='SI')?Number(params.rmv||0)*.10:0);
+ const salaryHistory=state.comps.filter(a=>a.employee===e.id),segments=PM.salarySegments(m,begin,finish,salaryHistory),period=PM.periodSalary(segments,c.salary,input.base),salaryAt=d=>period.manual?period.salary:salaryHistory.filter(a=>a.start<=d).sort((a,b)=>b.start.localeCompare(a.start))[0]?.amount??c.salary,days=segments.days,regime=c.regime,month=+m.slice(5),r=PM.R[regime],futureMonths=e.exit&&e.exit.startsWith(m.slice(0,4))?Math.max(0,+e.exit.slice(5,7)-month):12-month;
+ const annualSalary=c.salary+Number(master.fixed||0)+(master.family==='SI'&&(regime==='General'||master.familySpecial==='SI')?Number(params.rmv||0)*.10:0);
  // Future ordinary and gratifications use only projected service months; historical payments already enter priorGross.
  let gratProjected=0;for(const payMonth of [7,12])if(payMonth>=month&&r?.grat){const semStart=payMonth===7?1:7,semEnd=payMonth===7?6:12;let count=0;for(let mm=semStart;mm<=semEnd;mm++){const d=m.slice(0,4)+'-'+String(mm).padStart(2,'0');if(e.join<=d+'-01'&&(!e.exit||e.exit>=PM.dateEnd(d)))count++}const exists=state.benefits.some(b=>b.employee===e.id&&b.type==='Gratificación'&&b.date?.slice(0,7)===m.slice(0,4)+'-'+String(payMonth).padStart(2,'0')&&pBenefitStatus(b)==='Pagado');if(!exists)gratProjected+=annualSalary*r.grat*count/6*(p.health==='EPS'?1.0675:1.09)}
  const unpaidDates=[];for(let dt=begin;dt<=finish;dt=PR.shift(dt,1)){let leave=pLeave(e,dt);if(leave&&pLeaveEffect(leave)==='unpaid')unpaidDates.push(dt)}
- const x=PM.payroll({params,regime,profile:p,salary:c.salary,base:segments.base,salaryAt,hours:c.hours,days,marks,unpaidDates,unpaidDays:unpaidDates.length,novelties:n,previousGross:prev.previousGross,retentions:prev.retentions,futureOrdinary:annualSalary*futureMonths,gratProjected});
- x.salarySegments=segments.segments;if(days!==PM.monthDays(m,begin,finish))x.issues.push('Faltan vigencias salariales: revisa cobertura del período');if(pmProfiles().some(a=>a.employee===e.id&&a.start>begin&&a.start<=finish))x.warnings.push('Cambio de parámetros personales dentro del mes: revisar prorrateo de asignaciones y seguros');
+ const x=PM.payroll({params,regime,profile:p,salary:period.salary,base:period.base,salaryAt,hours:c.hours,days,marks,manualHours:source==='Manual'?{h25:input.manual25||0,h35:input.manual35||0}:null,unpaidDates,unpaidDays:unpaidDates.length,novelties:n,previousGross:prev.previousGross,retentions:prev.retentions,futureOrdinary:annualSalary*futureMonths,gratProjected});
+ x.salarySegments=segments.segments;x.periodBaseOverride=period.manual;x.monthlyEquivalent=PM.money(period.salary);x.profile={pension:p.pension,afp:p.afp,afpMode:p.afpMode,health:p.health,family:p.family,familySpecial:p.familySpecial,fixed:p.fixed,sis:p.sis,life:p.life,sctr:p.sctr,night:p.night};if(['nonRemTax','nonRemNoTax','holiday','night','subsidy','dso','judicial','epsCredit','epsCost'].some(k=>Number(n[k]||0)>0)&&!String(n.note||'').trim())x.issues.push('Documenta el sustento de los conceptos especiales');if(days!==PM.monthDays(m,begin,finish))x.issues.push('Faltan vigencias salariales: revisa cobertura del período');if(pmProfiles().some(a=>a.employee===e.id&&a.start>begin&&a.start<=finish))x.warnings.push('Cambio de parámetros personales dentro del mes: revisar prorrateo de asignaciones y seguros');
  const cutoff=month<=3?0:month===4?3:month<=7?4:month===8?7:month<=11?8:11;if(p.openingMonth?.startsWith(m.slice(0,4))&&Number(p.openingMonth.slice(5))>cutoff&&cutoff>0&&p.openingTax>0&&Number(p.openingTaxBaseMonth?.slice(5))!==cutoff)x.issues.push('Indica las retenciones acumuladas hasta el mes base SUNAT '+cutoff);
  if(p.openingMonth&&p.openingMonth>=m)x.issues.push('El mes ya está cubierto por los saldos migrados');
  const expected=Math.max(0,month-Math.max(1,e.join.startsWith(m.slice(0,4))?+e.join.slice(5,7):1));if(prev.rows.length<expected&&!(p.openingMonth&&p.openingMonth.startsWith(m.slice(0,4)))&&!pmDemoWorker(e))x.warnings.push('Historial anual incompleto: revisar ingresos y retenciones previos');
@@ -87,14 +89,14 @@ payrollCalc=function(e,m,source='Asistencia'){
  // The base and automatic concepts come from one motor; retain the existing loan links.
  let loans=l.items.filter(a=>['c106','c107'].includes(a.id));l.base=x.base;l.items=x.lines.map(a=>({id:a.id,code:state.concepts.find(z=>z.id===a.id)?.code||'Interno',name:a.label,type:a.type,amount:a.amount,fixed:true,base:a.base})).concat(loans);
  for(const item of l.items)if(!state.concepts.some(a=>a.id===item.id))state.concepts.push({id:item.id,code:'Interno',name:item.name,type:item.type,fixed:true});
- l.calc={...c,days,rmv:params.rmv,uit:params.uit,extra:x.lines.find(a=>a.id==='c002')?.amount||0,ot25:x.he25,ot35:x.he35,absence:x.absence,motor:x,rule:'PE-motor-2026.12'};return recalcTotals(l)
+ l.calc={...c,pension:p.pension,days,rmv:params.rmv,uit:params.uit,extra:x.lines.find(a=>a.id==='c002')?.amount||0,ot25:x.he25,ot35:x.he35,absence:x.absence,motor:x,rule:'PE-motor-2026.12'};return recalcTotals(l)
 };
 // Only positively identified sample records are eligible for the explicit demo preparation.
 function pmDemoWorker(e){return !!e&&((/^demo[123]$/.test(e.id)&&e.doc==='DEMO00'+e.id.slice(-1)&&e.last?.endsWith('(demo)'))||(e.personalDemo===true&&e.doc==='DEMO-PERSONAL'&&e.last?.endsWith('(demo)')))}
 function pmDemoMark(x){return x.note==='Ejemplo de tablero'&&!x.audit?.length&&x.punches?.length===4&&x.punches.every(p=>p.demo===true&&!p.photo)&&pComplete(x)&&x.lunchOut&&x.lunchIn&&mins(x.entry)<=mins(x.lunchOut)&&mins(x.lunchOut)<=mins(x.lunchIn)&&mins(x.lunchIn)<=mins(x.out)}
 function pmDemoChanges(e,m,source){
  if(!pmDemoWorker(e)||pLocked(m)||state.runs.some(r=>pmApproved(r)&&r.month>=m&&r.lines.some(l=>l.employee===e.id)))return null;
- const end=PM.dateEnd(m),p=pmProfile(e,end),q=PM.params(m,state.payParameters||{}),r=state.comps.filter(x=>x.employee===e.id&&x.start<=end).sort((a,b)=>b.start.localeCompare(a.start))[0];
+ const end=PM.dateEnd(m),p=pmEffectiveProfile(e,m),q=PM.params(m,state.payParameters||{}),r=state.comps.filter(x=>x.employee===e.id&&x.start<=end).sort((a,b)=>b.start.localeCompare(a.start))[0];
  const pension=r&&(!r.pension||r.pension==='Por definir')?'ONP':null;
  const afp=r?.pension==='AFP'&&q.afp?(!p.afp&&Object.hasOwn(q.afp.flujo,'Habitat')?'Habitat':null):null;
  const afpMode=r?.pension==='AFP'&&q.afp&&!p.afpMode?'Flujo':null;
@@ -119,10 +121,91 @@ function pmAlertRows(lines,m,source,runId=''){
 }
 const pmPrevPreview=pPreviewBox;
 pPreviewBox=function(){const h=pmPrevPreview(),ls=pRunCandidates(),alerts=pmAlertRows(ls,pMonth,pSource);let q=PM.params(pMonth,state.payParameters||{});return '<div class="p-card" style="margin-bottom:10px"><div class="p-top"><div><h2>Motor de cálculo · '+esc(pMonth)+'</h2><p>RMV '+(q.rmv?money(q.rmv):'Por verificar')+' · UIT '+(q.uit?money(q.uit):'Por confirmar')+'</p></div><div class="p-actions"><button onclick="pmNoveltyForm()">Novedades</button><button onclick="pmParameters()">Tablas legales</button><button onclick="go(\'rrhh-formulas\')">Fórmulas</button></div></div>'+(alerts?'<div class="p-note">'+alerts+'</div>':'')+'</div>'+h};
+// One editor, one motor. Monthly overrides are explicit and never alter approved snapshots or the worker master.
+const pmInputFields=[['pension','Sistema pensionario',['Por definir','ONP','AFP','No aplica']],['afp','AFP',[['','Seleccionar AFP'],'Habitat','Integra','Prima','Profuturo']],['afpMode','Tipo de comisión',[['','Seleccionar modalidad'],'Flujo','Saldo']],['health','Salud',['Por definir','EsSalud','EPS','SIS']],['family','Asignación familiar acreditada',['NO','SI']],['familySpecial','Derecho especial conservado',['NO','SI']],['night','Jornada íntegramente nocturna',['NO','SI']]];
+const pmInputMoney=[['fixed','Otros remunerativos fijos (S/mes)'],['sis','Cuota SIS confirmada'],['life','Costo Vida Ley'],['sctr','Costo SCTR']];
+function pmMonthInput(employee,month){return (state.payInputs||[]).find(a=>a.employee===employee&&a.month===month)||{}}
+function pmEffectiveProfile(e,m,input=pmMonthInput(e.id,m)){return {...pmProfile(e,PM.dateEnd(m)),...(input.profile||{})}}
+function pmLineNorm(l){return JSON.stringify([l.base,l.items,l.loanAlloc,l.calc,l.income,l.deduct,l.employer])}
+function pmRefreshRun(r){
+ if(r.status!=='Borrador')return false;let changed=false;
+ r.lines=r.lines.map(l=>{const e=emp(l.employee),next=e&&payrollCalc(e,r.month,r.source||'Asistencia');if(!next){if(l.calc?.motor&&!l.calc.motor.issues.includes('No hay remuneración o contrato vigente')){changed=true;return {...l,reviewed:false,calc:{...l.calc,motor:{...l.calc.motor,issues:[...l.calc.motor.issues,'No hay remuneración o contrato vigente']}}}}return l;}
+  if(pmLineNorm(l)===pmLineNorm(next))return l;changed=true;return {...next,note:l.note||'',reviewed:false};});
+ return changed;
+}
+function pmRefreshDrafts(){let changed=false;for(const r of state.runs)if(pmRefreshRun(r))changed=true;if(changed)persist();return changed}
+const pmOriginalPersist=persist;
+persist=function(){for(const r of state.runs)if(r.status==='Borrador')pmRefreshRun(r);pmOriginalPersist()};
 const pmBeforeApprove=approveRun;
-approveRun=function(id){state=api.read();const run=state.runs.find(r=>r.id===id);if(!run||run.status!=='Borrador')return;for(const l of run.lines){const next=payrollCalc(emp(l.employee),run.month,run.source||'Asistencia');if(!l.calc?.motor||!next?.calc?.motor)return err('Regenera el borrador con el motor vigente.');const issues=next.calc.motor.issues;if(issues.length)return err(l.name+': '+issues.join('; '));const norm=x=>JSON.stringify([x.base,x.items.map(i=>[i.id,i.amount]).sort(),x.calc.motor.params,x.calc.motor.tax]);if(norm(l)!==norm(next))return err('Cambió el cálculo o sus parámetros; regenera el borrador.');if(next.calc.motor.warnings.length&&!l.reviewed)return err('Revisa las alertas y confirma el detalle del trabajador.')}pmBeforeApprove(id)};
-const pmPrevLine=lineForm;
-lineForm=function(id,i){pmPrevLine(id,i);let l=state.runs.find(r=>r.id===id)?.lines[i],f=$('form');if(!l?.calc?.motor||!f)return;let x=l.calc.motor;for(const input of f.querySelectorAll('input[type=number]'))input.readOnly=true;let area=f.querySelector('.note');if(area)area.textContent='Importes del motor protegidos. Ajusta sueldo, asistencia o novedades y regenera el borrador.';let d=document.createElement('div');d.className='p-regime-banner';d.innerHTML='<div><strong>Base pensión · '+money(x.pensionBase)+' · Salud '+money(x.healthBase)+'</strong><small>Hora '+money(x.rate)+' · 25%: '+x.he25+' h · 35%: '+x.he35+' h · Quinta proyectada: '+(x.tax?money(x.tax.projected):'Pendiente')+'</small><small>'+esc([...x.issues,...x.warnings].join('; '))+'</small></div><b>Costo '+money(x.cost)+'</b>';f.prepend(d)};
+approveRun=function(id){
+ state=api.read();const run=state.runs.find(r=>r.id===id);if(!run||run.status!=='Borrador')return;
+ if(pmRefreshRun(run)){persist();render();runDetail(id);return toast('Se actualizaron los importes. Revísalos antes de aprobar.')}
+ for(const l of run.lines){if(!l.calc?.motor||!emp(l.employee))return err('Revisa los datos vigentes del trabajador.');const x=l.calc.motor;
+  if(!payrollCalc(emp(l.employee),run.month,run.source||'Asistencia'))return err('Revisa la remuneración o el contrato del trabajador.');if(x.issues.length)return err(l.name+': '+x.issues.join('; '));if(x.warnings.length&&!l.reviewed)return err('Revisa las alertas del trabajador y confirma su detalle.');}
+ pmBeforeApprove(id);
+};
+function pmLineData(r,l){
+ const e=emp(l.employee),m=r.month,source=r.source||'Asistencia',master=pmProfile(e,PM.dateEnd(m)),input=pmMonthInput(e.id,m),profile=pmEffectiveProfile(e,m,input),nov=pmNovel().find(n=>n.employee===e.id&&n.month===m)||{},reference=payrollCalc(e,m,source,{input:{},novelties:nov});
+ return {r,l,e,m,source,master,input,profile,nov,reference};
+}
+function pmNumber(label,k,value,w='w4'){return field(label,k,value,'number',w,'min="0" step="0.01" required')}
+function pmLineRead(d,v){
+ const input={employee:d.e.id,month:d.m,profile:{}},nov={...d.nov,employee:d.e.id,month:d.m,note:String(v.note||'').trim()};
+ const number=k=>{const x=v[k];if(x==null||x===''||!Number.isFinite(+x)||+x<0)throw Error('Completa los importes con valores válidos.');return PM.money(+x)};
+ const base=number('base');if(base!==d.reference.base)input.base=base;
+ for(const [key,,vals] of pmInputFields){const a=v['pi_'+key];if(!vals.some(x=>(Array.isArray(x)?x[0]:x)===a))throw Error('Selecciona una opción válida.');if(a!==d.master[key])input.profile[key]=a}
+ for(const [key] of pmInputMoney){const a=number('pi_'+key);if(a!==Number(d.master[key]||0))input.profile[key]=a}
+ for(const [key] of pmNovelFields)nov[key]=number('pn_'+key);
+ if(d.source==='Manual'){input.manual25=number('manual25');input.manual35=number('manual35')}else{input.manual25=d.input.manual25||0;input.manual35=d.input.manual35||0}
+ return {input,nov};
+}
+let pmEditor=null;
+lineForm=function(id,i){
+ state=api.read();let r=state.runs.find(x=>x.id===id&&x.status==='Borrador'),l=r?.lines[i];if(!l||!emp(l.employee))return;
+ const d=pmLineData(r,l);if(!d.reference)return toast('Revisa el contrato y remuneración del trabajador.');pmEditor=d;
+ const current=payrollCalc(d.e,d.m,d.source),p=d.profile,source=d.source;
+ const section=(title,body)=>'<section class="p-card" style="margin-top:10px"><h2>'+title+'</h2>'+body+'</section>';
+ const selectField=([k,title,opts])=>sel(title,'pi_'+k,opts,p[k]||'','w4');
+ const inputs=section('Remuneración del período','<div class="fields">'+pmNumber('Base del período (S/)','base',current.base,'w6')+field('Remuneración según vigencia','reference',d.reference.base,'number','w6','readonly')+
+ pmNumber('Otros remunerativos fijos (S/mes)','pi_fixed',p.fixed||0)+selectField(pmInputFields[4])+selectField(pmInputFields[5])+selectField(pmInputFields[6])+'</div><p class="p-note">La base se puede ajustar para este mes. No modifica el sueldo contractual ni los meses siguientes. Para un aumento permanente, modifica Remuneraciones.</p>')+
+ section('Pensión y salud','<div class="fields">'+pmInputFields.slice(0,4).map(selectField).join('')+pmInputMoney.slice(1).map(([k,t])=>pmNumber(t,'pi_'+k,p[k]||0)).join('')+'</div><div id="pmLineRates" class="p-form-preview"></div>')+
+ section('Ingresos y descuentos adicionales','<div class="fields">'+pmNovelFields.slice(0,2).map(([k,t])=>pmNumber(t,'pn_'+k,d.nov[k]||0,'w6')).join('')+(source==='Manual'?pmNumber('Horas extra autorizadas · 25%','manual25',d.input.manual25||0,'w6')+pmNumber('Horas extra autorizadas · 35%','manual35',d.input.manual35||0,'w6'):'')+'</div><details style="margin-top:10px" '+(pmNovelFields.slice(2).some(([k])=>Number(d.nov[k]||0)>0)?'open':'')+'><summary style="cursor:pointer;font-weight:600;font-size:13px">Otros ingresos, descuentos y ajustes especiales</summary><div class="fields" style="margin-top:10px">'+pmNovelFields.slice(2).map(([k,t])=>pmNumber(t,'pn_'+k,d.nov[k]||0,'w6')).join('')+'</div></details><p class="p-note">'+(source==='Manual'?'Indica las horas ya clasificadas por día en ambos tramos.':'Horas extra, tardanzas y faltas proceden de las marcaciones aprobadas; no se duplican aquí.')+' Los conceptos especiales requieren sustento.</p><div class="fields">'+area('Observación / sustento','note',d.nov.note||l.note||'')+'</div>');
+ modal(l.name+' · Conceptos','<form id="form" onsubmit="event.preventDefault();pmSaveLine()"><div id="pmLineTotals" class="p-form-preview"></div>'+inputs+'<div id="pmLineCalc"></div><label id="pmLineReview" class="p-inline" style="margin:12px 0" hidden><input type="checkbox" name="reviewed" '+(l.reviewed?'checked':'')+'> Confirmo haber revisado las alertas del cálculo.</label><div id="error" class="error"></div></form>','<button onclick="runDetail(\''+id+'\')">Volver</button><button type="button" onclick="pmResetLine()">Usar datos de ficha</button><button class="primary" type="submit" form="form">Guardar</button>',true);
+ $('form').oninput=ev=>{if(ev.target.name!=='reviewed')$('form').elements.reviewed.checked=false;pmLinePreview()};$('form').onchange=pmLinePreview;pmLinePreview();
+};
+function pmResetLine(){
+ const d=pmEditor,f=$('form');if(!d||!f)return;
+ f.elements.base.value=d.reference.base;for(const [k] of pmInputFields)f.elements['pi_'+k].value=d.master[k]||'';for(const [k] of pmInputMoney)f.elements['pi_'+k].value=d.master[k]||0;f.elements.reviewed.checked=false;pmLinePreview();
+}
+function pmLinePreview(){
+ const d=pmEditor,f=$('form');if(!d||!f)return;const v=fv(),afp=v.pi_pension==='AFP';
+ for(const k of ['afp','afpMode'])f.elements['pi_'+k].closest('label').hidden=!afp;
+ f.elements.pi_sis.closest('label').hidden=v.pi_health!=='SIS';
+ try{const a=pmLineRead(d,v),l=payrollCalc(d.e,d.m,d.source,{input:a.input,novelties:a.nov});if(!l)return;const x=l.calc.motor,p=x.profile,rate=x.afp,q=x.params,pct=n=>n==null?'Pendiente':(n*100).toFixed(2)+'%';
+  const blocks=[['Base pensionaria',money(x.pensionBase)],['Base salud',money(x.healthBase)],['Valor hora',money(x.rate)]];
+  if(p.pension==='AFP')blocks.push(['Fondo obligatorio',pct(rate?.aporte)],['Prima seguro',pct(rate?.prima)],['Tope asegurable',rate?money(rate.tope):'Pendiente'],['Comisión sobre sueldo',pct(rate?.flujo)],...(p.afpMode==='Saldo'?[['Comisión sobre saldo anual',pct(rate?.saldo)]]:[]));
+  if(p.pension==='ONP')blocks.push(['ONP',pct(q.onp)]);if(['EsSalud','EPS'].includes(p.health))blocks.push(['EsSalud',pct(q.essalud)]);
+  $('pmLineRates').innerHTML=blocks.map(([t,n])=>'<div><span>'+t+'</span><b>'+n+'</b></div>').join('');
+  const pending=x.issues.length>0;
+  $('pmLineTotals').innerHTML=[['Ingresos',money(l.base+l.income)],['Descuentos',money(l.deduct)],['Aportes empresa',money(l.employer)],[pending?'Neto provisional':'Neto a pagar',money(net(l))],['Costo empresa',money(x.cost)]].map(([t,n])=>'<div><span>'+t+'</span><b>'+n+'</b></div>').join('');
+  const rows=[{name:'Remuneración base',type:'Ingreso',amount:l.base},...l.items];if(afp&&p.afpMode==='Saldo'&&rate)rows.push({name:'Comisión sobre sueldo (saldo)',type:'Descuento',amount:0});const missing=x.issues.map(t=>'<li>'+esc(t)+'</li>').join(''),warnings=x.warnings.map(t=>'<li>'+esc(t)+'</li>').join('');
+  const note=afp&&p.afpMode==='Saldo'?'<p class="p-note">La comisión anual se cobra al fondo administrado, no al sueldo. En la planilla solo se retienen fondo y seguro.</p>':'';
+  $('pmLineCalc').innerHTML='<section class="p-card" style="margin-top:10px"><div class="p-top"><div><h2>Detalle calculado</h2><p>'+esc(d.m)+' · '+esc(l.calc.regime)+' · '+esc(d.source)+'</p></div><button type="button" onclick="go(\'rrhh-formulas\')">Fórmulas</button></div><div class="p-scroll"><table class="p-gridtable" style="min-width:360px"><thead><tr><th>Concepto</th><th>Tipo</th><th>Importe</th></tr></thead><tbody>'+rows.map(a=>'<tr><td>'+esc(a.name)+'</td><td>'+esc(a.type)+'</td><td><b>'+money(a.amount)+'</b></td></tr>').join('')+'</tbody></table></div>'+note+'<div class="p-form-preview">'+[['UIT',q.uit?money(q.uit):'Pendiente'],['Renta anual proyectada',x.tax?money(x.tax.projected):'Pendiente'],['Retenciones previas',x.tax?money(x.tax.retained):'Pendiente'],['Quinta del mes',x.tax?money(x.tax.withholding):'Pendiente'],['Horas 25%',x.he25],['Horas 35%',x.he35]].map(([t,n])=>'<div><span>'+t+'</span><b>'+n+'</b></div>').join('')+'</div>'+(missing||warnings?'<div class="p-note"><strong>'+(pending?'Datos pendientes antes de aprobar':'Revisión del cálculo')+'</strong><ul>'+missing+warnings+'</ul></div>':'')+'</section>';
+  $('pmLineReview').hidden=!x.warnings.length;$('error').textContent='';d.preview=l;
+ }catch(e){d.preview=null;$('error').textContent=e.message;$('pmLineTotals').innerHTML='';$('pmLineRates').innerHTML='';$('pmLineCalc').innerHTML=''}
+}
+function pmSaveLine(){
+ const d=pmEditor;if(!d)return;const v=fv();state=api.read();const r=state.runs.find(x=>x.id===d.r.id&&x.status==='Borrador'&&x.month===d.m);const i=r?.lines.findIndex(x=>x.employee===d.e.id)??-1;if(!r||i<0||pLocked(d.m))return err('El borrador ya no está disponible.');
+ try{const fresh=pmLineData(r,r.lines[i]);if(!fresh.reference||pmLineNorm(d.reference)!==pmLineNorm(fresh.reference))return err('Los datos de origen cambiaron. Vuelve a abrir el detalle para aplicar tus ajustes.');
+  const a=pmLineRead(fresh,v),next=payrollCalc(fresh.e,d.m,fresh.source,{input:a.input,novelties:a.nov});if(!next)return err('Revisa la remuneración vigente.');
+  // Keep only differences from master data; ordinary variable earnings need no duplicate concept entry.
+  state.payInputs=(state.payInputs||[]).filter(x=>x.employee!==d.e.id||x.month!==d.m);if(a.input.base!=null||Object.keys(a.input.profile).length||a.input.manual25||a.input.manual35)state.payInputs.push(a.input);
+  state.payNovelties=pmNovel().filter(x=>x.employee!==d.e.id||x.month!==d.m);if(pmNovelFields.some(([k])=>a.nov[k])||a.nov.note)state.payNovelties.push(a.nov);
+  r.lines[i]={...next,note:a.nov.note,reviewed:!!v.reviewed};persist();pmEditor=null;render();runDetail(r.id);toast('Planilla recalculada.');
+ }catch(e){err(e.message)}
+}
+const pmLivePayroll=payroll;
+payroll=function(){pmRefreshDrafts();pmLivePayroll()};
 const pmPrevSettings=pSettings;
 pSettings=function(){pmPrevSettings();app.insertAdjacentHTML('afterbegin','<div class="p-card" style="margin-bottom:10px"><div class="p-top"><div><h2>Parámetros y cálculo</h2><p>Vigencias legales y ejemplos auditables; no requiere PLAME.</p></div><div class="p-actions"><button onclick="pmParameters()">Tablas legales</button><button onclick="pmHonorarios()">Simular honorarios</button></div></div></div>')};
 function pmHonorarios(){modal('Honorarios · cuarta categoría','<form id="form" oninput="pmHonorPreview()"><div class="fields">'+field('Importe bruto (S/)','gross',2000,'number','w6','min="0" step="0.01"')+sel('Agente de retención','agent',['SI','NO'],'SI','w6')+sel('Suspensión vigente y sustentada','suspension',['NO','SI'],'NO','w6')+'</div><div id="pmHonor" class="p-form-preview"></div><p class="p-note">Solo simulación de recibo por honorarios: 8% cuando corresponde y supera S/ 1,500. No es quinta categoría ni trabajador en planilla. Registra el recibo y pago desde Compras/Gastos/Movimientos según el comprobante; no confundir con una relación laboral.</p></form>','<button onclick="closeModal()">Cerrar</button>');pmHonorPreview()}
@@ -181,7 +264,7 @@ const pmOldVacRef=pVacationReference;
 pVacationReference=function(){let h=pmOldVacRef(),e=emp(pVacWorker)||pWorkerObj();if(!e)return h;let b=pmVacationBalanceAt(e);return h+'<div class="p-card" style="margin-top:8px">'+pKv('Saldo con historial migrado / utilizado',b.available+' días')+'<p class="p-note">Confirmar récord y períodos adquiridos; no se trata de una aprobación automática del descanso.</p></div>'};
 // Pay employer contributions and withheld amounts as their own obligations in shared Movimientos.
 const pmPrevRunDetail=runDetail;
-runDetail=function(id){pmPrevRunDetail(id);let r=state.runs.find(r=>r.id===id);if(!r||!$('mf'))return;
+runDetail=function(id){state=api.read();const draft=state.runs.find(x=>x.id===id&&x.status==='Borrador');if(draft&&pmRefreshRun(draft))persist();pmPrevRunDetail(id);let r=state.runs.find(r=>r.id===id);if(!r||!$('mf'))return;
  if(r.status==='Borrador'){const lines=r.lines.map(l=>{const e=emp(l.employee);return e&&payrollCalc(e,r.month,r.source||'Asistencia')||l}),alerts=pmAlertRows(lines,r.month,r.source||'Asistencia',id);if(alerts)$('mb').insertAdjacentHTML('afterbegin','<div class="p-note" style="margin-bottom:12px"><strong>Revisión antes de aprobar</strong>'+alerts+'</div>');if(![...$('mf').querySelectorAll('button')].some(b=>b.textContent==='Recalcular borrador'))$('mf').insertAdjacentHTML('afterbegin','<button onclick="pmRecalculateRun(\''+id+'\')">Recalcular borrador</button>');return;}
  if(!pmApproved(r))return;let due=PR.authorityRows(state,pLedger(),pCo(),id);if(due.length)$('mf').insertAdjacentHTML('beforeend','<button onclick="pmAuthority(\''+id+'\')">Aportes y retenciones</button>')};
 function pmAuthority(id){state=api.read();let rows=PR.authorityRows(state,pLedger(),pCo(),id);modal('Aportes y retenciones · '+esc(state.runs.find(r=>r.id===id)?.month||''),'<form id="form" onsubmit="event.preventDefault();pmPayAuthority(\''+id+'\')"><div class="p-scroll"><table class="p-gridtable"><thead><tr><th></th><th>Trabajador</th><th>Concepto</th><th>Obligación</th><th>Saldo</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td><input type="checkbox" name="a_'+i+'" '+(r.balance>0?'':'disabled')+'></td><td>'+esc(r.name)+'</td><td>'+esc(r.label)+'</td><td>'+money(r.amount)+'</td><td>'+money(r.balance)+'</td></tr>').join('')+'</tbody></table></div><p class="p-note">Selecciona únicamente obligaciones pagadas con la misma constancia. No se paga de nuevo el neto del trabajador.</p><div id="error" class="error"></div></form>','<button onclick="runDetail(\''+id+'\')">Volver</button><button class="primary" type="submit" form="form">Continuar a egreso</button>',true)}

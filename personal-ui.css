@@ -175,3 +175,6 @@ dialog.wide.p-worker-modal {width:min(940px,calc(100% - 24px));max-height:calc(1
  .p-list-toolbar>button{flex:0 0 auto}
  .page>.metrics>.metric{padding:7px 9px}
 }
+
+/* V72.28: conditional fields in the single live payroll editor. */
+#form .field[hidden],#pmLineReview[hidden]{display:none!important}#pmLineTotals{margin-top:0}#pmLineCalc .p-scroll{overflow-x:auto}#form .p-card .fields{margin-top:10px}

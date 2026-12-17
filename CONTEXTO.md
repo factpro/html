@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-17
 Versión de partida verificada: V62
-Versión actual del build: V72.27
+Versión actual del build: V72.28
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.27: 0bc28c25064a84bac3a90d0cb1bf68767da2d08b (V72.26). Consultar main para el último commit.
+Base verificada para V72.28: 28718da9d257c7a79c9de9e4dd2ce8d5e5c03d7a (V72.27). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -104,3 +104,8 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - En Planillas, las alertas del motor aparecen también dentro del borrador con acceso a ficha, asistencia del trabajador/período y tablas legales. Recalcular borrador está disponible explícitamente tras corregir datos.
 - Preparar ejemplo, previa confirmación, completa únicamente datos faltantes de trabajadores identificados como demo (AFP Habitat/Flujo si faltan y existe tabla del período; ONP si sistema indefinido) y revisa marcas completas precargadas con origen demo inequívoco, sin autorizar extras ni tocar marcas editadas/reales. Recalcula la línea afectada del borrador, sin aprobarlo ni mover dinero. No modifica meses con aprobados posteriores. El tercer trabajador inicial usa ONP de ejemplo. No se relajan validaciones reales ni se fabrican tasas futuras.
 - En planilla aprobada: Pagar por trabajador o Pago masivo con selección; ambos conservan Egreso compartido. Pruebas automatizadas de recuperación del ejemplo y regresión; pendiente revisión visual en navegador local.
+
+## Personal — editor de conceptos automático V72.28
+- Un único editor de borrador: base del período editable (excepción mensual, no cambia el contrato), comisiones/bonos, novedades, AFP/sistema/modalidad, salud y otros datos por período. Los porcentajes y los conceptos derivados son resultados, no inputs; el cálculo es inmediato. Las horas se obtienen de asistencia aprobada o totales por tramo autorizados cuando se usa Manual. Los descuentos de adelantos/préstamos se calculan por sus saldos/cuotas, no se duplican.
+- payInputs por trabajador/período guarda solamente diferencias de la ficha y ajustes de base/horas; payNovelties sigue siendo la única fuente de novedades. Los cambios en ficha, remuneración, asistencia, tablas, préstamos y novedades refrescan borradores al guardar y al abrir Planillas. Se conservan aprobados, sus tasas y pagos.
+- Tabla AFP central por devengo: fondo, prima con tope, flujo sobre remuneración; saldo anual informativo sin descuento al sueldo. SBS dic 2026: saldo Habitat 1.25%, Integra 0.78%, Prima 1.25%, Profuturo 0.68%. Los datos legales futuros necesitan fuente vigente; el HTML no tiene sincronizador SBS en servidor. Contrato de ingestión, fórmulas y pruebas en docs/personal-peru.md.

@@ -3,7 +3,7 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.PersonalPayroll=api})(typeof window!=='undefined'?window:globalThis,function(){
  const n=x=>Number(x||0),money=x=>Math.round(n(x)*100+1e-9)/100;
  const R={General:{vac:30,cts:1,grat:1,indemn:45,cap:360},'Pequeña empresa (REMYPE)':{vac:15,cts:.5,grat:.5,ctsCap:90,indemn:20,cap:120},'Microempresa (REMYPE)':{vac:15,cts:0,grat:0,indemn:10,cap:90}};
- const afp202612={aporte:.10,prima:.0137,tope:12732.70,flujo:{Habitat:.0147,Integra:.0155,Prima:.016,Profuturo:.0169}};
+ const afp202612={aporte:.10,prima:.0137,tope:12732.70,flujo:{Habitat:.0147,Integra:.0155,Prima:.016,Profuturo:.0169},saldo:{Habitat:.0125,Integra:.0078,Prima:.0125,Profuturo:.0068}};
  const dateEnd=m=>new Date(Date.UTC(+m.slice(0,4),+m.slice(5),0)).toISOString().slice(0,10);
  const calendarDays=(a,b)=>Math.max(0,Math.round((Date.parse(b)-Date.parse(a))/86400000)+1);
  function monthDays(month,start,end){
@@ -27,6 +27,19 @@
   return {month,rmv:confirmed&&n(override.rmv)>0?n(override.rmv):rmv,uit:confirmed&&n(override.uit)>0?n(override.uit):uit,
    afp:confirmed&&override.afp?override.afp:month==='2026-12'||month==='2026-11'?afp202612:null,
    onp:.13,essalud:.09,family:.10,he25:.25,he35:.35,nightMin:.35,confirmed: y==='2026'||y==='2025'||confirmed,source:confirmed?override.source:'DS 015-2026-TR / DS 301-2025-EF; SBS devengo nov-dic 2026'};
+ }
+ // Monthly exception does not overwrite the worker's contractual salary or future periods.
+ function periodSalary(segments,contractSalary,baseOverride){
+  const manual=baseOverride!==undefined&&baseOverride!==null;
+  if(!manual)return {base:segments.base,salary:contractSalary,manual:false};
+  if(!Number.isFinite(+baseOverride)||+baseOverride<0||!(segments.days>0))throw Error('Base del período no válida');
+  return {base:money(baseOverride),salary:money(baseOverride)*30/segments.days,manual:true};
+ }
+ function afpRates(table,admin,mode){
+  if(!table||!Object.hasOwn(table.flujo||{},admin)||!['Flujo','Saldo'].includes(mode))return null;
+  const valid=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=1;
+  if(!valid(table.aporte)||!valid(table.prima)||!valid(table.flujo[admin])||!Number.isFinite(table.tope)||table.tope<=0)return null;
+  return {aporte:table.aporte,prima:table.prima,tope:table.tope,flujo:mode==='Flujo'?table.flujo[admin]:0,saldo:mode==='Saldo'&&valid(table.saldo?.[admin])?table.saldo[admin]:null};
  }
  function annualTax(gross,uit){if(!(uit>0))return null;let base=Math.max(0,n(gross)-7*uit),last=0,tax=0;for(const [upper,rate] of [[5,.08],[20,.14],[35,.17],[45,.20],[Infinity,.30]]){const lim=upper*uit;tax+=Math.max(0,Math.min(base,lim)-last)*rate;last=lim}return money(tax)}
  // Prior retentions are split at the statutory cutoff, not simply subtracted every month.
@@ -65,7 +78,7 @@
   const family=profile.family==='SI'&&(i.regime==='General'||profile.familySpecial==='SI')?money(n(p.rmv)*p.family):0;
   if(profile.family==='SI'&&!family)warnings.push('Asignación familiar en régimen especial: validar derecho conservado o acuerdo');
   const hours=n(i.hours)||8,rate=(fullSalary+n(profile.fixed)+family)/30/hours,marks=i.marks||[];
-  let missingMinutes=0,absence=0,he25=0,he35=0,holiday=0,unpaid=n(i.unpaidDays),attendanceDed=0,extraValue=0;const salaryAt=d=>typeof i.salaryAt==='function'?n(i.salaryAt(d)):fullSalary,rateAt=d=>(salaryAt(d)+n(profile.fixed)+family)/30/hours;
+  let missingMinutes=0,absence=0,he25=0,he35=0,holiday=0,unpaid=n(i.unpaidDays),attendanceDed=0,extraValue=0,afp=null;const salaryAt=d=>typeof i.salaryAt==='function'?n(i.salaryAt(d)):fullSalary,rateAt=d=>(salaryAt(d)+n(profile.fixed)+family)/30/hours;
   for(const m of marks){
    if(m.status==='Falta'){absence++;attendanceDed+=(salaryAt(m.date)+n(profile.fixed))/30;continue}
    if(m.status!=='Presente')continue;
@@ -74,7 +87,7 @@
    if(m.workKind==='Descanso compensado'||m.workKind==='Feriado compensado')continue;
    const missing=Math.max(0,n(m.shortage??(n(m.late)+n(m.early)+n(m.breakOver))),n(m.late)+n(m.early)+n(m.breakOver));missingMinutes+=missing;attendanceDed+=rateAt(m.date)*missing/60;let h25=Math.min(2,n(m.ot)),h35=Math.max(0,n(m.ot)-2);he25+=h25;he35+=h35;extraValue+=rateAt(m.date)*(h25*1.25+h35*1.35)
   }
-  const nov=i.novelties||{},extra=money(i.extraAmount??extraValue);const unpaidValue=Array.isArray(i.unpaidDates)?i.unpaidDates.reduce((a,d)=>a+(salaryAt(d)+n(profile.fixed))/30,0):(fullSalary+n(profile.fixed))/30*unpaid;
+  const nov=i.novelties||{};if(i.manualHours){he25=n(i.manualHours.h25);he35=n(i.manualHours.h35);extraValue=rate*(he25*(1+p.he25)+he35*(1+p.he35))}const extra=money(i.extraAmount??extraValue);const unpaidValue=Array.isArray(i.unpaidDates)?i.unpaidDates.reduce((a,d)=>a+(salaryAt(d)+n(profile.fixed))/30,0):(fullSalary+n(profile.fixed))/30*unpaid;
   const absenceDed=money(Math.min(salary+fixed,attendanceDed+unpaidValue));
   add('c001','Asignación familiar','Ingreso',family);add('pe-fixed','Remunerativos fijos','Ingreso',fixed);
   add('c002','Horas extra','Ingreso',extra);add('pe-holiday','Feriados y descansos sin sustitución','Ingreso',holiday+n(nov.holiday));
@@ -90,9 +103,10 @@
   const healthBase=remunerative,pensionBase=remunerative;
   if(profile.pension==='ONP')add('c104','ONP','Descuento',pensionBase*p.onp,pensionBase);
   else if(profile.pension==='AFP'){
-   const a=p.afp,admin=profile.afp,mode=profile.afpMode;
-   if(!a||!Object.hasOwn(a.flujo,admin)||!['Flujo','Saldo'].includes(mode))issues.push('AFP: falta administradora, modalidad o tabla mensual verificada');
-   else{add('c101','AFP '+admin+' · fondo','Descuento',pensionBase*a.aporte,pensionBase);add('c103','AFP '+admin+' · seguro','Descuento',Math.min(pensionBase,a.tope)*a.prima,Math.min(pensionBase,a.tope));if(mode==='Flujo')add('c102','AFP '+admin+' · comisión flujo','Descuento',pensionBase*a.flujo[admin],pensionBase)}
+   const admin=profile.afp,mode=profile.afpMode,a=afpRates(p.afp,admin,mode);
+   afp=a;
+   if(!a)issues.push('AFP: falta administradora, modalidad o tabla mensual verificada');
+   else{add('c101','AFP '+admin+' · fondo','Descuento',pensionBase*a.aporte,pensionBase);add('c103','AFP '+admin+' · seguro','Descuento',Math.min(pensionBase,a.tope)*a.prima,Math.min(pensionBase,a.tope));add('c102','AFP '+admin+' · comisión flujo','Descuento',pensionBase*a.flujo,pensionBase)}
   }else if(profile.pension!=='No aplica')issues.push('Define sistema pensionario');
   if(profile.health==='SIS'){
    if(i.regime!=='Microempresa (REMYPE)'||!(n(profile.sis)>0))issues.push('SIS: confirma afiliación y cuota');
@@ -107,7 +121,7 @@
   if(tax){add('c105','Renta de quinta categoría','Descuento',tax.withholding,tax.projected);if(tax.refund>0)warnings.push('Posible devolución de quinta: revisar regularización antes de pagar')}
   if(nov.subsidy)warnings.push('Subsidio: revisar sustento y tratamiento tributario/pensionario');
   const deduction=lines.filter(x=>x.type==='Descuento').reduce((a,x)=>a+x.amount,0),income=lines.filter(x=>x.type==='Ingreso').reduce((a,x)=>a+x.amount,0),employer=lines.filter(x=>x.type==='Aporte empleador').reduce((a,x)=>a+x.amount,0);
-  return {base:salary,lines,income:money(income),deduct:money(deduction),employer:money(employer),net:money(salary+income-deduction),cost:money(salary+income-absenceDed-n(nov.dso)+employer),rate:money(rate),he25,he35,absence,missingMinutes,unpaid,taxable5,remunerative,pensionBase,healthBase,tax,issues,warnings,params:p};
+  return {base:salary,lines,income:money(income),deduct:money(deduction),employer:money(employer),net:money(salary+income-deduction),cost:money(salary+income-absenceDed-n(nov.dso)+employer),rate:money(rate),he25,he35,absence,missingMinutes,unpaid,taxable5,remunerative,pensionBase,healthBase,tax,afp,issues,warnings,params:p};
  }
- return {R,params,monthDays,salarySegments,calendarDays,dateEnd,annualTax,fifth,regularAverage,cts,gratification,vacation,severance,honorarios,payroll,money};
+ return {R,params,periodSalary,afpRates,monthDays,salarySegments,calendarDays,dateEnd,annualTax,fifth,regularAverage,cts,gratification,vacation,severance,honorarios,payroll,money};
 });

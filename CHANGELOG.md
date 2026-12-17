@@ -1,5 +1,11 @@
 # Historial de versiones — Orden HTML
 
+## V72.28 — 2026-12-17
+
+- Planillas: editor único de conceptos, base mensual editable, AFP y modalidad, novedades/horas manuales, cálculo vivo de las bases, descuentos, aportes, quinta y neto. Se elimina del flujo la edición manual duplicada de tasas e importes derivados.
+- Autocálculo de borradores al cambiar datos, conservando la vigencia contractual y los aprobados. Tabla AFP por devengo con comisión anual sobre saldo informativa, sin retención de sueldo en esa modalidad. Los pagos siguen vinculados a Egreso.
+- Build y ocho suites automatizadas, incluyendo integración del script compilado con datos precargados, cambios de base/AFP/modalidad, cuatro administradoras, prima con tope y congelación de aprobados. Sin integración SBS automática de servidor.
+
 ## V72.27 — 2026-12-17
 
 - Planillas: resolver alertas AFP y asistencia desde el propio borrador; acción explícita Recalcular borrador.
