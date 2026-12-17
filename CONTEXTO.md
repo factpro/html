@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-17
 Versión de partida verificada: V62
-Versión actual publicada por build: V72.19
+Versión actual publicada por build: V72.20
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Referencia previa a V72.19: 91884ec1408490d588ab55775d86800c2cbf2784 (V72.18). Consultar main para el último commit.
+Referencia previa a V72.20: 5cb4511d85bcafc1e295a084769580b13447b92e (V72.19). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -76,3 +76,5 @@ Continúa el prototipo HTML de Orden desde factpro/html, rama main. Lee CONTEXTO
 - V72.18: cronograma oficial por defecto; cuadrícula editable y pegable, cuota/saldo declarados independientes, conciliación de céntimos con confirmación explícita y original conservado. No cargar información bancaria real en el repositorio público.
 
 - V72.19: generación de cuotas estimadas editables, cronograma completo de vigentes con pagos previos por componente, saldo al corte sin duplicación de caja, PDF local en IndexedDB por compañía/préstamo.
+
+- V72.20: pago desde cuota/Cuentas por pagar o desde el mismo Nuevo egreso, con conceptos de financiación y montos editables; cronograma confirmado visible con cuotas con abonos bloqueadas y correcciones auditadas de cuotas sin pagos. No se crean códigos contables ficticios.

@@ -53,6 +53,22 @@ function remParts(ledger,c,l,row){let paid=paidParts(ledger,c,l,row.id);return O
 function balance(ledger,c,l,asOf='9999-12-31'){if(l.status==='Anulado'||l.status==='Borrador'||l.date>asOf||l.refinancedAt&&l.refinancedAt<=asOf)return 0;const ms=activeMoves(ledger,c,l.id).filter(m=>m.date<=asOf);if(l.origin==='new'&&!ms.some(m=>m.loanLink.kind==='fund'))return 0;return Math.max(0,l.principal-sum(ms.filter(m=>m.loanLink.kind==='payment'||m.loanLink.kind==='prepay'),m=>m.loanLink.parts.capital||0))}
 function status(ledger,c,l){if(['Anulado','Borrador'].includes(l.status))return l.status;if(l.refinancedAt)return 'Refinanciado';if(!funding(ledger,c,l))return 'Por desembolsar';let b=balance(ledger,c,l),due=sum(l.rows,r=>sum(parts,p=>remParts(ledger,c,l,r)[p]));return b<=0&&!due?'Pagado':l.needsSchedule?'Por reprogramar':'Vigente'}
 function openRows(ledger,c,l){if(!['Vigente','Por reprogramar'].includes(status(ledger,c,l))||l.needsSchedule)return [];return l.rows.map(r=>({...r,remaining:remParts(ledger,c,l,r)})).filter(r=>sum(parts,p=>r.remaining[p])>0)}
+// Confirmed rows with any historical or posted payment remain immutable, including voided references.
+function lockedRow(ledger,c,l,r){return parts.some(p=>priorParts(r)[p]>0)||(ledger.movements||[]).some(m=>String(m.loanCompany)===String(c)&&m.loanLink?.loan===l.id&&m.loanLink.kind==='payment'&&m.loanLink.installment===r.id)}
+function editSchedule(l,ledger,c,proposed,date){
+ if(l.needsSchedule||!['Vigente','Por desembolsar'].includes(status(ledger,c,l)))throw Error('Usa la reprogramación para cambiar el cronograma en este estado.');
+ if(!Array.isArray(proposed)||proposed.length!==l.rows.length)throw Error('Para cambiar la cantidad de cuotas, reprograma el cronograma.');
+ let rows=l.rows.map((r,i)=>{let x=proposed[i];if(x.id!==r.id)throw Error('No se puede cambiar la referencia de una cuota.');let changed=x.date!==r.date||parts.some(p=>x[p]!==r[p]);if(!changed)return {...r};if(lockedRow(ledger,c,l,r))throw Error('La cuota tiene pagos o referencias registradas; no se puede editar.');
+ return {...r,date:x.date,...Object.fromEntries(parts.map(p=>[p,x[p]])),bankOriginal:r.bankOriginal||bankOriginal(r),bankTotal:sum(parts,p=>x[p]),estimated:false}});
+ if(!rows.some((r,i)=>r.date!==l.rows[i].date||parts.some(p=>r[p]!==l.rows[i][p])))return l;
+ const openingPrincipal=sum(l.rows,r=>r.capital),openingNet=openingPrincipal-priorSum(l.rows,'capital');let opening=openingPrincipal;
+ rows=rows.map(r=>{let n=opening;opening-=r.capital;return lockedRow(ledger,c,l,r)?r:{...r,opening:n}});
+ scheduleCheck(rows,openingNet,l.origin==='existing'||l.revision?'1900-01-01':l.date);
+ return {...l,rows,scheduleEditVersion:(l.scheduleEditVersion||0)+1,scheduleEdits:[...(l.scheduleEdits||[]),{date,rows:l.rows,reason:'Corrección de cuotas sin pagos'}]};
+}
+const loanConcepts=Object.freeze({fund:{name:'Préstamos recibidos',flow:'loan'},capital:{name:'Amortización de capital',flow:'principal'},interest:{name:'Intereses de préstamo',flow:'interest'},insurance:{name:'Seguro de préstamo',flow:'interest'},fees:{name:'Comisiones del préstamo',flow:'interest'},late:{name:'Mora del préstamo',flow:'interest'}});
+function paymentRows(ctx){return ctx.kind==='fund'?[{component:'fund',name:loanConcepts.fund.name,flowCategory:loanConcepts.fund.flow,qty:1,price:ctx.amount/100,discount:0,discountType:'money',note:''}]:parts.filter(p=>ctx.kind==='prepay'||(ctx.parts[p]||0)>0).map(p=>({component:p,name:loanConcepts[p].name,flowCategory:loanConcepts[p].flow,qty:1,price:(ctx.parts[p]||0)/100,discount:0,discountType:'money',note:''}))}
+function paymentParts(rows){let result=Object.fromEntries(parts.map(p=>[p,0]));for(let r of rows){if(!parts.includes(r.component))throw Error('Concepto de préstamo inválido.');let n=Number(r.price);if(r.price===''||!Number.isFinite(n)||n<0||Math.abs(n*100-Math.round(n*100))>0.000001)throw Error('Importes con hasta 2 decimales, sin negativos.');result[r.component]=cents(n)}return result}
 function validate(loans,ledger,company,ctx,type,date,currency){
  let l=loans.find(x=>x.id===ctx.loan);if(!l||String(ctx.company)!==String(company)||currency!==l.currency||!dateOK(date)||date>today()||date<l.date)throw Error('Empresa, moneda o fecha de movimiento no válida.');
  const ms=activeMoves(ledger,company,l.id),s=status(ledger,company,l);
@@ -60,6 +76,7 @@ function validate(loans,ledger,company,ctx,type,date,currency){
  if(ctx.kind==='fund'){if(type!=='in'||l.status==='Anulado'||l.status==='Borrador'||l.refinancedAt||!['new','refi'].includes(l.origin)||ms.some(m=>m.loanLink.kind==='fund')||!validMoney(l.cash)||l.cash<=0)throw Error('Desembolso no disponible o duplicado.');if(l.origin==='new'&&s!=='Por desembolsar')throw Error('Préstamo ya desembolsado.');return l.cash}
  if((ctx.kind!=='payment'&&ctx.kind!=='prepay')||type!=='out'||!funding(ledger,company,l)||!['Vigente','Por reprogramar'].includes(s))throw Error('Este préstamo no admite pagos.');
  if(l.needsSchedule)throw Error('Registra primero el cronograma reprogramado.');
+ if((ctx.revision||0)!==(l.revision||0)||(ctx.scheduleEditVersion!=null&&ctx.scheduleEditVersion!==(l.scheduleEditVersion||0)))throw Error('El cronograma cambió. Vuelve a seleccionar la cuota.');
  if(parts.some(p=>!validMoney(ctx.parts?.[p]||0)))throw Error('Componentes de pago inválidos.');
  if(ctx.kind==='payment'){let row=l.rows.find(r=>r.id===ctx.installment);if(!row)throw Error('Cuota no disponible.');let remaining=remParts(ledger,company,l,row);if(parts.some(p=>(ctx.parts[p]||0)>remaining[p]))throw Error('El pago supera el saldo de un componente de la cuota.');}
  if(ctx.kind==='prepay'&&!(ctx.parts.capital>0))throw Error('La amortización extraordinaria debe incluir capital.');
@@ -70,5 +87,5 @@ function estimatedAnnualCost(net,start,rows){if(!validMoney(net)||net<=0||!dateO
 function revise(l,ledger,c,newRows,date){if(!dateOK(date)||date<l.date||date>today()||!funding(ledger,c,l)||l.refinancedAt||l.status==='Anulado')throw Error('Reprogramación no disponible.');
  let capital=balance(ledger,c,l);if(capital===0){if(newRows.length)throw Error('No queda capital por amortizar.');if(sum(openRows(ledger,c,l),r=>sum(parts,p=>r.remaining[p]))&&!l.needsSchedule)throw Error('Existen cargos pendientes; paga o registra la liquidación del acreedor.');}else scheduleCheck(newRows,capital,'1900-01-01');
  let rev=(l.revision||0)+1;return {...l,rows:newRows.map((r,i)=>({...r,id:'r'+rev+'q'+(i+1)})),revision:rev,needsSchedule:false,history:[...(l.history||[]),{date,revision:l.revision||0,rows:l.rows,reason:'Cronograma sustituido'}]}}
-return {parts,sum,cents,today,dateOK,addMonths,rateFor,annualRate,estimatedAnnualCost,calc,seedBank,csv,priorParts,priorSum,priorCheck,grossPrincipal,bankDate,bankMoney,bankOriginal,bankReview,reconcileBank,scheduleCheck,activeMoves,funding,paidParts,remParts,balance,status,openRows,validate,revise}
+return {parts,sum,cents,today,dateOK,addMonths,rateFor,annualRate,estimatedAnnualCost,calc,seedBank,csv,priorParts,priorSum,priorCheck,grossPrincipal,bankDate,bankMoney,bankOriginal,bankReview,reconcileBank,scheduleCheck,activeMoves,funding,paidParts,remParts,balance,status,openRows,validate,revise,lockedRow,editSchedule,loanConcepts,paymentRows,paymentParts}
 });

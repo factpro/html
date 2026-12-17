@@ -1,5 +1,11 @@
 # Historial de versiones — Orden HTML
 
+## V72.20 — 2026-12-17
+
+- Pago de cuotas y amortización desde el Egreso compartido, con desglose editable y pago parcial, también seleccionable desde Movimientos.
+- Edición del cronograma confirmado: pagos anteriores, parciales y registrados inmovilizan sus cuotas; correcciones auditadas del resto sin duplicar caja.
+- Clasificación por financiación del flujo existente; detalle e identificadores vinculados, sin inventar cuentas contables.
+
 ## V72.19 — 2026-12-17
 
 - Préstamos V3: genera automáticamente fechas, principal, intereses y cargos estimados según cantidad, TEA y periodicidad; edición y conciliación del banco conservadas.

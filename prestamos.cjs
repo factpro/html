@@ -2,8 +2,8 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 module.exports=function patchLoans(s){
  const read=p=>fs.readFileSync(path.join(__dirname,p),'utf8'),swap=(a,b)=>{if(s.split(a).length!==2)throw Error('Préstamos: ancla no única '+a.slice(0,100));s=s.replace(a,()=>b)};
  const rules=read('prestamos-rules.js'),host=read('prestamos-host.js'),ui=read('prestamos-ui.js'),movement=read('prestamos-movement.js'),report=read('prestamos-report.js'),bank=read('prestamos-bank.js'),flow=read('prestamos-flow.js');for(let x of [rules,host,ui,movement,report,bank,flow])new vm.Script(x);
- swap('<button data-view="bancos" title="Bancos y cajas">','<button data-view="prestamos" title="Préstamos"><span class="navsublabel">Préstamos</span><small>V3</small></button><button data-view="bancos" title="Bancos y cajas">');
- swap('const routeMeta={','const routeMeta={"prestamos":["Finanzas","Préstamos","V3"],');
+ swap('<button data-view="bancos" title="Bancos y cajas">','<button data-view="prestamos" title="Préstamos"><span class="navsublabel">Préstamos</span><small>V4</small></button><button data-view="bancos" title="Bancos y cajas">');
+ swap('const routeMeta={','const routeMeta={"prestamos":["Finanzas","Préstamos","V4"],');
  swap('window.OrdenCloseAccountMovement=(saved=false)=>',rules+'\n'+host+'\nwindow.OrdenCloseAccountMovement=(saved=false)=>');
  swap("mode==='personal'?f.contentWindow.OrdenOpenPersonalMovement(type,items):mode?", "mode==='loan'?f.contentWindow.OrdenOpenLoanMovement(type,items):mode==='personal'?f.contentWindow.OrdenOpenPersonalMovement(type,items):mode?");
  swap("if(currentRoute.startsWith('rrhh-'))origin?.contentWindow.pAfterMovement?.(saved);else if(saved)", "if(currentRoute==='prestamos')origin?.contentWindow.OrdenLoanAfterMovement?.(saved);else if(currentRoute.startsWith('rrhh-'))origin?.contentWindow.pAfterMovement?.(saved);else if(saved)");
@@ -18,7 +18,7 @@ module.exports=function patchLoans(s){
  if(!v.pagos){v.pagos=v.cobranza.replace("const accountType='in'","const accountType='out'").replaceAll('Cuentas por cobrar','Cuentas por pagar').replaceAll('por cobrar','por pagar').replaceAll('cobranza','pagos').replaceAll('Cobranza','Pagos').replaceAll('cobrar','pagar').replaceAll('Cobrar','Pagar').replaceAll('Cobrado','Pagado').replaceAll('cobrado','pagado').replaceAll('cliente','proveedor').replaceAll('Cliente','Proveedor')}
  for(const [route,kind] of [['flujo','flow'],['balance','balance'],['pagos','payable'],['caja','cash']])v[route]=inject(v[route],"document.body.dataset.loanReport="+JSON.stringify(kind)+";\n"+report);
  s=s.replace(line,()=> 'const views='+JSON.stringify(v).replace(/</g,'\\u003c')+';');
- s=s.replaceAll('V72.16','V72.19').replaceAll('v72.16','v72.19');
+ s=s.replaceAll('V72.16','V72.20').replaceAll('v72.16','v72.20');
  // V72.16 header fix is intentionally unchanged; only global version string is updated.
  return s;
 }
