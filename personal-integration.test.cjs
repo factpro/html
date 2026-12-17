@@ -54,3 +54,15 @@ assert.match(headerCss,/margin:0!important;padding:0 8px!important/);
 assert.match(headerCss,/\.workmain>\.header>\.crumb\{[\s\S]*?height:44px!important/);
 assert.ok(!Object.values(v).some(html=>html.includes('ordenHeaderGapV7216')));
 console.log('Orden: cabecera común compacta de una fila en tablet/móvil, sin tocar vistas internas.');
+
+// Personal entry point and mobile navigation: do not offer the removed summary.
+const personalNav=built.match(/<div id="personalNav" class="navscroll">([\s\S]*?)<div class="navscroll" id="navScroll">/)[1];
+assert.ok(!personalNav.includes('>Resumen<'));
+assert.ok(!personalNav.includes('Volver a Orden'));
+assert.match(personalNav,/data-view="inicio" title="Volver"/);
+assert.match(personalNav,/data-view="rrhh-empleados" title="Trabajadores"/);
+assert.ok(!built.includes('data-dock="personal"'));
+for(const key of ['rrhh-empleados','rrhh-asistencia','rrhh-nomina'])assert.ok(built.includes('data-dock="'+key+'" data-personal-dock'));
+assert.ok(built.includes('function show(key){if(key==="personal")key="rrhh-empleados"'));
+assert.ok(v['rrhh-empleados']&&v['rrhh-asistencia']&&v['rrhh-nomina']);
+console.log('Personal: menú sin Resumen, Volver, entrada a Trabajadores y accesos móviles correctos.');

@@ -2,12 +2,11 @@
 
 Actualizado: 2026-12-17
 Versión de partida verificada: V62
-Versión actual publicada por build: V72.24
+Versión actual del build: V72.25
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Referencia V72.24 (último cambio funcional verificado): b75189277a2423f5a83f5ff42e21b5ef063496f0.
-Referencia previa a V72.24: d30b16f9c24b635dbe3c8a174f67570633ba3cba (V72.23). Consultar main para el último commit.
+Base verificada para V72.25: d270526050ad5c0e7f209cc74405b67b0b12b290 (V72.24 + continuidad). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -48,6 +47,12 @@ Este repositorio es público. No registrar credenciales, datos de clientes, info
 
 Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro/html, rama main; no confundir con otros repositorios. Lee AGENTS.md, CONTEXTO.md y CHANGELOG.md, revisa la última versión de index.html y aplica solo el cambio solicitado. Mantén las funciones y el diseño existentes; actualiza la versión cuando corresponda, la memoria y el historial en cada cambio. Los archivos CLAUDE.md y GEMINI.md remiten a estas mismas instrucciones para otros asistentes.
 
+
+## Personal — navegación (V72.25)
+
+- App > Personal abre Trabajadores directamente; se retira Resumen del menú lateral y de los accesos rápidos móviles. Los enlaces anteriores a /personal y /#/personal continúan funcionando y llevan a /#/personal/trabajadores.
+- El acceso de salida conserva su posición, diseño y acción, con el texto «Volver». Se mantienen las demás vistas y el diseño existente.
+- Build y siete pruebas existentes (incluida la regresión de navegación de Personal) ejecutados correctamente. No se pudo ejecutar el navegador local por falta del binario de Chromium; queda pendiente una revisión visual en dispositivos reales.
 
 ## PersonalPRO — tres experiencias
 

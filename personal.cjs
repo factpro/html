@@ -1,7 +1,6 @@
 const vm = require('node:vm');
 const fs = require('node:fs');
 const navLinks = [
- ['personal','Resumen','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
  ['rrhh-empleados','Trabajadores','M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3a4 4 0 0 1 0 8m6 10v-2a4 4 0 0 0-3-4M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8'],
  ['rrhh-asistencia','Asistencia','M12 6v6l4 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18'],
  ['rrhh-nomina','Planillas','M6 3h12v18H6zM9 8h6m-6 4h6m-6 4h4'],
@@ -78,13 +77,13 @@ module.exports=function patchPersonal(s){
  const navStart='<details class="navgroup" data-group="Personal" hidden style="--nav-accent:#a6d8b0">';
  const start=s.indexOf(navStart),end=s.indexOf('</details>',start)+10;
  if(start<0||end<10)throw Error('Personal: menú previo ausente');
- const launcher='<div class="navgroup" data-group="Personal" style="--nav-accent:#a6d8b0" hidden>'+navButton('personal','Personal',navLinks[1][2])+'</div>';
+ const launcher='<div class="navgroup" data-group="Personal" style="--nav-accent:#a6d8b0" hidden>'+navButton('personal','Personal',navLinks[0][2])+'</div>';
  s=s.slice(0,start)+launcher+s.slice(end);
- replace('<div class="navscroll" id="navScroll">','<div id="personalNav" class="navscroll"><div class="personal-exit navgroup">'+navButton('inicio','Volver a Orden','M19 12H5m7-7-7 7 7 7')+'</div><div class="personal-caption">PERSONAL</div>'+navLinks.map(([k,t,d])=>'<div class="navgroup" style="--nav-accent:#a6d8b0">'+navButton(k,t,d)+'</div>').join('')+'</div><div class="navscroll" id="navScroll">');
+ replace('<div class="navscroll" id="navScroll">','<div id="personalNav" class="navscroll"><div class="personal-exit navgroup">'+navButton('inicio','Volver','M19 12H5m7-7-7 7 7 7')+'</div><div class="personal-caption">PERSONAL</div>'+navLinks.map(([k,t,d])=>'<div class="navgroup" style="--nav-accent:#a6d8b0">'+navButton(k,t,d)+'</div>').join('')+'</div><div class="navscroll" id="navScroll">');
  const meta='const routeMeta={';
  replace(meta,meta+Object.entries({'personal':'Resumen','rrhh-remuneraciones':'Remuneraciones','rrhh-vacaciones':'Vacaciones y permisos','rrhh-adelantos':'Adelantos y préstamos','rrhh-ajustes':'Configuración','rrhh-formulas':'Fórmulas y reglas'}).map(([k,t])=>JSON.stringify(k)+':'+JSON.stringify(['Personal',t,'V3'])+',').join(''));
  s=s.replace('"rrhh-empleados":["Personal","Empleados","V2"]','"rrhh-empleados":["Personal","Trabajadores","V3"]').replace('"rrhh-empleado-crear":["Personal","Nuevo empleado","V2"]','"rrhh-empleado-crear":["Personal","Nuevo trabajador","V3"]').replace('"rrhh-asistencia":["Personal","Asistencia e incidencias","V2"]','"rrhh-asistencia":["Personal","Asistencia","V4"]').replace('"rrhh-nomina":["Personal","Nómina","V2"]','"rrhh-nomina":["Personal","Planillas","V3"]');
- replace('function show(key){','function show(key){const openWorkerModal=key==="rrhh-empleado-crear";if(openWorkerModal)key="rrhh-empleados";if(key==="personal"||key.startsWith("rrhh-")){if(!window.OrdenHRTool?.enabled()){key="marketplace"}}');
+ replace('function show(key){','function show(key){if(key==="personal")key="rrhh-empleados";const openWorkerModal=key==="rrhh-empleado-crear";if(openWorkerModal)key="rrhh-empleados";if(key==="personal"||key.startsWith("rrhh-")){if(!window.OrdenHRTool?.enabled()){key="marketplace"}}');
  replace("f.contentWindow.dispatchEvent(new f.contentWindow.Event('orden-funds-change'))}catch(err){console.warn(err)}})}","f.contentWindow.dispatchEvent(new f.contentWindow.Event('orden-funds-change'));if(openWorkerModal&&key==='rrhh-empleados')f.contentWindow.newEmployee()}catch(err){console.warn(err)}})}");
  replace('currentRoute=key;document.body.classList.toggle','currentRoute=key;document.body.classList.toggle("personal-route",key==="personal"||key.startsWith("rrhh-"));document.body.classList.toggle');
  // Personal active by default for new companies; users retain explicit disabled preference.
@@ -100,10 +99,10 @@ module.exports=function patchPersonal(s){
  replace("function routeURL(key){return '#/'+encodeURIComponent(key)}","function routeURL(key){return '#/'+(personalRouteAliases[key]||encodeURIComponent(key))}");
  // Dedicated nav preserves mobile menu and rest of app unchanged.
  const dockMarker='<button type="button" data-dock="mas"';
- const personalDock=navLinks.slice(0,4).map(([k,t,d])=>'<button type="button" data-dock="'+k+'" data-personal-dock aria-label="'+t+'"><span class="dock-icon">'+icon(d)+'</span><span class="dock-label">'+t+'</span></button>').join('');
+ const personalDock=navLinks.slice(0,3).map(([k,t,d])=>'<button type="button" data-dock="'+k+'" data-personal-dock aria-label="'+t+'"><span class="dock-icon">'+icon(d)+'</span><span class="dock-label">'+t+'</span></button>').join('');
  replace(dockMarker,personalDock+dockMarker);
  const dockKey="const key=currentRoute==='inicio'?'inicio':currentRoute==='venta'?'venta':group==='Productos'?'productos':group==='Ventas'?'documentos':'mas';";
- replace(dockKey,"const key=(currentRoute==='personal'||currentRoute?.startsWith('rrhh-'))?(['personal','rrhh-empleados','rrhh-asistencia','rrhh-nomina'].includes(currentRoute)?currentRoute:'mas'):currentRoute==='inicio'?'inicio':currentRoute==='venta'?'venta':group==='Productos'?'productos':group==='Ventas'?'documentos':'mas';");
+ replace(dockKey,"const key=(currentRoute==='personal'||currentRoute?.startsWith('rrhh-'))?(['rrhh-empleados','rrhh-asistencia','rrhh-nomina'].includes(currentRoute)?currentRoute:'mas'):currentRoute==='inicio'?'inicio':currentRoute==='venta'?'venta':group==='Productos'?'productos':group==='Ventas'?'documentos':'mas';");
  const hostCSS='<style id="personalNavStyle">.personal-route .createanchor{display:none!important}#ordenMobileDock [data-personal-dock]{display:none!important}.personal-route #ordenMobileDock button:not([data-personal-dock]):not([data-dock="mas"]){display:none!important}@media(max-width:599px){.personal-route #ordenMobileDock [data-personal-dock]{display:flex!important}}#personalNav{display:none}.personal-route #personalNav{display:block}.personal-route #navScroll,.personal-route #nav>.navfixed>.navgroup{display:none!important}#personalNav .personal-exit{padding:4px 0 12px;margin-bottom:12px;border-bottom:1px solid #ffffff24}#personalNav .personal-caption{font-size:10px;letter-spacing:.09em;color:#aab3bd;margin:7px 12px}#personalNav .navgroup{margin:3px 0}#personalNav .navlabel{white-space:normal}.navcollapsed:not(.navpeek) #personalNav .personal-caption{display:none}</style>';
  s=s.replace('</head><body',()=>hostCSS+'</head><body');
  // Seed existing repository demo only on new storage, and expose an additive demo in UI for prior data.

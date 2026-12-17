@@ -1,5 +1,10 @@
 # Historial de versiones — Orden HTML
 
+## V72.25 — 2026-12-17
+
+- App > Personal: se retira Resumen del menú lateral y del dock móvil; la entrada y los enlaces anteriores abren Trabajadores. Se cambia «Volver a Orden» por «Volver», manteniendo la acción y el estilo. Las otras vistas no se modifican.
+- Se sincroniza la versión global en pos-build.cjs, las comprobaciones de versión y la memoria oficial. Build y las siete suites de pruebas correctos; regresión de navegación añadida. Revisión visual en navegador local pendiente (binario Chromium ausente).
+
 ## Continuidad multiplataforma — 2026-12-17 (V72.24 sin cambios funcionales)
 
 - Se incorpora AGENTS.md como protocolo común de trabajo, CLAUDE.md y GEMINI.md como entradas para otros asistentes. Se mantiene CONTEXTO.md como memoria oficial y única.
