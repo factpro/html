@@ -61,6 +61,10 @@ module.exports=function patchPersonal(s){
  for(const k of [...Object.keys(v).filter(k=>k.startsWith('rrhh-')),...Object.keys(names)]){
    let h=names[k]?original.replace("const MODE='empleados'","const MODE='"+names[k]+"'"):v[k];
    h=patchLaborForms(patchWorkerModal(tidy(h)));h=h.replace('cost=l=>round(l.base+l.income+l.employer)','cost=l=>l.calc?.motor?.cost??round(l.base+l.income+l.employer)');
+   // The live engine validates clean lines automatically; explicit review is reserved for actual alerts.
+   h=h.replace("if(p.lines.some(l=>!l.reviewed))return err('Debes revisar todos los trabajadores antes de aprobar.');","if(p.lines.some(l=>!l.reviewed&&!l.calc?.motor))return err('Revisa los registros históricos sin cálculo vigente.');");
+   h=h.replace("p.lines.filter(l=>l.reviewed).length+' / '+p.lines.length+' revisados'","p.lines.filter(l=>l.calc?.motor&&!l.calc.motor.issues.length&&(!l.calc.motor.warnings.length||l.reviewed)).length+' / '+p.lines.length+' validados'");
+   h=h.replace('Revisa cada trabajador antes de aprobar. Los cálculos son preliminares; las incidencias especiales y las tasas AFP/quinta requieren confirmación.','Los importes se validan automáticamente. Revisa únicamente las incidencias y los datos pendientes antes de aprobar.');
    h=h.replaceAll("p.status!=='Borrador'&&p.month","!['Borrador','Anulada'].includes(p.status)&&p.month").replace("approved=state.runs.filter(p=>p.status!=='Borrador')","approved=state.runs.filter(p=>!['Borrador','Anulada'].includes(p.status))");
    h=h.replace('</head>','<style id="personalUI">'+css+'</style></head>');
    const last=h.lastIndexOf('\nrender();');

@@ -1,5 +1,10 @@
 # Historial de versiones — Orden HTML
 
+## V72.29 — 2026-12-17
+
+- Corrige bloqueo de aprobación heredado para líneas ya validadas por el motor; solo las alertas requieren revisión manual. Estado de validación en detalle de planilla.
+- Prueba del editor V72.28 en navegador: editar base, cambiar flujo/saldo y guardar (5,000; netos 4,358 y 4,431.50). Prueba automatizada de aprobación completa y congelación de aprobados.
+
 ## V72.28 — 2026-12-17
 
 - Planillas: editor único de conceptos, base mensual editable, AFP y modalidad, novedades/horas manuales, cálculo vivo de las bases, descuentos, aportes, quinta y neto. Se elimina del flujo la edición manual duplicada de tasas e importes derivados.

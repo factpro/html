@@ -70,6 +70,12 @@ c.window=c;vm.runInContext(raw.replace(/\nrender\(\);\s*$/,''),c);
 vm.runInContext(`let e28=emp('demo1'),month28='2026-11',initial28=payrollCalc(e28,month28,'Asistencia');state.runs.push({id:'r28',month:month28,source:'Asistencia',status:'Borrador',lines:[initial28]});let d28=pmLineData(state.runs[0],initial28),form28={base:'5000',pi_pension:'AFP',pi_afp:'Habitat',pi_afpMode:'Saldo',pi_health:'EsSalud',pi_family:'NO',pi_familySpecial:'NO',pi_night:'NO',pi_fixed:'0',pi_sis:'15',pi_life:'0',pi_sctr:'0',note:''};for(const [k] of pmNovelFields)form28['pn_'+k]='0';form28.pn_commission='1000';let a28=pmLineRead(d28,form28);state.payInputs=[a28.input];state.payNovelties=[a28.nov];persist();`,c);
 let a28=stored.runs[0].lines[0];assert.equal(a28.base,5000);assert.equal(a28.calc.pension,'AFP');assert.equal(a28.calc.motor.pensionBase,6000);assert.equal(a28.items.find(i=>i.id==='c101').amount,600);assert.equal(a28.items.find(i=>i.id==='c103').amount,82.2);assert.ok(!a28.items.some(i=>i.id==='c102'));assert.equal(a28.employer,540);assert.equal(stored.comps.find(r=>r.employee==='demo1').amount,1500);
 vm.runInContext(`state.payInputs[0].profile.afpMode='Flujo';persist();`,c);a28=stored.runs[0].lines[0];assert.equal(a28.items.find(i=>i.id==='c102').amount,88.2);
-vm.runInContext(`state.runs[0].status='Aprobada';state.payInputs[0].base=9000;persist();`,c);assert.equal(stored.runs[0].lines[0].base,5000);
+// The complete approval chain used to reject all clean motor lines because the legacy reviewed checkbox was hidden.
+assert.equal(a28.reviewed,false);
+vm.runInContext(`render=()=>{};runDetail=()=>{};approveRun('r28')`,c);assert.equal(stored.runs[0].status,'Aprobada');
+vm.runInContext(`state=api.read();state.payInputs[0].base=9000;persist();`,c);assert.equal(stored.runs[0].lines[0].base,5000);
+assert.ok(!v['rrhh-nomina'].includes('Debes revisar todos los trabajadores antes de aprobar.'));
 assert.ok(v['rrhh-nomina'].includes('pmLinePreview()')&&v['rrhh-nomina'].includes('pmLineSave')===false&&v['rrhh-nomina'].includes('pmSaveLine()'));
 console.log('V72.28: base editable, AFP 4 administradoras, saldo/flujo, tope, horas, comisiones, actualización automática y planillas aprobadas congeladas.');
+
+console.log('Aprobación integral: líneas válidas sin revisión manual duplicada.');

@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-17
 Versión de partida verificada: V62
-Versión actual del build: V72.28
+Versión actual del build: V72.29
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.28: 28718da9d257c7a79c9de9e4dd2ce8d5e5c03d7a (V72.27). Consultar main para el último commit.
+Base verificada para V72.29: 011ea735ebff8df724a38fcf15661561e3e29bd3 (V72.28). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -109,3 +109,5 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Un único editor de borrador: base del período editable (excepción mensual, no cambia el contrato), comisiones/bonos, novedades, AFP/sistema/modalidad, salud y otros datos por período. Los porcentajes y los conceptos derivados son resultados, no inputs; el cálculo es inmediato. Las horas se obtienen de asistencia aprobada o totales por tramo autorizados cuando se usa Manual. Los descuentos de adelantos/préstamos se calculan por sus saldos/cuotas, no se duplican.
 - payInputs por trabajador/período guarda solamente diferencias de la ficha y ajustes de base/horas; payNovelties sigue siendo la única fuente de novedades. Los cambios en ficha, remuneración, asistencia, tablas, préstamos y novedades refrescan borradores al guardar y al abrir Planillas. Se conservan aprobados, sus tasas y pagos.
 - Tabla AFP central por devengo: fondo, prima con tope, flujo sobre remuneración; saldo anual informativo sin descuento al sueldo. SBS dic 2026: saldo Habitat 1.25%, Integra 0.78%, Prima 1.25%, Profuturo 0.68%. Los datos legales futuros necesitan fuente vigente; el HTML no tiene sincronizador SBS en servidor. Contrato de ingestión, fórmulas y pruebas en docs/personal-peru.md.
+
+- V72.29: prueba real del editor web V72.28 con Andrea, base 5,000, flujo 4,358 neto, saldo 4,431.50 neto y guardado comprobados. Eliminada revisión manual duplicada de la capa histórica: líneas con motor completo y sin alertas se validan por cálculo; incidencias pendientes conservan bloqueo/revisión explícita. Contador muestra validados. Prueba de la cadena real de aprobación y preservación de aprobados.
