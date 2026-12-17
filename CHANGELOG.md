@@ -1,5 +1,11 @@
 # Historial de versiones — Orden HTML
 
+## V72.19 — 2026-12-17
+
+- Préstamos V3: genera automáticamente fechas, principal, intereses y cargos estimados según cantidad, TEA y periodicidad; edición y conciliación del banco conservadas.
+- Préstamos vigentes: cronograma completo o cuotas pendientes al corte, marcación masiva y abonos anteriores por componente. Diferencia entre apertura, pago real y proyección; no duplica caja.
+- PDF de sustento adjunto al crear/editar y desde detalle, persistido localmente por empresa/préstamo; descarga posterior.
+
 ## V72.18 — 2026-12-17
 
 - Préstamos V2: cronograma del banco por defecto, tabla tipo hoja de cálculo, preparación de filas y pegado desde Excel/CSV con fechas DD/MM/AAAA y separadores de importes.
