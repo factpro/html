@@ -1,5 +1,9 @@
 # Historial de versiones — Orden HTML
 
+## V72.22 — 2026-12-17
+
+- Herramientas > Almacenamiento: activar, abrir y desactivar por empresa; sincroniza el menú y Mis aplicaciones. Se conservan archivos y descargas, así como Descarga masiva de Reportes.
+
 ## V72.21 — 2026-12-17
 
 - Flujo de caja: columna «Resumen del período» en pantalla y CSV; sin sumatoria para saldo inicial ni saldo final. Los saldos mensuales, indicadores y totales de movimientos se conservan.

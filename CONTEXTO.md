@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-17
 Versión de partida verificada: V62
-Versión actual publicada por build: V72.21
+Versión actual publicada por build: V72.22
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Referencia previa a V72.21: a997ac7cc2b405d3e1fc3ef235bf8cb22130fc59 (V72.20). Consultar main para el último commit.
+Referencia previa a V72.22: f7084d52f60dd7e8d254e89b1b2fdc6d08530af3 (V72.21). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -78,3 +78,7 @@ Continúa el prototipo HTML de Orden desde factpro/html, rama main. Lee CONTEXTO
 - V72.19: generación de cuotas estimadas editables, cronograma completo de vigentes con pagos previos por componente, saldo al corte sin duplicación de caja, PDF local en IndexedDB por compañía/préstamo.
 
 - V72.20: pago desde cuota/Cuentas por pagar o desde el mismo Nuevo egreso, con conceptos de financiación y montos editables; cronograma confirmado visible con cuotas con abonos bloqueadas y correcciones auditadas de cuotas sin pagos. No se crean códigos contables ficticios.
+
+## Almacenamiento
+
+- Herramientas > Almacenamiento permite activar, abrir y desactivar por empresa. Desactivar oculta el acceso del menú sin borrar archivos, descargas ni afectar Descarga masiva de Reportes.
