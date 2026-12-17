@@ -1,5 +1,9 @@
 # Historial de versiones — Orden HTML
 
+## V72.21 — 2026-12-17
+
+- Flujo de caja: columna «Resumen del período» en pantalla y CSV; sin sumatoria para saldo inicial ni saldo final. Los saldos mensuales, indicadores y totales de movimientos se conservan.
+
 ## V72.20 — 2026-12-17
 
 - Pago de cuotas y amortización desde el Egreso compartido, con desglose editable y pago parcial, también seleccionable desde Movimientos.

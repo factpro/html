@@ -46,5 +46,21 @@ assert.throws(()=>R.editSchedule(clean,histLedger,c,clean.rows.map((r,i)=>i===1?
 assert.throws(()=>R.editSchedule(clean,histLedger,c,clean.rows.map((r,i)=>i===2?{...r,capital:10001}:r),date),/no cuadra/);
 assert.throws(()=>R.validate([edited],histLedger,c,{...hc,token:'next',scheduleEditVersion:0},'out',date,'PEN'),/cronograma cambió/);
 const html=fs.readFileSync('dist/index.html','utf8'),line=html.split('\n').find(x=>x.startsWith('const views=')),views=JSON.parse(line.slice(12,line.lastIndexOf('};')+1));for(let [k,v] of Object.entries(views))for(let m of v.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new vm.Script(m[1]);for(let m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new vm.Script(m[1]);
-assert.ok(views.prestamos.includes('Cronograma real del banco'));assert.ok(views.prestamos.includes('Pagos anteriores al corte'));assert.ok(views.prestamos.includes('orden-loan-documents-v1'));assert.ok(views.flujo.includes('Pagado antes del registro (sin caja)'));assert.ok(views.movimientos.includes('OrdenOpenLoanMovement'));assert.ok(views.movimientos.includes('Préstamo y cuota pendiente'));assert.ok(!views.prestamos.includes('Continuar a Egreso'));assert.ok(views.prestamos.includes('Las cuotas con pagos anteriores al corte'));assert.ok(views.bancos.includes('loanMovement'));assert.ok(views.flujo.includes('loanMovement'));assert.ok(views.balance.includes('impacto financiero'));assert.ok(views.pagos.includes("const accountType='out'"));assert.ok(views.pagos.includes('Cuotas de préstamos por pagar'));assert.ok(html.includes('data-view="prestamos"'));assert.ok(html.includes('V72.20'));
+assert.ok(views.prestamos.includes('Cronograma real del banco'));assert.ok(views.prestamos.includes('Pagos anteriores al corte'));assert.ok(views.prestamos.includes('orden-loan-documents-v1'));assert.ok(views.flujo.includes('Pagado antes del registro (sin caja)'));assert.ok(views.movimientos.includes('OrdenOpenLoanMovement'));assert.ok(views.movimientos.includes('Préstamo y cuota pendiente'));assert.ok(!views.prestamos.includes('Continuar a Egreso'));assert.ok(views.prestamos.includes('Las cuotas con pagos anteriores al corte'));assert.ok(views.bancos.includes('loanMovement'));assert.ok(views.flujo.includes('loanMovement'));assert.ok(views.balance.includes('impacto financiero'));assert.ok(views.pagos.includes("const accountType='out'"));assert.ok(views.pagos.includes('Cuotas de préstamos por pagar'));assert.ok(html.includes('data-view="prestamos"'));assert.ok(html.includes('V72.21'));
+// Verify the cash-flow matrix and CSV summarize movements, but not opening/closing balances.
+assert.ok(views.flujo.includes('Resumen del período'));
+assert.ok(!views.flujo.includes('Total periodo'));
+const cf=views.flujo;
+const cfCell=cf.slice(cf.indexOf('function cell('),cf.indexOf('function row('));
+const cfCsv=cf.slice(cf.indexOf('function csvRow('),cf.indexOf('function exportNode('));
+const cfFixture={shownMonths:[10,11],valFor:(id,ms)=>ms.reduce((n,m)=>n+(m===10?10:129),0),selection:'',esc:String,sol:String,sign:String};
+const cfContext=vm.createContext(cfFixture);
+vm.runInContext(cfCell+'\n'+cfCsv,cfContext);
+for(const id of ['opening','closing']){
+ assert.match(cfContext.cell(id,[10,11],true,true),/No aplica.*—/);
+ assert.match(cfContext.cell(id,[10],false,true),/>10<\/button>/);
+ assert.equal(cfContext.csvRow(id,'Saldo').at(-1),'');
+}
+assert.match(cfContext.cell('net',[10,11],true),/>139<\/button>/);
+assert.equal(cfContext.csvRow('net','Flujo neto').at(-1),'139.00');
 console.log('Préstamos: 45 escenarios de cronograma, base 360/365, cuadre, TCEA estimada, pago parcial, anulación, amortización, revisión, refinanciación, aislamiento de empresa e integración compilada.');
