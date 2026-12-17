@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-16
 Versión de partida verificada: V62
-Versión actual publicada por build: V72.16
+Versión actual publicada por build: V72.17
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Referencia previa a V72.16: 6ed66c9d59bd06e817f8cec0dbd9ff6465a11b68 (V72.15). Consultar main para el último commit.
+Referencia previa a V72.17: 259affabeacc0697bad0ad85f1ed3be35620d884 (V72.16). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -67,3 +67,8 @@ Continúa el prototipo HTML de Orden desde factpro/html, rama main. Lee CONTEXTO
 - personal-rules.js centraliza cálculos referenciales y validación de asignaciones en centavos; personal-integracion.js amplía ciclos de vida en Personal; personal-finance.cjs conecta al modal compartido de Movimientos. No crear segundo libro financiero.
 - Los egresos individuales/masivos de planilla y de beneficios y desembolsos, e ingresos de devolución, usan hrCompany + hrLinks para asignaciones y saldo. Anular movimiento reabre obligaciones; anular planillas sin pagos revierte deducciones. Históricos no se vuelven a pagar sin conciliación.
 - Probar con node pos-build.cjs y node personal-integration.test.cjs, personal-regime.test.cjs, personalpro.test.cjs, sunat.test.cjs. Sigue siendo demo local, no ejecución de banca ni motor laboral certificado.
+
+## Préstamos empresariales
+
+- Finanzas > Préstamos: contratos nuevos, saldos vigentes y refinanciación directa. Cronograma estimado o datos reales del banco; diferencia de capital debe ser cero. Fórmulas visibles y especificación en docs/prestamos.md.
+- Reutilizar Movimientos para desembolsos y pagos, con loanCompany y loanLink. Cuentas por pagar, Bancos y cajas, flujo y balance usan registros compartidos, sin duplicar movimientos. Simulación local; no contabilidad ni integración bancaria certificadas. Ejecutar node pos-build.cjs y node prestamos.test.cjs.

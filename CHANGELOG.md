@@ -1,5 +1,13 @@
 # Historial de versiones — Orden HTML
 
+## V72.17 — 2026-12-17
+
+- Finanzas > Préstamos empresariales: alta, edición, cronograma manual/importado o estimado, cargos, pago parcial, amortización, reprogramación, refinanciamiento y anulación.
+- Desembolsos/pagos conectados al modal compartido de Movimientos, con deuda y conciliación por empresa/moneda.
+- Proyección de cuotas en Cuentas por pagar, saldos e historial de Bancos y cajas, financiación real en Flujo de caja e impacto gerencial separado en Balance operativo.
+- Fórmulas de cálculo, validaciones y documentación para desarrollo. Prototipo local.
+
+
 Historial inicial reconstruido a partir de los commits existentes en main, verificados el 3 de diciembre de 2026. Los cambios aquí descritos corresponden a los mensajes de commit; no constituyen una auditoría funcional de todas las pantallas.
 
 ## 2026-12-04 — V71.18
