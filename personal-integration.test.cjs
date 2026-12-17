@@ -40,3 +40,17 @@ raise(root);assert.equal(root.first,bar);assert.equal(root.first.button.onclick(
 assert.doesNotThrow(()=>raise({querySelector:()=>null}));
 for(const key of ['rrhh-empleados','rrhh-nomina','rrhh-beneficios','rrhh-vacaciones','rrhh-adelantos','rrhh-remuneraciones'])assert.ok(v[key].includes('pRaiseListToolbar(app)'));
 console.log('Personal: barra de acciones en primera fila, preservando controles; vista sin listado intacta.');
+
+
+// Regression: responsive host header must occupy exactly one row, without
+// affecting the embedded Personal/SUNAT content or desktop navigation.
+const compactHeader=built.match(/<style id="ordenHeaderGapV7216">([\s\S]*?)<\/style>/);
+assert.ok(compactHeader);
+const headerCss=compactHeader[1];
+assert.match(headerCss,/@media \(max-width:1100px\), \(max-width:1366px\) and \(pointer:coarse\)/);
+assert.match(headerCss,/\.workmain>\.header\{[\s\S]*?height:54px!important;min-height:54px!important;max-height:54px!important/);
+assert.match(headerCss,/flex:0 0 54px!important/);
+assert.match(headerCss,/margin:0!important;padding:0 8px!important/);
+assert.match(headerCss,/\.workmain>\.header>\.crumb\{[\s\S]*?height:44px!important/);
+assert.ok(!Object.values(v).some(html=>html.includes('ordenHeaderGapV7216')));
+console.log('Orden: cabecera común compacta de una fila en tablet/móvil, sin tocar vistas internas.');

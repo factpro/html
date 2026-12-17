@@ -587,6 +587,33 @@ function patchPDFConfig(s){
  return s.replace('Sistema integrado V71.91','Sistema integrado V71.96').replace('<small>V71.91</small>','<small>V71.96</small>').replace("+' · V71.91'","+' · V71.96'");
 }
 
-const out=path.resolve('dist');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});for(const name of fs.readdirSync('.')){if(['dist','.git','.vercel','node_modules','pos-build.cjs','personal.cjs','personal-ui.js','personal-ui.css','personal-rules.js','personal-integracion.js','personal-finance.cjs','personal-integration.test.cjs','sunat.cjs','sunat-core.js','sunat-host.js','sunat-control.html','sunat.test.cjs','personalpro.test.cjs','personal-regime.test.cjs','vercel.json'].includes(name))continue;fs.cpSync(name,path.join(out,name),{recursive:true});}const built=require('./personal-finance.cjs')(require('./sunat.cjs')(require('./personal.cjs')(patchPDFConfig(patchSalesReport(patchKardex(patchPOS(fs.readFileSync('index.html','utf8')))))))).replaceAll('V72.08','V72.15').replaceAll('v72.08','v72.15');fs.writeFileSync(path.join(out,'index.html'),built);fs.mkdirSync(path.join(out,'personal'),{recursive:true});fs.writeFileSync(path.join(out,'personal','index.html'),built);const ppSeedStart=built.indexOf('const seed=()=>',built.indexOf('window.OrdenHR=(()=>'));const ppSeedEnd=built.indexOf('function read(){',ppSeedStart);if(ppSeedStart<0||ppSeedEnd<0)throw Error('PersonalPRO: seed no encontrado');const ppSeed=built.slice(ppSeedStart,ppSeedEnd).replace('const seed=','window.personalDemoSeed=');new (require('node:vm').Script)(ppSeed);fs.writeFileSync(path.join(out,'personalpro','seed.js'),ppSeed);fs.mkdirSync(path.join(out,'personalpro','kiosko'),{recursive:true});fs.copyFileSync(path.join(out,'personalpro','index.html'),path.join(out,'personalpro','kiosko','index.html'));console.log('Orden V72.15: Personal: acciones de listado arriba y espaciado compacto');
+// V72.16: the iPad recording showed a blank strip above the common header.
+// The legacy responsive header had height:auto after a two-row grid layout.
+// Make the single-row geometry explicit at the existing drawer breakpoints.
+function patchCompactTabletHeader(s){
+ const style=`<style id="ordenHeaderGapV7216">
+@media (max-width:1100px), (max-width:1366px) and (pointer:coarse){
+ html,body{margin:0!important;padding:0!important}
+ html body .workmain{margin-block:0!important;padding-block:0!important;justify-content:flex-start!important;align-self:stretch}
+ html body .workmain>.header{
+  box-sizing:border-box;display:flex!important;flex-direction:row!important;
+  height:54px!important;min-height:54px!important;max-height:54px!important;
+  flex:0 0 54px!important;align-items:center!important;justify-content:space-between!important;
+  margin:0!important;padding:0 8px!important;gap:0!important;position:relative!important;top:0!important;
+ }
+ html body .workmain>.header>.crumb{
+  display:flex!important;flex:1 1 0!important;min-width:0;width:auto;
+  height:44px!important;min-height:44px!important;max-height:44px!important;
+  margin:0!important;padding:0!important;align-items:center!important;align-self:center!important;
+ }
+ html body .workmain>.header>.tools{display:none!important}
+ html body .workmain>.hub-layout{margin-block-start:0!important;padding-block-start:0!important}
+}
+</style>`;
+ const at=s.lastIndexOf('</body></html>');if(at<0)throw Error('Cabecera compacta: cierre HTML ausente');
+ return s.slice(0,at)+style+s.slice(at);
+}
+
+const out=path.resolve('dist');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});for(const name of fs.readdirSync('.')){if(['dist','.git','.vercel','node_modules','pos-build.cjs','personal.cjs','personal-ui.js','personal-ui.css','personal-rules.js','personal-integracion.js','personal-finance.cjs','personal-integration.test.cjs','sunat.cjs','sunat-core.js','sunat-host.js','sunat-control.html','sunat.test.cjs','personalpro.test.cjs','personal-regime.test.cjs','vercel.json'].includes(name))continue;fs.cpSync(name,path.join(out,name),{recursive:true});}const built=patchCompactTabletHeader(require('./personal-finance.cjs')(require('./sunat.cjs')(require('./personal.cjs')(patchPDFConfig(patchSalesReport(patchKardex(patchPOS(fs.readFileSync('index.html','utf8')))))))).replaceAll('V72.08','V72.16').replaceAll('v72.08','v72.16'));fs.writeFileSync(path.join(out,'index.html'),built);fs.mkdirSync(path.join(out,'personal'),{recursive:true});fs.writeFileSync(path.join(out,'personal','index.html'),built);const ppSeedStart=built.indexOf('const seed=()=>',built.indexOf('window.OrdenHR=(()=>'));const ppSeedEnd=built.indexOf('function read(){',ppSeedStart);if(ppSeedStart<0||ppSeedEnd<0)throw Error('PersonalPRO: seed no encontrado');const ppSeed=built.slice(ppSeedStart,ppSeedEnd).replace('const seed=','window.personalDemoSeed=');new (require('node:vm').Script)(ppSeed);fs.writeFileSync(path.join(out,'personalpro','seed.js'),ppSeed);fs.mkdirSync(path.join(out,'personalpro','kiosko'),{recursive:true});fs.copyFileSync(path.join(out,'personalpro','index.html'),path.join(out,'personalpro','kiosko','index.html'));console.log('Orden V72.16: cabecera general compacta en tablet');
 
 

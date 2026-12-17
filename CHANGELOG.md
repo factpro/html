@@ -181,3 +181,8 @@ Historial inicial reconstruido a partir de los commits existentes en main, verif
 
 - Personal: se sitúa la barra de búsqueda, filtros y acciones (Crear / nuevo registro) inmediatamente debajo del encabezado en los listados; conserva los mismos controles y manejadores. Las métricas permanecen visibles pero más compactas. Los paneles de simulación y saldo vacacional permanecen disponibles debajo de la barra.
 - Se limita el ajuste a los listados de Personal, sin modificar cálculos, pagos, asistencia, modales ni otras vistas de Orden.
+
+## 2026-12-16 — V72.16
+
+- Cabecera global: se corrige la franja vacía superior observada en una grabación de SUNAT en iPad. Una sola fila de 54 px con contenido centrado de 44 px, sin márgenes ni relleno vertical heredado; el mismo ajuste aplica a todos los módulos donde se usa el encabezado responsive y el menú desplegable.
+- Se conserva la barra superior de Personal de V72.15, la distribución de escritorio, los controles, menú, rutas y cálculos anteriores. Verificación visual en iPad físico pendiente.
