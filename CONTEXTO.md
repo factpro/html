@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-18
 Versión de partida verificada: V62
-Versión actual del build: V72.39
+Versión actual del build: V72.40
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.39: 3653ac0fa29b0b21beb41f169a72ab72cd303202 (V72.38). Consultar main para el último commit.
+Base verificada para V72.40: 60662777fc77efd25f8397187aa263967ba770a2 (V72.39). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -177,3 +177,9 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Sonido del Panel de cocina independiente, activo por defecto como preferencia, con botón Activar sonido / Sonido activo / Sonido apagado. El navegador requiere una interacción del usuario para desbloquear audio; pulsar Activar sonido permite probarlo. Se guarda preferencia en la sesión por empresa y se conserva aviso visual aun silenciado.
 - Al comenzar una comanda o finalizar toda la preparación de un pedido, el modelo registra evento de historial con ID estable y hora. El puente publica al centro de notificaciones existente (aviso flotante, sonido, contador, leído/no leído), no crea otro centro; respetar preferencias globales. No avisar por cada ítem ni marcar listo si aún hay comandas pendientes. Las adicionales tienen su propio inicio y un nuevo listo global. Avisos de centro enlazan al detalle del pedido. Cocina solo recibe audio nuevo de comandas; no reproduce el centro administrativo.
 - Persistencia por empresa en mismo almacenamiento local; deduplicación por ID y bloqueo de publicación entre pestañas cuando Web Locks está disponible. No se generan alertas retroactivas de estados anteriores a V72.39. El sonido del centro se reproduce en pestaña de gestión visible y desbloqueada, incluso con centro abierto. No hay push con navegador cerrado, ni sincronización real entre dispositivos ni roles de destinatarios en servidor. Build y doce suites correctos; audio físico y tamaños reales pendientes de comprobar.
+
+## Restaurante — Pedidos móvil compacto V72.40
+
+- A partir del ancho útil del marco de 700 px, Pedidos presenta dos filas de acciones: Pedidos/Mesas + Cocina + Crear pedido; En curso/Historial/Todas + Listado/Kanban. Tercera fila de búsqueda y botón Filtros, con las cuatro opciones plegadas inicialmente, etiquetas al abrir, indicador/cantidad de filtros activos, resumen y Limpiar filtros. Se conserva la selección al plegar; Limpiar filtros no borra la búsqueda ni cambia las vistas. Mismos controles, eventos, filtros y modelo (sin duplicarlos).
+- En anchos de 440 px o menos, Listado/Kanban usan iconos con nombres accesibles; hasta 375 px también se compactan Cocina y Filtros. Controles táctiles de 44 px; tarjetas/estados del Kanban en una columna hasta 540 px, sin carriles vacíos en móvil y con mensaje único si no hay coincidencias. En anchos mayores a 700 px permanece la distribución anterior y todos los filtros visibles.
+- No cambia POS, Mesas, Caja, datos, permisos ni avisos. Build y doce suites verificados, incluyendo apertura/cierre de filtros, contador, resumen, limpiar sin borrar búsqueda y estado Kanban vacío. Pendiente prueba en dispositivos físicos.

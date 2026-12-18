@@ -1,5 +1,10 @@
 # Historial de versiones — Orden HTML
 
+## V72.40 — 2026-12-18
+
+- Pedidos de Restaurante: barra de acciones compacta y filtros plegables en pantallas estrechas; indicadores activos, búsqueda conservada, iconos accesibles en móviles pequeños y Kanban sin carriles vacíos en móvil. Escritorio/tablet de ancho suficiente mantiene filtros visibles.
+- Build y doce suites correctos; sin cambios al POS, notificaciones o modelo de datos.
+
 ## V72.39 — 2026-12-18
 
 - Restaurante: aviso sonoro y visual en Cocina al confirmar una comanda nueva/adicional; control táctil para activar/silenciar audio. Estado de preparación y listo global llegan al centro común con sonido y enlace al detalle; IDs estables y filtros por sede/empresa.

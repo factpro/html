@@ -5,12 +5,70 @@
 dialog{padding:0;width:min(880px,calc(100% - 24px));max-height:calc(100dvh - 24px);border:1px solid #e0e4e9;border-radius:15px;background:white;box-shadow:0 20px 55px #17223535;color:var(--ink);overflow:hidden}dialog::backdrop{background:#1e293b66;backdrop-filter:blur(2px)}.detailhead,.detailfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 15px;border-bottom:1px solid var(--line);flex-wrap:wrap}.detailhead h2{font-size:17px;margin:0}.detailhead small,.subtle{font-size:12px;color:var(--muted)}.detailhead button{font-size:18px;width:36px;height:36px;padding:0}.detailbody{overflow:auto;max-height:calc(100dvh - 170px);padding:12px 15px;overscroll-behavior:contain}.detailfoot{border-top:1px solid var(--line);border-bottom:0;justify-content:flex-end}.detailfoot .primary{min-height:40px}.detailbody h3{font-size:14px;margin:15px 0 7px}.overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.metric{border:1px solid #e6e8ec;border-radius:8px;padding:9px;min-width:0}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;margin-top:3px;font-size:14px;overflow-wrap:anywhere}.detailprog{display:flex;align-items:center;gap:8px}.detailprog .progress{flex:1;width:auto}.detailbody .tablewrap{border:1px solid var(--line);border-radius:8px}.detailbody table th,.detailbody td{white-space:normal;padding:8px}.detailbody td:first-child{min-width:120px}.command{margin:9px 0 12px}.commandtitle{display:flex;align-items:center;gap:7px;justify-content:space-between;margin:0 0 5px;flex-wrap:wrap;font-size:12px}.event{display:grid;grid-template-columns:115px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid #edf0f2}.event time{font-size:11px;color:var(--muted)}.event b{font-size:12px;font-weight:600;overflow-wrap:anywhere}.cancelqty{color:#ad5362;font-size:11px}.note{padding:8px 10px;border-radius:7px;background:#f7f8fa;margin-top:8px;color:#505c6d;overflow-wrap:anywhere}.detailtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.notice{padding:9px;color:#8b631d;background:#fff7e7;border-radius:7px;margin:7px 0}.toast{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);max-width:90%;z-index:20;background:#222;color:#fff;padding:10px 14px;border-radius:8px}
 @media(max-width:1050px){.filterbar select{flex:1 1 140px;max-width:none}.board{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.actionsbar button{min-height:40px}thead th,tbody td{padding-inline:8px}}@media(max-width:700px){.workspace{padding:4px}.actionsbar{gap:7px;padding:7px}.actionsbar .left,.actionsbar .right{width:100%;display:flex}.actionsbar .left>*{flex:1}.actionsbar .right .seg{flex:1}.actionsbar .seg button{flex:1;min-height:40px}.actionsbar .right>button{min-height:44px}.filterbar{padding:7px;gap:6px}.filterbar .searchbox{flex:1 1 100%;font-size:16px;min-height:44px}.filterbar select,.filterbar #site{flex:1 1 calc(50% - 4px);max-width:none;font-size:13px;min-height:44px}.countbar{padding:7px 8px}#tablewrap{display:none}.mobilelist{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));padding:0 7px 7px;gap:7px}.mobilelist .ordercard{margin:0}.board{padding:0 7px 7px;grid-template-columns:repeat(2,minmax(0,1fr))}.lane{padding:7px}.detailbody{padding:10px;max-height:calc(100dvh - 200px)}.detailhead,.detailfoot{padding:10px}.overview{grid-template-columns:repeat(2,minmax(0,1fr))}.detailfoot button{min-height:44px;flex:1}.event{grid-template-columns:93px 1fr}.detailbody table{min-width:470px}}@media(max-width:410px){.board,.mobilelist{grid-template-columns:1fr}.actionsbar .left button{padding:8px 7px;font-size:12px}.actionsbar .right>button{padding:8px 7px;font-size:12px}}
 .operation{padding:6px 10px;gap:6px}.operation .rSwitch button{font-size:13px;font-weight:600;min-height:34px;padding:6px 13px}.ordercardwrap{border:1px solid #e2e6eb;border-radius:9px;background:#fff;margin:0 0 7px;overflow:hidden;min-width:0}.ordercardwrap .ordercard{border:0;margin:0;border-radius:0}.quickaction{display:block;width:100%;min-height:36px;border:0;border-top:1px solid #edf0f3;border-radius:0;color:#285ba7;background:#fff;font-size:12px;font-weight:600;cursor:pointer}.quickaction:hover{background:#eff5fc}.mobilelist .ordercardwrap{margin:0}.lane.delivered{background:#edf7f1}.lane.finalized{background:#edf7f1}.lane.cancelled{background:#fbeff0}
-@media(max-width:700px){.operation .rSwitch,.operation .scopes{flex:1 1 100%}.operation .right{justify-content:space-between;flex-wrap:wrap}.operation .right .seg{flex:1 1 100%}.operation .right button{flex:1}.operation .rSwitch button,.quickaction{min-height:44px}.operation .rSwitch button{flex:1}}
+/* Desktop keeps the original controls. Compact widths organize the same controls in three rows. */
+.filter-controls{display:contents}.filter-field{display:contents}.filter-label,.mobile-copy,.compact-icon,#filterToggle,#filterClear,#filterSummary,.board-empty-mobile{display:none}
+#filterCount[hidden]{display:none!important}
+@media(max-width:700px){
+ .workspace{padding:4px}.order-panel{border-radius:10px}
+ .actionsbar.operation{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;padding:7px;align-items:stretch}
+ .operation .left,.operation .right{display:contents}
+ .operation .rSwitch{grid-area:1/1;min-width:0}
+ .operation #cocina{grid-area:1/2}
+ .operation #new{grid-area:1/3}
+ .operation .scopes{grid-area:2/1/3/3;min-width:0}
+ .operation .viewSwitch{grid-area:2/3;min-width:0}
+ .operation .seg{padding:2px;gap:2px;min-width:0}
+ .operation .seg button{flex:1 1 0;min-width:0;min-height:40px;font-size:12px;padding:5px 6px;white-space:nowrap}
+ .operation .rSwitch button{min-height:40px;font-weight:600}
+ .operation #cocina,.operation #new{min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;font-size:12px;padding:5px 9px;margin:0}
+ .operation #new{font-weight:650}
+ .desktop-copy{display:none}.mobile-copy{display:inline}
+ .filterbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:7px}
+ .filterbar .searchbox{width:100%;min-width:0;min-height:44px;font-size:16px;margin:0}
+ #filterToggle{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;padding:5px 9px;font-size:12px;margin:0;white-space:nowrap}
+ #filterToggle[aria-expanded="true"],#filterToggle.has-filters{background:#eff5fc;border-color:#aac5e9;color:#285ba7}
+ .toolbar-icon{width:18px;height:18px;display:inline-block;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+ .toolbar-icon.compact-icon{display:none}
+ #filterCount{min-width:18px;height:18px;border-radius:9px;background:#285ba7;color:white;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:650;padding:0 4px}
+ .filter-controls{display:none;grid-column:1/-1}
+ .filter-controls[data-expanded="true"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:3px 0 0}
+ .filter-field{display:grid;gap:3px;min-width:0}
+ .filter-label{display:block;color:var(--muted);font-size:11px;font-weight:600;padding-left:2px}
+ .filterbar .filter-field select{width:100%;min-width:0;max-width:none;margin:0;min-height:44px;font-size:13px;padding-inline:7px}
+ #filterClear{display:block;grid-column:1/-1;justify-self:end;min-height:44px;font-size:12px;color:#285ba7}
+ .countbar{padding:6px 8px;min-height:30px}
+ #count{flex:none}
+ #filterSummary{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-size:11px}
+ .countbar #info:empty{display:none}
+ .mobilelist{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:7px}
+ .mobilelist .ordercard,.board .ordercard{padding:10px;gap:5px}
+ .quickaction{min-height:44px}
+ .empty{padding:32px 12px}
+ .board .lane[data-empty="true"]{display:none}
+ .board-empty-mobile{display:block;grid-column:1/-1}
+ .board{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:540px){.mobilelist,.board{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:440px){
+ .operation .viewSwitch button{width:42px;padding:5px}
+ .operation .viewSwitch .view-text{display:none}.operation .viewSwitch .toolbar-icon.compact-icon{display:block;margin:auto}
+}
+@media(max-width:375px){
+ .operation{gap:5px!important;padding:6px!important}
+ .operation #cocina{width:42px;padding:5px}
+ .operation #cocina .cocina-text,#filterToggle .filter-text{display:none}
+ .operation #cocina .toolbar-icon.compact-icon{display:block}
+ .operation #new{padding-inline:7px}
+ .operation .seg button{padding-inline:4px;font-size:11.5px}
+ #filterToggle{padding-inline:8px}
+}
+@media(pointer:coarse) and (max-width:700px){.operation .seg button{min-height:44px}}
+
 @media(pointer:coarse){.quickaction,.operation .rSwitch button{min-height:44px}}
 </style></head><body><main class="workspace"><section class="order-panel">
-<div class="actionsbar operation"><div class="left"><div class="seg rSwitch" aria-label="Operación de restaurante"><button type="button" class="active" aria-current="page" id="pedidos">Pedidos</button><button type="button" id="mesas">Mesas</button></div><div class="seg scopes" aria-label="Filtro de pedidos"><button type="button" data-scope="active" class="active">En curso</button><button type="button" data-scope="history">Historial</button><button type="button" data-scope="all">Todas</button></div></div><div class="right"><div class="seg" aria-label="Vista"><button type="button" data-mode="list" class="active">Listado</button><button type="button" data-mode="board">Kanban</button></div><button type="button" id="cocina">Cocina ↗</button><button class="primary" type="button" id="new">+ Crear pedido</button></div></div>
-<div class="filterbar"><input id="search" class="searchbox" type="search" placeholder="Buscar pedido, mesa o cliente…" aria-label="Buscar pedido"><select id="period" aria-label="Periodo"><option value="today">Hoy</option><option value="week">Últimos 7 días</option><option value="month">Últimos 30 días</option><option value="all" selected>Todos los periodos</option></select><select id="kind" aria-label="Tipo"><option value="">Todos los tipos</option><option value="table">Mesa</option><option value="delivery">Delivery</option><option value="pickup">Para llevar</option></select><select id="site" aria-label="Establecimiento"><option value="">Todos los establecimientos</option></select><select id="status" aria-label="Estado"><option value="">Todos los estados</option><option value="pending">Pendiente</option><option value="preparing">En preparación</option><option value="ready">Lista</option><option value="dispatch">En reparto</option><option value="delivered">Servida / entregada</option><option value="finalized">Finalizada</option><option value="cancelled">Cancelada</option></select></div>
-<div class="countbar"><span id="count"></span><span id="info" role="status"></span></div>
+<div class="actionsbar operation"><div class="left"><div class="seg rSwitch" aria-label="Operación de restaurante"><button type="button" class="active" aria-current="page" id="pedidos">Pedidos</button><button type="button" id="mesas">Mesas</button></div><div class="seg scopes" aria-label="Filtro de pedidos"><button type="button" data-scope="active" class="active">En curso</button><button type="button" data-scope="history">Historial</button><button type="button" data-scope="all">Todas</button></div></div><div class="right"><div class="seg viewSwitch" aria-label="Vista"><button type="button" data-mode="list" class="active" aria-label="Listado" title="Listado"><span class="view-text">Listado</span><svg class="toolbar-icon compact-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h2m3 0h11M4 12h2m3 0h11M4 18h2m3 0h11"/></svg></button><button type="button" data-mode="board" aria-label="Kanban" title="Kanban"><span class="view-text">Kanban</span><svg class="toolbar-icon compact-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="14" rx="1"/></svg></button></div><button type="button" id="cocina" aria-label="Panel de cocina (nueva pestaña)" title="Panel de cocina"><span class="cocina-text">Cocina ↗</span><svg class="toolbar-icon compact-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11a4 4 0 0 1 2-7 5 5 0 0 1 10 0 4 4 0 0 1 2 7v6H5zM5 20h14M9 11v3m6-3v3"/></svg></button><button class="primary" type="button" id="new" aria-label="Crear pedido"><span class="desktop-copy">+ Crear pedido</span><span class="mobile-copy">+ Pedido</span></button></div></div>
+<div class="filterbar"><input id="search" class="searchbox" type="search" placeholder="Buscar pedido, mesa o cliente…" aria-label="Buscar pedido"><button type="button" id="filterToggle" aria-controls="filterControls" aria-expanded="false" aria-label="Filtros"><svg class="toolbar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3m4 0h9M4 17h9m4 0h3"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg><span class="filter-text">Filtros</span><span id="filterCount" hidden></span></button><div class="filter-controls" id="filterControls" data-expanded="false" role="group" aria-label="Filtros de pedidos"><label class="filter-field"><span class="filter-label">Periodo</span><select id="period" aria-label="Periodo"><option value="today">Hoy</option><option value="week">Últimos 7 días</option><option value="month">Últimos 30 días</option><option value="all" selected>Todos los periodos</option></select></label><label class="filter-field"><span class="filter-label">Tipo</span><select id="kind" aria-label="Tipo"><option value="">Todos los tipos</option><option value="table">Mesa</option><option value="delivery">Delivery</option><option value="pickup">Para llevar</option></select></label><label class="filter-field"><span class="filter-label">Establecimiento</span><select id="site" aria-label="Establecimiento"><option value="">Todos los establecimientos</option></select></label><label class="filter-field"><span class="filter-label">Estado</span><select id="status" aria-label="Estado"><option value="">Todos los estados</option><option value="pending">Pendiente</option><option value="preparing">En preparación</option><option value="ready">Lista</option><option value="dispatch">En reparto</option><option value="delivered">Servida / entregada</option><option value="finalized">Finalizada</option><option value="cancelled">Cancelada</option></select></label><button type="button" id="filterClear">Limpiar filtros</button></div></div>
+<div class="countbar"><span id="count"></span><span id="filterSummary" hidden></span><span id="info" role="status"></span></div>
 <div id="list"><div class="tablewrap" id="tablewrap"><table><thead><tr><th>Pedido</th><th>Fecha y hora</th><th>Cliente / mesero</th><th>Sede</th><th>Cocina</th><th>Atención</th><th>Cobro</th><th>Importe</th><th>Tiempo</th></tr></thead><tbody id="rows"></tbody></table></div><section class="mobilelist" id="mobile"></section></div><section id="board" class="board" hidden></section></section></main>
 <dialog id="detail"><div class="detailhead"><div><h2 id="detailTitle"></h2><small id="detailSub"></small></div><button type="button" aria-label="Cerrar" id="close">×</button></div><div class="detailbody" id="detailBody"></div><div class="detailfoot"><button type="button" id="close2">Cerrar</button><button type="button" id="service" hidden></button><button type="button" class="primary" id="open" hidden>Abrir pedido</button></div></dialog><div class="toast" id="toast" role="status" hidden></div>
 <script id="ordersInit">
@@ -57,6 +115,16 @@ dialog{padding:0;width:min(880px,calc(100% - 24px));max-height:calc(100dvh - 24p
  function card(o,s,l){
   const action=quick(o,s);return '<article class="ordercardwrap"><button type="button" class="ordercard" data-id="'+esc(o.id)+'"><div class="row"><b>'+esc(title(o))+'</b><span class="num">'+esc(o.draft.total)+'</span></div><div class="row"><b>'+esc(kind(o))+'</b><small>'+esc(duration(o,s))+' · '+esc(hour(o.created))+'</small></div><small>'+esc(o.draft.fields.customer||'Cliente varios')+'</small>'+(o.kind==='delivery'&&o.address?'<small>'+esc(o.address)+'</small>':'')+'<small>'+esc(o.site+(o.room?' · '+o.room:'')+(o.kind==='table'&&o.waiter?' · '+o.waiter:''))+'</small><div class="row tagrow">'+pill(attention(o,s),s.state)+pill(...pay(o,l))+'</div><small>Cocina: '+esc(kitchen(s)[0])+(s.qty?' · '+s.done+'/'+s.qty:'')+'</small>'+progress(s)+'</button>'+(action?'<button type="button" class="quickaction" data-advance="'+esc(o.id)+'">'+esc(action)+' →</button>':'')+'</article>'
  }
+ const filterIds=['period','kind','site','status'];
+ function updateFilters(){
+  const active=filterIds.filter(id=>$(id).value!== (id==='period'?'all':''));
+  const label=active.map(id=>$(id).selectedOptions[0]?.textContent||'').filter(Boolean).join(' · ');
+  $('filterCount').hidden=!active.length;$('filterCount').textContent=active.length;
+  $('filterSummary').hidden=!active.length;$('filterSummary').textContent=label;$('filterSummary').title=label;
+  $('filterToggle').classList.toggle('has-filters',!!active.length);$('filterToggle').setAttribute('aria-label',active.length?'Filtros activos: '+active.length+' · '+label:'Filtros');
+ }
+ function setFiltersOpen(open){$('filterToggle').setAttribute('aria-expanded',String(open));$('filterControls').dataset.expanded=String(open)}
+ function clearFilters(){for(const id of filterIds)$(id).value=id==='period'?'all':'';render(true)}
  function render(force=false){
   if(!model)return;model.refresh();const l=ledger();
   // Repair only a missing operational sale link, never register another sale.
@@ -66,6 +134,7 @@ dialog{padding:0;width:min(880px,calc(100% - 24px));max-height:calc(100dvh - 24p
   const key=JSON.stringify([data,l.sales,l.movements,l.events,l.notes,scope,mode,$('search').value,$('period').value,$('kind').value,site,$('status').value,Math.floor(Date.now()/60000)]);
   if(!force&&key===last)return;last=key;
   $('site').innerHTML='<option value="">Todos los establecimientos</option>'+sites.map(s=>'<option '+(s===site?'selected':'')+' value="'+esc(s)+'">'+esc(s)+'</option>').join('');
+  updateFilters();
   $('count').textContent=filtered.length+' '+(filtered.length===1?'pedido':'pedidos');
   document.querySelectorAll('[data-scope],[data-mode]').forEach(b=>{let pressed=b.dataset.scope===scope||b.dataset.mode===mode;b.classList.toggle('active',pressed);b.setAttribute('aria-pressed',String(pressed))});
   $('list').hidden=mode!=='list';$('board').hidden=mode!=='board';
@@ -73,7 +142,7 @@ dialog{padding:0;width:min(880px,calc(100% - 24px));max-height:calc(100dvh - 24p
   $('rows').innerHTML=filtered.length?filtered.map(({o,s})=>'<tr data-id="'+esc(o.id)+'" tabindex="0" aria-label="Ver '+esc(title(o))+'"><td><b>'+esc(title(o))+'</b><small>'+esc(kind(o))+'</small></td><td>'+esc(date(o.created))+'<small>'+esc(hour(o.created))+'</small></td><td class="customer">'+esc(o.draft.fields.customer||'Cliente varios')+'<small>'+esc(o.waiter||'')+'</small></td><td>'+esc(o.site)+'<small>'+esc(o.room||'')+'</small></td><td>'+pill(...kitchen(s))+progress(s)+(s.qty?'<small>'+s.done+'/'+s.qty+' preparados</small>':'')+'</td><td>'+pill(attention(o,s),s.state)+'</td><td>'+pill(...pay(o,l))+(o.sale?'<small>'+esc(o.sale.no)+'</small>':'')+'</td><td class="num">'+esc(o.draft.total)+'</td><td>'+esc(duration(o,s))+'</td></tr>').join(''):'<tr><td colspan="9">'+empty+'</td></tr>';
   $('mobile').innerHTML=filtered.length?filtered.map(({o,s})=>card(o,s,l)).join(''):empty;
   const lanes=scope==='active'?['pending','preparing','ready','dispatch','delivered']:scope==='history'?['finalized','cancelled']:Object.keys(statusNames);
-  $('board').innerHTML=lanes.filter(k=>!$('status').value||$('status').value===k).map(k=>{let a=filtered.filter(({s})=>s.state===k);return '<section class="lane '+esc(k)+'"><h3>'+esc(statusNames[k])+' <span>'+a.length+'</span></h3>'+(a.length?a.map(({o,s})=>card(o,s,l)).join(''):'<div class="nothing">Sin pedidos</div>')+'</section>'}).join('');
+  $('board').innerHTML=lanes.filter(k=>!$('status').value||$('status').value===k).map(k=>{let a=filtered.filter(({s})=>s.state===k);return '<section class="lane '+esc(k)+'" data-empty="'+String(!a.length)+'"><h3>'+esc(statusNames[k])+' <span>'+a.length+'</span></h3>'+(a.length?a.map(({o,s})=>card(o,s,l)).join(''):'<div class="nothing">Sin pedidos</div>')+'</section>'}).join('')+(!filtered.length?'<div class="board-empty-mobile">'+empty+'</div>':'');
   if(selected&&$('detail').open)detail(false)
  }
  function detail(open=true){
@@ -85,11 +154,11 @@ dialog{padding:0;width:min(880px,calc(100% - 24px));max-height:calc(100dvh - 24p
   $('open').hidden=!!o.sale||o.status==='cancelled';$('open').textContent=s.state==='delivered'?'Abrir para cobrar':'Abrir pedido';$('service').textContent=quick(o,s);$('service').hidden=!$('service').textContent;
   if(open&&!$('detail').open)$('detail').showModal()
  }
- function sync(){let c=parent.OrdenMassCompany();if(company!==String(c.id)){company=String(c.id);model=restaurantModel(localStorage,company,()=>parent.OrdenRestaurantNotices?.sync());selected=null;last='';if($('detail').open)$('detail').close();$('site').value='';$('search').value=''}render()}
+ function sync(){let c=parent.OrdenMassCompany();if(company!==String(c.id)){company=String(c.id);model=restaurantModel(localStorage,company,()=>parent.OrdenRestaurantNotices?.sync());selected=null;last='';if($('detail').open)$('detail').close();$('site').value='';$('search').value='';setFiltersOpen(false)}render()}
  window.OrdenRestaurantDetail=id=>{sync();model.refresh();if(!model.get(id))return false;selected=id;detail();return true};
  document.addEventListener('click',e=>{let b=e.target.closest('[data-scope],[data-mode],[data-id],[data-advance]');if(!b)return;if(b.dataset.advance){advance(b.dataset.advance);return}if(b.dataset.scope){scope=b.dataset.scope;if(scope==='history')$('period').value='all';$('status').value='';render(true)}else if(b.dataset.mode){mode=b.dataset.mode;render(true)}else{selected=b.dataset.id;detail()}});
  $('rows').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-id]')){e.preventDefault();selected=e.target.dataset.id;detail()}};
- for(const id of ['period','kind','site','status'])$(id).onchange=()=>render(true);$('search').oninput=()=>render(true);
+ for(const id of filterIds)$(id).onchange=()=>render(true);$('filterToggle').onclick=()=>setFiltersOpen($('filterToggle').getAttribute('aria-expanded')!=='true');$('filterClear').onclick=clearFilters;$('search').oninput=()=>render(true);
  $('pedidos').onclick=()=>render(true);$('mesas').onclick=()=>parent.OrdenShow('restaurante-mesas');$('new').onclick=()=>parent.OrdenNewRestaurantPedido($('site').value);$('cocina').onclick=()=>parent.OrdenOpenKitchenTab();
  $('close').onclick=$('close2').onclick=()=>$('detail').close();$('detail').onclose=()=>{selected=null};
  $('open').onclick=()=>{let o=model.get(selected);if(o){$('detail').close();parent.OrdenOpenRestaurantOrder(o.id,o.kind)}};
