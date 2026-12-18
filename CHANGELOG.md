@@ -1,5 +1,11 @@
 # Historial de versiones — Orden HTML
 
+## V72.31 — 2026-12-18
+
+- Restaurante pasa a Disponible/Activada, con activar, abrir y desactivar por empresa (desactivado de inicio). Menú dinámico, Mis aplicaciones y Ajustes > Aplicaciones sincronizados.
+- Vista Restaurante vacía de demostración, sin funciones ni datos; ruta protegida si el módulo está desactivado.
+- Build y ocho suites de pruebas correctas, incluyendo regresión de activación, filtros, persistencia y aislamiento por empresa. Pendiente revisión visual en tablet y móvil.
+
 ## V72.30 — 2026-12-18
 
 - Herramientas se renombra Aplicaciones en navegación, encabezados y enlace de Ajustes; ruta `/#/marketplace` preservada.
