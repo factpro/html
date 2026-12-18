@@ -1,0 +1,236 @@
+'use strict';
+
+// Navegación alternativa: reutiliza el shell y las rutas reales, sin cambiar los datos.
+const MENU_KEY='orden.ui.menu-version';
+const PIN_KEY='orden.ui.menu-pins.v2';
+const APPS=[
+ {id:'gestion',name:'Gestión',label:'Gestión',entry:'inicio',icon:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'},
+ {id:'pos',name:'Punto de venta',label:'POS',entry:'pos',icon:'M3 4h18v13H3zM8 21h8M12 17v4'},
+ {id:'restaurante',name:'Restaurante',label:'Restaurante',entry:'restaurante-pedidos',icon:'M4 3v5a3 3 0 0 0 6 0V3M7 3v18M16 3h3v18M19 3c-3 0-5 3-5 6v3h5'},
+ {id:'personal',name:'Personal',label:'Personal',entry:'rrhh-empleados',icon:'M15 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M18 15a4 4 0 0 1 3 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 3a4 4 0 0 1 0 8'},
+ {id:'almacenamiento',name:'Almacenamiento',label:'Archivos',entry:'almacenamiento',icon:'M3 6h7l2 2h9v12H3z'}
+];
+const MAX_PINS=5;
+const defaultPins=['gestion','pos','restaurante','personal'];
+function appForRoute(route){
+ const key=String(route||'');
+ if(key==='pos')return 'pos';
+ if(key==='restaurante'||key.startsWith('restaurante-'))return 'restaurante';
+ if(key==='personal'||key.startsWith('rrhh-'))return 'personal';
+ if(key==='almacenamiento')return 'almacenamiento';
+ return 'gestion';
+}
+function normalizePins(value,apps,max){
+ const allowed=new Set(apps.map(a=>a.id));
+ const ids=Array.isArray(value)?value:[];
+ return ['gestion',...new Set(ids.filter(x=>x!=='gestion'&&allowed.has(x)))].slice(0,max);
+}
+function menuController(config){
+ const {apps,menuKey,pinKey,maxPins,initialPins,appForRoute,normalizePins}=config;
+ const doc=document,body=doc.body,rail=doc.getElementById('ordenAppRail'),list=doc.getElementById('ordenAppRailList'),more=doc.getElementById('ordenAppMore'),panel=doc.getElementById('ordenAppPanel'),panelList=doc.getElementById('ordenAppPanelList'),panelClose=doc.getElementById('ordenAppPanelClose'),search=doc.getElementById('ordenAppSearch'),status=doc.getElementById('ordenAppPinStatus');
+ const navDoc=doc.querySelector('.worknav');
+ let version='v1',pins=initialPins.slice(),lastRoutes={},current='gestion',visible=[],signature='',isV2=false;
+ try{version=localStorage.getItem(menuKey)==='v2'?'v2':'v1';pins=normalizePins(JSON.parse(localStorage.getItem(pinKey)||JSON.stringify(initialPins)),apps,maxPins)}catch{}
+ const svg=d=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
+ const appEnabled=id=>id==='gestion'||Boolean(({pos:window.OrdenPOS,restaurante:window.OrdenRestaurant,personal:window.OrdenHRTool,almacenamiento:window.OrdenStorage})[id]?.enabled());
+ const safeRoute=(key,id)=>typeof key==='string'&&appForRoute(key)===id&&Object.hasOwn(routeMeta,key)&&!['restaurante-pedido-editar','restaurante-cocina','rrhh-empleado-crear'].includes(key);
+ const companyRoutes=()=>lastRoutes[String(active)]||(lastRoutes[String(active)]={});
+ function closePanel(focus=false){
+  panel.hidden=true;more.setAttribute('aria-expanded','false');
+  if(focus&&!rail.hidden)more.focus();
+ }
+ function placePanel(){
+  if(panel.hidden)return;
+  const r=more.getBoundingClientRect(),w=panel.offsetWidth,h=panel.offsetHeight;
+  panel.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right+6))+'px';
+  panel.style.top=Math.max(8,Math.min(innerHeight-h-8,r.top))+'px';
+ }
+ function availablePins(){return pins.filter(id=>visible.some(a=>a.id===id))}
+ function renderRail(){
+  const shown=availablePins();
+  if(!shown.includes(current)&&visible.some(a=>a.id===current))shown.push(current);
+  list.innerHTML=shown.map(id=>{
+   const a=visible.find(x=>x.id===id);
+   return '<button type="button" class="orden-app-icon" data-menu-app="'+a.id+'" aria-label="'+a.name+'" title="'+a.name+'"'+(a.id===current?' aria-current="page"':'')+'>'+svg(a.icon)+'<span>'+a.label+'</span></button>';
+  }).join('');
+ }
+ function renderPanel(){
+  const q=search.value.trim().toLocaleLowerCase('es');
+  const known=visible.filter(a=>!q||a.name.toLocaleLowerCase('es').includes(q)||a.label.toLocaleLowerCase('es').includes(q));
+  panelList.innerHTML=known.map(a=>{
+   const pinned=pins.includes(a.id);
+   return '<div class="orden-app-row"><button type="button" class="orden-app-open" data-menu-app="'+a.id+'"'+(a.id===current?' aria-current="page"':'')+'>'+svg(a.icon)+'<span>'+a.name+'</span>'+(a.id===current?svg('m5 12 4 4L19 6'):'')+'</button>'+(a.id==='gestion'?'':'<button type="button" class="orden-app-pin" data-menu-pin="'+a.id+'" title="'+(pinned?'Desfijar':'Fijar')+' '+a.name+'" aria-label="'+(pinned?'Desfijar':'Fijar')+' '+a.name+'" aria-pressed="'+pinned+'">'+svg(pinned?'M16 3l5 5-5 1-3 6-4-4-6 3 3-6-1-5zM9 15l-5 5M3 3l18 18':'M16 3l5 5-5 1-3 6-4-4-6 3 3-6-1-5zM9 15l-5 5')+'</button>')+'</div>';
+  }).join('')||'<p class="orden-app-empty">No hay aplicaciones que coincidan.</p>';
+  status.textContent='';
+  placePanel();
+ }
+ function refresh(){
+  visible=apps.filter(a=>appEnabled(a.id));
+  isV2=version==='v2'&&visible.length>1;
+  current=appForRoute(currentRoute);
+  const blocked=window.OrdenKitchen?.active();
+  body.classList.toggle('orden-menu-v2',isV2);
+  body.dataset.ordenMenuVersion=version;
+  body.dataset.ordenMenuApp=current;
+  rail.hidden=!isV2||Boolean(blocked);
+  const next=JSON.stringify([visible.map(a=>a.id),pins,current,isV2,!!blocked]);
+  if(signature!==next){signature=next;if(isV2&&!blocked){renderRail();if(!panel.hidden)renderPanel()}else closePanel()}
+  if(!isV2||blocked)closePanel();
+  doc.querySelectorAll('[data-menu-route]').forEach(b=>{
+   const on=b.dataset.menuRoute===currentRoute;
+   b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false');
+  });
+ }
+ function onRoute(key){
+  const id=appForRoute(key);
+  if(safeRoute(key,id))companyRoutes()[id]=key;
+  closePanel();refresh();
+ }
+ function setVersion(value){
+  version=value==='v2'?'v2':'v1';
+  try{localStorage.setItem(menuKey,version)}catch{}
+  closePanel();refresh();syncNavCollapse();
+  return version;
+ }
+ function setPin(id){
+  if(id==='gestion'||!visible.some(a=>a.id===id))return;
+  if(pins.includes(id))pins=pins.filter(x=>x!==id);
+  else{
+   // No reservar espacio para apps desactivadas a costa de accesos actuales.
+   if(availablePins().length>=maxPins){status.textContent='Desfija una aplicación para añadir otra.';return}
+   if(pins.length>=maxPins)pins=pins.filter(x=>appEnabled(x));
+   pins=normalizePins([...pins,id],apps,maxPins);
+  }
+  try{localStorage.setItem(pinKey,JSON.stringify(pins))}catch{}
+  refresh();if(!panel.hidden){panelList.querySelector('[data-menu-pin="'+id+'"]')?.focus()}
+ }
+ function selectApp(id){
+  const a=visible.find(x=>x.id===id);
+  if(!a||window.OrdenKitchen?.active())return;
+  closePanel();
+  if(id===current){
+   if(smallNav.matches){body.classList.remove('navopen');return}
+   if(body.classList.contains('navcollapsed'))toggleNavPin();
+   return;
+  }
+  const saved=companyRoutes()[id],key=safeRoute(saved,id)?saved:a.entry;
+  show(key);
+ }
+ function openPanel(){
+  if(!isV2||rail.hidden)return;
+  if(!panel.hidden){closePanel(true);return}
+  close();clearTimeout(peekTimer);stopPeek();
+  panel.hidden=false;search.value='';more.setAttribute('aria-expanded','true');renderPanel();
+  // El teclado virtual no debe abrirse automáticamente al tocar «Más».
+  if(hoverNav.matches)search.focus({preventScroll:true});
+ }
+ function menuClick(e){
+  const b=e.target.closest('[data-menu-app]'),pin=e.target.closest('[data-menu-pin]');
+  if(b){selectApp(b.dataset.menuApp);return}
+  if(pin)setPin(pin.dataset.menuPin);
+ }
+ rail.addEventListener('click',menuClick);panel.addEventListener('click',menuClick);
+ more.addEventListener('click',openPanel);panelClose.addEventListener('click',()=>closePanel(true));
+ search.addEventListener('input',renderPanel);
+ doc.getElementById('ordenAppCatalog').addEventListener('click',()=>{closePanel();show('marketplace')});
+ doc.querySelectorAll('[data-menu-route]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.menuRoute)));
+ doc.addEventListener('pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!rail.contains(e.target))closePanel()});
+ doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.stopImmediatePropagation();closePanel(true)}},true);
+ window.addEventListener('resize',()=>{closePanel()});
+ rail.addEventListener('pointerenter',e=>{
+  if(e.pointerType!=='mouse'||smallNav.matches||!hoverNav.matches||!body.classList.contains('navcollapsed')||peekBlocked||!panel.hidden)return;
+  clearTimeout(peekTimer);peekTimer=setTimeout(startPeek,140);
+ });
+ rail.addEventListener('pointerleave',e=>{
+  if(smallNav.matches||!panel.hidden||navDoc.contains(e.relatedTarget))return;
+  peekBlocked=false;clearTimeout(peekTimer);peekTimer=setTimeout(stopPeek,110);
+ });
+ new MutationObserver(()=>{if(smallNav.matches&&!body.classList.contains('navopen'))closePanel()}).observe(body,{attributes:true,attributeFilter:['class']});
+ for(const target of ['posNav','restaurantNav','storageNav']){const node=doc.getElementById(target);if(node)new MutationObserver(refresh).observe(node,{attributes:true,attributeFilter:['hidden']})}
+ const hr=doc.querySelector('#navScroll [data-group="Personal"]');if(hr)new MutationObserver(refresh).observe(hr,{attributes:true,attributeFilter:['hidden']});
+ new MutationObserver(refresh).observe(doc.getElementById('headerName'),{childList:true,subtree:true,characterData:true});
+ window.addEventListener('storage',e=>{
+  if(e.key===menuKey){version=e.newValue==='v2'?'v2':'v1';refresh()}
+  if(e.key===pinKey){try{pins=normalizePins(JSON.parse(e.newValue||JSON.stringify(initialPins)),apps,maxPins)}catch{}refresh()}
+ });
+ window.OrdenMenuNavigation={version:()=>version,setVersion,onRoute,refresh};
+ refresh();
+}
+
+const css=`
+/* V2 is fully opt-in. Keep the original menu and its native groups intact. */
+#ordenAppRail,#ordenAppPanel,#ordenMenuPos,#ordenMenuStorage{display:none}
+body.orden-menu-v2{--orden-rail-width:62px;--orden-rail-offset:74px;--orden-rail-drawer:58px}
+body.orden-menu-v2 #ordenAppRail:not([hidden]){display:flex;flex:0 0 var(--orden-rail-width);width:var(--orden-rail-width);min-height:0;flex-direction:column;gap:5px;margin:8px 4px 8px 8px;padding:8px 4px;background:#131416;color:#d8dde4;border-radius:15px;z-index:41}
+#ordenAppRailList{min-height:0;display:flex;flex:1 1 auto;flex-direction:column;gap:4px;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
+#ordenAppRail .orden-app-icon{flex:none;width:100%;min-height:56px;border:1px solid transparent;border-radius:9px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:5px 1px;color:#c9cdd4;transition:background .16s,color .16s}
+#ordenAppRail .orden-app-icon svg{width:21px;height:21px}
+#ordenAppRail .orden-app-icon span{font-size:9px;line-height:1.15;font-weight:600;text-align:center;overflow-wrap:anywhere;width:100%}
+#ordenAppRail .orden-app-icon:is(:hover,[aria-current=page],[aria-expanded=true]){color:#fff;background:linear-gradient(145deg,#30343a,#24262a)}
+#ordenAppRail .orden-app-icon[aria-current=page]{border-color:#4c535d;color:#b4caff}
+#ordenAppMore{margin-top:auto}
+body.orden-menu-v2 #ordenAppPanel:not([hidden]){display:flex;position:fixed;flex-direction:column;gap:10px;width:min(320px,calc(100vw - 20px));max-height:calc(100dvh - 16px);padding:12px;background:#fff;color:#252b33;border:1px solid #e1e5ea;border-radius:12px;box-shadow:0 10px 32px #10182726;z-index:105;overflow:auto}
+.orden-app-panel-title{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px}
+.orden-app-panel-title button{border-radius:7px;padding:7px;display:grid;place-items:center}
+.orden-app-panel-title button:hover{background:#eef1f5}
+#ordenAppSearch{height:38px;width:100%;border:1px solid #e1e5ea;border-radius:8px;padding:7px 10px;color:#252b33;background:white}
+#ordenAppPanelList{display:grid;gap:3px;min-height:0;overflow:auto}
+.orden-app-row{display:flex;align-items:center;gap:3px;min-width:0}
+.orden-app-open{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-align:left;padding:9px 8px;border-radius:7px;min-height:44px}
+.orden-app-open span{flex:1;min-width:0;overflow-wrap:anywhere}
+.orden-app-open:is(:hover,[aria-current=page]){background:#edf2fa;color:#225b9d}
+.orden-app-pin{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:7px;color:#8b95a3}
+.orden-app-pin[aria-pressed=true]{color:#225b9d;background:#edf2fa}
+.orden-app-pin:hover{background:#e7ecf3}
+#ordenAppCatalog{border-top:1px solid #e9edf1;padding:10px 5px 2px;font-weight:600;text-align:left;color:#225b9d}
+#ordenAppPinStatus:not(:empty),.orden-app-empty{font-size:12px;color:#6b7280;margin:0}
+body.orden-menu-v2 #navScroll :is(#posNav,#restaurantNav,#storageNav,[data-group="Personal"]){display:none!important}
+body.orden-menu-v2[data-orden-menu-app="pos"] #ordenMenuPos,body.orden-menu-v2[data-orden-menu-app="almacenamiento"] #ordenMenuStorage{display:block}
+body.orden-menu-v2[data-orden-menu-app="pos"] #navScroll,body.orden-menu-v2[data-orden-menu-app="almacenamiento"] #navScroll{display:none!important}
+body.orden-menu-v2 #ordenMenuPos .navgroup,body.orden-menu-v2 #ordenMenuStorage .navgroup{margin:3px 0}
+body.orden-menu-v2 .worknav{margin-left:0}
+@media (min-width:1101px) and (pointer:fine),(min-width:1101px) and (pointer:none),(min-width:1367px){
+ body.orden-menu-v2:not(.orden-pos-route).navcollapsed:not(.navpeek) .worknav{display:none}
+ body.orden-menu-v2:not(.orden-pos-route).navcollapsed.navpeek .worknav{left:var(--orden-rail-offset);margin:0}
+ body.orden-menu-v2:not(.orden-pos-route).navcollapsed.navpeek .workmain{margin-left:0}
+}
+@media (max-width:1100px),(max-width:1366px) and (pointer:coarse){
+ body.orden-menu-v2 #ordenAppRail:not([hidden]){display:none;position:fixed;inset:0 auto 0 0;margin:0;z-index:71;border-radius:0;width:var(--orden-rail-drawer);padding:10px 4px}
+ body.orden-menu-v2.navopen #ordenAppRail:not([hidden]){display:flex}
+ body.orden-menu-v2 .worknav,body.orden-menu-v2.navcollapsed .worknav{left:var(--orden-rail-drawer);width:min(285px,calc(100vw - var(--orden-rail-drawer) - 12px));margin:0}
+}
+html body.orden-menu-v2.orden-pos-route #ordenAppRail:not([hidden]){display:none;position:fixed;inset:0 auto 0 0;margin:0;z-index:71;border-radius:0;width:var(--orden-rail-drawer);padding:10px 4px}
+html body.orden-menu-v2.orden-pos-route.navopen #ordenAppRail:not([hidden]){display:flex}
+html body.orden-menu-v2.orden-pos-route .worknav{left:var(--orden-rail-drawer);width:min(285px,calc(100vw - var(--orden-rail-drawer) - 12px));margin:0}
+body.kitchen-role #ordenAppRail,body.kitchen-role #ordenAppPanel{display:none!important}
+@media(prefers-reduced-motion:reduce){#ordenAppRail .orden-app-icon{transition:none}}
+`;
+
+const prefPanel=`<details id="ordenMenuPreference" class="panel" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;font-size:14px;padding:2px 0">Preferencias de interfaz</summary><div style="display:grid;gap:10px;margin-top:14px"><h3>Versión del menú</h3><p>Elige la navegación para este navegador. Puedes volver al menú actual en cualquier momento.</p><label style="display:flex;align-items:center;gap:12px;border:1px solid #e4e8ed;border-radius:9px;padding:12px;cursor:pointer"><input type="radio" name="ordenMenuVersion" value="v1"><div><b>Menú V1</b><p>Menú actual, en una sola barra lateral.</p></div></label><label style="display:flex;align-items:center;gap:12px;border:1px solid #e4e8ed;border-radius:9px;padding:12px;cursor:pointer"><input type="radio" name="ordenMenuVersion" value="v2"><div><b>Menú V2</b><p>Barra de aplicaciones y menú contextual, con los mismos módulos y controles.</p></div></label></div></details>`;
+function patchMenuNavigation(s){
+ const swap=(a,b)=>{if(!s.includes(a))throw Error('Menú V2: falta '+a.slice(0,90));s=s.replace(a,()=>b)};
+ const rail='<aside id="ordenAppRail" aria-label="Aplicaciones de Orden" hidden><div id="ordenAppRailList"></div><button type="button" id="ordenAppMore" class="orden-app-icon" aria-label="Más aplicaciones" aria-controls="ordenAppPanel" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="12" y="3" width="6" height="6" rx="1"/><rect x="3" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg><span>Más</span></button></aside><section id="ordenAppPanel" aria-label="Aplicaciones activas" hidden><div class="orden-app-panel-title"><strong>Aplicaciones activas</strong><button type="button" id="ordenAppPanelClose" aria-label="Cerrar aplicaciones"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><input type="search" id="ordenAppSearch" placeholder="Buscar aplicación" aria-label="Buscar aplicación"><div id="ordenAppPanelList"></div><p id="ordenAppPinStatus" role="status" aria-live="polite"></p><button type="button" id="ordenAppCatalog">Administrar aplicaciones</button></section>';
+ swap('<aside class="worknav">',rail+'<aside class="worknav">');
+ const routeButton=(route,name,d)=>'<div class="navgroup"><button type="button" class="navdirect" data-menu-route="'+route+'" title="'+name+'"><span class="navico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg></span><span class="navlabel">'+name+'</span></button></div>';
+ const back=routeButton('inicio','Volver','M19 12H5m7-7-7 7 7 7');
+ const pos='<div class="navscroll" id="ordenMenuPos">'+back+routeButton('pos','Punto de venta',APPS[1].icon)+routeButton('documentos','Listado de documentos','M5 3h10l4 4v14H5zM8 10h8M8 14h8')+routeButton('caja','Caja','M3 5h18v14H3zM3 9h18')+'</div>';
+ const storage='<div class="navscroll" id="ordenMenuStorage">'+back+routeButton('almacenamiento','Almacenamiento',APPS[4].icon)+routeButton('descarga-masiva','Descarga masiva','M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5')+'</div>';
+ swap('<div class="navscroll" id="navScroll">',pos+storage+'<div class="navscroll" id="navScroll">');
+ // Last stylesheet: scoped overrides must win over the legacy tablet/desktop and POS drawer selectors.
+ const end=s.lastIndexOf('</body>');if(end<0)throw Error('Menú V2: documento incompleto');
+ s=s.slice(0,end)+'<style id="ordenMenuNavigationV2">'+css+'</style>'+s.slice(end);
+ const settingsScript='<script>(function(){const inputs=document.querySelectorAll(\'input[name="ordenMenuVersion"]\');function sync(){for(const b of inputs)b.checked=b.value===parent.OrdenMenuNavigation.version()}for(const b of inputs)b.addEventListener("change",()=>{if(b.checked){parent.OrdenMenuNavigation.setVersion(b.value);sync()}});window.addEventListener("pageshow",sync);window.addEventListener("focus",sync);sync()})();</script>';
+ const line=s.split('\n').find(x=>x.startsWith('const views='));
+ if(!line)throw Error('Menú V2: vistas ausentes');
+ const views=JSON.parse(line.slice(12,line.lastIndexOf('};')+1));
+ const page=views['config-apps'];
+ if(!page.includes('</main>'))throw Error('Menú V2: configuración ausente');
+ views['config-apps']=page.replace('</main>',prefPanel+'</main>').replace('</body>',settingsScript+'</body>');
+ s=s.replace(line,()=> 'const views='+JSON.stringify(views).replace(/</g,'\\u003c')+';');
+ const init='('+menuController.toString()+')({apps:'+JSON.stringify(APPS)+',menuKey:'+JSON.stringify(MENU_KEY)+',pinKey:'+JSON.stringify(PIN_KEY)+',maxPins:'+MAX_PINS+',initialPins:'+JSON.stringify(defaultPins)+',appForRoute:('+appForRoute.toString()+'),normalizePins:('+normalizePins.toString()+')});';
+ // Hooks only: all navigation still passes through show() and the existing focus/drawer logic.
+ swap('window.OrdenSyncMobileDock?.();let f=frames[actual];','window.OrdenSyncMobileDock?.();window.OrdenMenuNavigation?.onRoute(key);let f=frames[actual];');
+ swap('restoreRoute();</script>','restoreRoute();</script><script id="ordenMenuNavigationInit">'+init+'window.OrdenMenuNavigation.onRoute(currentRoute);</script>');
+ return s;
+}
+module.exports={patchMenuNavigation,appForRoute,normalizePins,APPS,MENU_KEY,PIN_KEY,MAX_PINS,defaultPins};

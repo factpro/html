@@ -1,0 +1,27 @@
+# Navegación experimental V2
+Fecha: 2026-12-18 · Orden HTML V72.42.
+
+## Decisión
+Dos versiones intercambiables, solo de navegación. V1 es el diseño original y valor predeterminado. V2 separa la selección de aplicaciones del menú contextual; no es una nueva interfaz para formularios o listados.
+
+### Preferencia
+Ajustes > Aplicaciones (ruta `/#/config-apps`) > Preferencias de interfaz (plegada por defecto) > Menú V1 / Menú V2. Persiste en `orden.ui.menu-version` en el navegador y el cambio no recarga el documento. Los accesos fijados se guardan en `orden.ui.menu-pins.v2`; máximo cinco incluyendo Gestión, que no se puede desfijar. Más lista las aplicaciones actualmente habilitadas, permite buscarlas y gestionarlas. La barra no se muestra si la única app disponible es Gestión.
+
+### Aplicaciones reales y fuentes de verdad
+- Gestión: `inicio` y rutas existentes de Gestión; conserva todos los submenús actuales.
+- Punto de venta: `pos`, solo con OrdenPOS.enabled(). En el drawer contextual se conservan accesos a venta, documentos y caja existentes.
+- Restaurante: `restaurante-pedidos` y subrutas existentes, solo con OrdenRestaurant.enabled(). Cocina abre nueva pestaña mediante la funcionalidad previa. No se unifica con Pedidos comerciales.
+- Personal: `rrhh-empleados` y subrutas existentes, solo con OrdenHRTool.enabled().
+- Almacenamiento: `almacenamiento`, solo con OrdenStorage.enabled(); acceso a descarga masiva existente.
+- Extensiones integradas (Firmas, Recordatorios, Análisis de ventas) continúan dentro de su módulo. No se crean apps o rutas que no existan.
+
+Solo cambia la navegación: reutilizar `show()`, las protecciones, historial y marcos actuales. Los accesos visibles se sincronizan sin modificar los atributos de activación de los módulos. El último acceso estable de cada aplicación se recuerda durante la sesión (por empresa), sin reabrir el editor de pedido, la cocina exclusiva ni el modal de alta de trabajador. No se agregan permisos reales al prototipo.
+
+### Responsive y compatibilidad
+- Escritorio: barra compacta fija y menú original al lado, reutilizando la contracción/fijación, hover y cierre originales. El menú contextual se oculta al contraer, y se conserva la barra de aplicaciones.
+- Tablet/móvil: reutilizar los breakpoints existentes, botón de cabecera, drawer, velo, Escape y dock. Las barras de V2 componen el drawer y se ocultan al navegar.
+- POS y edición de pedido/mesa conservan el modo de espacio amplio ya existente; abrir menú muestra el drawer. Cocina mantiene pantalla completa sin navegación general.
+- V1 no recibe reglas de layout de V2. Ningún cambio a cálculo, documento, pedido, pago, catálogo, empresa o datos demo.
+
+### Desarrollo y pruebas
+`menu-navigation.cjs` integra markup, controlador y CSS aislados al final del build. Ejecución: `node pos-build.cjs` y `node menu-navigation.test.cjs`. Las 13 suites del repositorio pasaron. Menús de Gestión, Personal y Restaurante comparados con V72.41 y coinciden byte a byte. La prueba automatizada comprueba rutas y estado del controlador compilado, no sustituye una prueba visual táctil. Vista previa confirmada en Chromium remoto a 1363 × 936: selector V1/V2, navegación Ventas/Listado, contracción y expansión por hover, fijación, Personal con su menú, POS con pantalla amplia y apertura de drawer, Más y acceso al catálogo. Chromium local sin binario; la herramienta remota no permite ajustar el viewport. La verificación visual en tablet y móvil queda pendiente; reglas responsive cubiertas por pruebas automatizadas.

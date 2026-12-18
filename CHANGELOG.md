@@ -1,5 +1,11 @@
 # Historial de versiones — Orden HTML
 
+## V72.42 — 2026-12-18
+
+- Menú V2 experimental y reversible en Ajustes > Aplicaciones > Preferencias de interfaz, con V1 intacto por defecto. Barra compacta de aplicaciones activas, Más, buscador y fijados; navegación contextual y los mismos submenús/rutas.
+- Reutiliza apertura, cierre, hover, contracción, drawer y dock móvil; POS y cocina conservan sus modos de trabajo. Preferencia local; ningún cambio a operaciones ni datos.
+- Build y 13 suites automatizadas correctos. Vista previa verificada en navegador de escritorio: V1/V2, Ventas, contracción/hover, Personal, POS amplio y su drawer, Más. Revisión visual en tablet/móvil pendiente; reglas responsive verificadas por pruebas.
+
 ## V72.41 — 2026-12-18
 
 - Pedidos móvil: solo dos filas visibles, Pedidos/Mesas + Crear y búsqueda + Opciones; historial, Kanban, filtros y acceso a Cocina se despliegan en el mismo panel. Alcance visible junto al contador. Sin duplicar los controles; restauración de la barra original al pasar a escritorio.

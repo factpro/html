@@ -1,0 +1,62 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const {appForRoute,normalizePins,APPS,MAX_PINS,defaultPins,MENU_KEY,PIN_KEY}=require('./menu-navigation.cjs');
+assert.equal(appForRoute('venta'),'gestion');assert.equal(appForRoute('pos'),'pos');
+assert.equal(appForRoute('restaurante-pedido-editar'),'restaurante');assert.equal(appForRoute('rrhh-nomina'),'personal');
+assert.equal(appForRoute('almacenamiento'),'almacenamiento');assert.equal(appForRoute('analisis-ventas'),'gestion');
+assert.deepEqual(normalizePins(['pos','pos','unknown','gestion','personal'],APPS,MAX_PINS),['gestion','pos','personal']);
+assert.deepEqual(normalizePins([],APPS,MAX_PINS),['gestion']);
+const html=fs.readFileSync('dist/index.html','utf8');
+assert.ok(html.includes('Orden · Sistema integrado V72.42'));
+assert.ok(html.includes('id="ordenAppRail" aria-label="Aplicaciones de Orden" hidden'));
+for(const id of ['navScroll','personalNav','restaurantMenu','sideCollapse','sideToggle','navveil','ordenMobileDock'])assert.ok(html.includes('id="'+id+'"'),id);
+const nav=html.slice(html.indexOf('id="navScroll"'),html.indexOf('<div class="navfixed">'));
+for(const route of ['venta','documentos','nc','ingresos','pedidos','guias-crear','guias-lista','compras-crear','compras-lista','ordenes-crear','ordenes-lista','transferencias-crear','transferencias-lista','ajustes-crear','ajustes-lista','kardex','movimientos','cobranza','pagos','prestamos','bancos','clientes','proveedores','sunat-control','balance','flujo','descarga-masiva','config-apps'])assert.ok(nav.includes('data-view="'+route+'"'),route);
+const line=html.split('\n').find(x=>x.startsWith('const views='));
+const views=JSON.parse(line.slice(12,line.lastIndexOf('};')+1));
+assert.ok(views['config-apps'].includes('<details id="ordenMenuPreference"'));
+assert.ok(views['config-apps'].includes('name="ordenMenuVersion" value="v1"'));
+assert.ok(views['config-apps'].includes('name="ordenMenuVersion" value="v2"'));
+const style=html.match(/<style id="ordenMenuNavigationV2">([\s\S]*?)<\/style>/)[1];
+assert.match(style,/body\.orden-menu-v2\.navopen #ordenAppRail/);
+assert.match(style,/body\.orden-menu-v2:not\(\.orden-pos-route\)\.navcollapsed:not\(\.navpeek\) \.worknav\{display:none\}/);
+assert.match(style,/body\.kitchen-role #ordenAppRail/);
+assert.match(style,/max-width:1100px/);
+assert.match(style,/max-width:1366px.*pointer:coarse/);
+assert.match(style,/prefers-reduced-motion:reduce/);
+const start=html.indexOf('(function menuController(config)');
+const end=html.indexOf('window.OrdenMenuNavigation.onRoute(currentRoute);</script>',start);
+assert.ok(start>0&&end>start);
+const src=html.slice(start,end);
+new vm.Script(src);
+for(const script of html.matchAll(/<script(?:\s[^>]*?)?>([\s\S]*?)<\/script>/gi))new vm.Script(script[1]);
+for(const script of views['config-apps'].matchAll(/<script(?:\s[^>]*?)?>([\s\S]*?)<\/script>/gi))new vm.Script(script[1]);
+
+// Simulate actual compiled controller and existing route handler, not a duplicate navigation model.
+class Element{
+ constructor(){this.hidden=true;this.dataset={};this.attrs={};this.handlers={};this.textContent='';this.value='';this.style={};this.offsetWidth=300;this.offsetHeight=200;this.innerHTML='';this.classes=new Set();this.classList={contains:k=>this.classes.has(k),toggle:(k,force)=>{const on=force===undefined?!this.classes.has(k):force;on?this.classes.add(k):this.classes.delete(k);return on},remove:(...k)=>k.forEach(x=>this.classes.delete(x))};}
+ setAttribute(k,v){this.attrs[k]=v} addEventListener(k,h){this.handlers[k]=h} contains(x){return x===this} focus(){} querySelector(){return null} getBoundingClientRect(){return {top:50,right:60}} emit(k,e={}){this.handlers[k]?.(e)}
+}
+const els=new Map(),get=id=>{if(!els.has(id))els.set(id,new Element());return els.get(id)};
+const doc={body:get('body'),getElementById:get,querySelector:get,querySelectorAll:()=>[],addEventListener:()=>{}};
+const local=new Map(),enabled={pos:true,restaurante:false,personal:true,almacenamiento:false};
+const window={OrdenPOS:{enabled:()=>enabled.pos},OrdenRestaurant:{enabled:()=>enabled.restaurante},OrdenHRTool:{enabled:()=>enabled.personal},OrdenStorage:{enabled:()=>enabled.almacenamiento},OrdenKitchen:{active:()=>false},addEventListener(){}};
+const routeMeta=Object.fromEntries(['inicio','venta','documentos','pos','restaurante-pedidos','restaurante-mesas','restaurante-pedido-editar','rrhh-empleados','rrhh-nomina','almacenamiento','config-apps','marketplace'].map(x=>[x,[]]));
+const visits=[];
+const ctx={document:doc,window,localStorage:{getItem:k=>local.get(k)||null,setItem:(k,v)=>local.set(k,v)},currentRoute:'inicio',active:'a',routeMeta,MutationObserver:class{observe(){}},smallNav:{matches:false},hoverNav:{matches:false},close(){},syncNavCollapse(){},toggleNavPin(){doc.body.classes.delete('navcollapsed')},clearTimeout(){},setTimeout(){},peekTimer:0,peekBlocked:false,startPeek(){},stopPeek(){},innerWidth:1400,innerHeight:900,show:key=>{visits.push(key);ctx.currentRoute=key;window.OrdenMenuNavigation.onRoute(key)}};
+vm.runInNewContext(src,ctx);
+const api=window.OrdenMenuNavigation,rail=get('ordenAppRail'),railList=get('ordenAppRailList'),panel=get('ordenAppPanel'),more=get('ordenAppMore');
+const click=(id,value,type='app')=>get(id).emit('click',{target:{closest:sel=>sel==='[data-menu-'+type+']'?{dataset:{[type==='app'?'menuApp':'menuPin']:value}}:null}});
+assert.equal(api.version(),'v1');assert.equal(rail.hidden,true);
+api.setVersion('v2');assert.equal(local.get(MENU_KEY),'v2');assert.equal(rail.hidden,false);assert.equal(visits.length,0);
+assert.ok(railList.innerHTML.includes('data-menu-app="pos"'));assert.ok(!railList.innerHTML.includes('data-menu-app="restaurante"'));
+enabled.restaurante=true;api.refresh();assert.ok(railList.innerHTML.includes('data-menu-app="restaurante"'));
+ctx.show('documentos');click('ordenAppRail','restaurante');assert.equal(ctx.currentRoute,'restaurante-pedidos');assert.equal(doc.body.dataset.ordenMenuApp,'restaurante');
+ctx.show('restaurante-mesas');ctx.show('restaurante-pedido-editar');click('ordenAppRail','gestion');assert.equal(ctx.currentRoute,'documentos');
+click('ordenAppRail','restaurante');assert.equal(ctx.currentRoute,'restaurante-mesas');
+enabled.almacenamiento=true;api.refresh();more.emit('click');assert.equal(panel.hidden,false);assert.ok(get('ordenAppPanelList').innerHTML.includes('Almacenamiento'));
+click('ordenAppPanel','almacenamiento','pin');assert.ok(JSON.parse(local.get(PIN_KEY)).includes('almacenamiento'));assert.ok(railList.innerHTML.includes('data-menu-app="almacenamiento"'));
+click('ordenAppPanel','almacenamiento');assert.equal(ctx.currentRoute,'almacenamiento');assert.equal(panel.hidden,true);
+api.setVersion('v1');assert.equal(rail.hidden,true);assert.equal(ctx.currentRoute,'almacenamiento');
+api.setVersion('v2');enabled.personal=enabled.pos=enabled.restaurante=enabled.almacenamiento=false;api.refresh();assert.equal(rail.hidden,true);assert.equal(api.version(),'v2');
+console.log('Menú V2: preferencia reversible sin recargar, rutas existentes, grupos V1, selección, activación, accesos fijados, retorno por aplicación y breakpoints comprobados.');
