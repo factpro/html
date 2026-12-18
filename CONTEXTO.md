@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-18
 Versión de partida verificada: V62
-Versión actual del build: V72.32
+Versión actual del build: V72.33
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.32: 3c3712a18b688d5fe4660d434b13e4ee549c5fb1 (V72.31). Consultar main para el último commit.
+Base verificada para V72.33: 54c02210bbe6f3cab13cdb812998adf6bafb5ccd (V72.32). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -125,3 +125,9 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Activar Restaurante conserva su estado por empresa. Entrar desde el catálogo o menú abre Salas y mesas (ruta `/#/restaurante/salas-y-mesas`); `/#/restaurante` continúa como acceso compatible. Menú propio con Volver, Punto de venta, Caja, Salas y mesas, Comandas, Modificadores, Zonas de producción e Impresoras. Todas las subrutas quedan protegidas por el estado de activación.
 - Punto de venta y Caja reutilizan exactamente los marcos existentes venta y caja; no duplicar el catálogo, ventas, pagos, estado de caja ni operaciones. El POS mantiene su modo de menú ocultable y se accede desde Restaurante sin habilitar el acceso independiente POS por defecto. Las cinco vistas específicas permanecen vacías, sin implementar mesas, comandas ni flujos de restaurante.
 - Accesos rápidos móviles: POS, Mesas, Caja y Más (abre menú propio). Volver retorna al inicio de Orden. Build y ocho suites automatizadas correctas: rutas, filtros, estado por empresa, navegación Personal preservada y reutilización de marcos. Pendiente revisión visual tablet/móvil.
+
+## Restaurante — POS compartido V72.33
+
+- Al activar Restaurante aparecen tres pestañas POS, Mesas y Pedidos en el único POS existente (incluido acceso retail activo); si se desactiva, vuelve al POS retail. Entrada Restaurante ahora abre el POS; Salas y mesas abre la misma vista con la pestaña Mesas. No se duplica venta ni caja.
+- Mesas por establecimiento/salón de ejemplo, apertura con mesero/comentario, conservación de carritos por mesa, confirmación y precuenta imprimible local. Pedidos de delivery o recojo con tablero Pendiente, En preparación, Listo, Entregado. Confirmación y modificaciones de orden no generan movimientos; solo el cobro compartido registra venta y vincula restaurantOrderId. Estado del pedido separado de cobro; mesa se libera al cancelar o registrar la venta. Otros espacios de Restaurante permanecen vacíos.
+- restaurant-pos.cjs contiene el estado y controlador, integrado al cierre de pos() de pos-build.cjs; restaurant-pos.css adapta el layout. Datos de ejemplo persistidos por empresa; no integración real de cocina/impresión, multiusuario, reparto ni configuración de plano. Especificación y limitaciones en docs/restaurante-pos.md. Build y nueve suites correctas, incluyendo mesas únicas, confirmación/revisión, cobro único, entrega, cancelación, almacenamiento e aislamiento. Verificación visual de responsive pendiente.

@@ -1,5 +1,10 @@
 # Historial de versiones — Orden HTML
 
+## V72.33 — 2026-12-18
+
+- Restaurante habilita POS, Mesas y Pedidos en el mismo marco y flujo de ventas existente. Salas y mesas abre la pestaña operativa; apertura, mesero, carrito persistente, confirmación y precuenta sin emitir documentos. Delivery/recojo con tablero de preparación y entrega. Cobro común, referencia operativa por venta y liberación de mesa al cierre. Retail intacto al desactivar.
+- Estado demo por empresa, salones/mesas de ejemplo, sin cocina, impresoras ni reparto reales. Especificación en docs/restaurante-pos.md. Build y nueve suites automatizadas correctas; revisión visual responsive pendiente.
+
 ## V72.32 — 2026-12-18
 
 - Restaurante abre un espacio con menú independiente como Personal; Salas y mesas como entrada, Volver a Inicio. Accesos a Punto de venta, Caja, Comandas, Modificadores, Zonas de producción e Impresoras.
