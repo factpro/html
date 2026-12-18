@@ -1,12 +1,12 @@
 # Orden — continuidad del prototipo HTML
 
-Actualizado: 2026-12-17
+Actualizado: 2026-12-18
 Versión de partida verificada: V62
-Versión actual del build: V72.29
+Versión actual del build: V72.30
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.29: 011ea735ebff8df724a38fcf15661561e3e29bd3 (V72.28). Consultar main para el último commit.
+Base verificada para V72.30: 4d9f2c3f41215cded2ba94d38055b0399320d6e8 (V72.29). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -87,11 +87,11 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 
 ## Almacenamiento
 
-- Herramientas > Almacenamiento permite activar, abrir y desactivar por empresa. Su acceso va en el menú desplazable antes de Ajustes, no en el pie fijo. Desactivar oculta el acceso del menú sin borrar archivos, descargas ni afectar Descarga masiva de Reportes.
+- Aplicaciones > Almacenamiento permite activar, abrir y desactivar por empresa. Su acceso va en el menú desplazable antes de Ajustes, no en el pie fijo. Desactivar oculta el acceso del menú sin borrar archivos, descargas ni afectar Descarga masiva de Reportes.
 
 ## Análisis de ventas
 
-- Herramientas > Análisis de ventas permite activar, abrir y desactivar por empresa; desactivado inicialmente. Solo las empresas habilitadas ven el acceso bajo Reportes; la desactivación no modifica ventas ni reportes guardados.
+- Aplicaciones > Análisis de ventas permite activar, abrir y desactivar por empresa; desactivado inicialmente. Solo las empresas habilitadas ven el acceso bajo Reportes; la desactivación no modifica ventas ni reportes guardados.
 
 
 ## Personal — motor V72.26
@@ -111,3 +111,9 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Tabla AFP central por devengo: fondo, prima con tope, flujo sobre remuneración; saldo anual informativo sin descuento al sueldo. SBS dic 2026: saldo Habitat 1.25%, Integra 0.78%, Prima 1.25%, Profuturo 0.68%. Los datos legales futuros necesitan fuente vigente; el HTML no tiene sincronizador SBS en servidor. Contrato de ingestión, fórmulas y pruebas en docs/personal-peru.md.
 
 - V72.29: prueba real del editor web V72.28 con Andrea, base 5,000, flujo 4,358 neto, saldo 4,431.50 neto y guardado comprobados. Eliminada revisión manual duplicada de la capa histórica: líneas con motor completo y sin alertas se validan por cálculo; incidencias pendientes conservan bloqueo/revisión explícita. Contador muestra validados. Prueba de la cadena real de aprobación y preservación de aprobados.
+
+## Aplicaciones — V72.30
+
+- El acceso de navegación y la cabecera de Herramientas pasan a Aplicaciones. Se conserva la ruta `/#/marketplace`, los estados por empresa y el enlace de Ajustes > Aplicaciones.
+- Restaurante se incorpora al catálogo Todas como tarjeta estática de simulación, buscable y marcada Próximamente. No se activa, no abre un módulo, no aparece en Mis aplicaciones ni tiene operaciones o datos propios. Resto de tarjetas intactas.
+- Build y ocho suites automatizadas correctas; regresión de etiquetas, catálogo, búsqueda y filtro Mis aplicaciones en sales-report.test.cjs. Revisión visual local pendiente: ejecutable Chromium no disponible.

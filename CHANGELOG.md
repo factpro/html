@@ -1,5 +1,11 @@
 # Historial de versiones — Orden HTML
 
+## V72.30 — 2026-12-18
+
+- Herramientas se renombra Aplicaciones en navegación, encabezados y enlace de Ajustes; ruta `/#/marketplace` preservada.
+- Restaurante: tarjeta de simulación en Todas y búsqueda, Próximamente, sin activación ni funciones.
+- Build y ocho suites automatizadas correctas; búsqueda, filtros y etiquetas comprobados. Revisión visual local pendiente por ausencia del ejecutable Chromium.
+
 ## V72.29 — 2026-12-17
 
 - Corrige bloqueo de aprobación heredado para líneas ya validadas por el motor; solo las alertas requieren revisión manual. Estado de validación en detalle de planilla.
