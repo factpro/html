@@ -1,5 +1,11 @@
 # Historial de versiones — Orden HTML
 
+## V72.32 — 2026-12-18
+
+- Restaurante abre un espacio con menú independiente como Personal; Salas y mesas como entrada, Volver a Inicio. Accesos a Punto de venta, Caja, Comandas, Modificadores, Zonas de producción e Impresoras.
+- POS y Caja comparten exactamente las vistas y datos de Orden; los espacios específicos de Restaurante permanecen vacíos. Rutas legibles protegidas por empresa; accesos rápidos móviles propios.
+- Build y ocho suites automatizadas correctas (rutas, marco compartido y activación). Pendiente revisión visual en tablet y móvil.
+
 ## V72.31 — 2026-12-18
 
 - Restaurante pasa a Disponible/Activada, con activar, abrir y desactivar por empresa (desactivado de inicio). Menú dinámico, Mis aplicaciones y Ajustes > Aplicaciones sincronizados.

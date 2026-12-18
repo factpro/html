@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-18
 Versión de partida verificada: V62
-Versión actual del build: V72.31
+Versión actual del build: V72.32
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.31: 2ae63b9a7db166c70130603ec909730376c2e987 (V72.30). Consultar main para el último commit.
+Base verificada para V72.32: 3c3712a18b688d5fe4660d434b13e4ee549c5fb1 (V72.31). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -119,3 +119,9 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Build y ocho suites automatizadas correctas; regresión de etiquetas, catálogo, búsqueda y filtro Mis aplicaciones en sales-report.test.cjs. Revisión visual local pendiente: ejecutable Chromium no disponible.
 
 - V72.31: build y ocho suites automatizadas correctas, incluyendo ciclo Restaurante, persistencia, aislamiento por empresa, ruta protegida, vista vacía y filtros. Pendiente revisión visual en tablet y móvil.
+
+## Restaurante — espacio independiente V72.32
+
+- Activar Restaurante conserva su estado por empresa. Entrar desde el catálogo o menú abre Salas y mesas (ruta `/#/restaurante/salas-y-mesas`); `/#/restaurante` continúa como acceso compatible. Menú propio con Volver, Punto de venta, Caja, Salas y mesas, Comandas, Modificadores, Zonas de producción e Impresoras. Todas las subrutas quedan protegidas por el estado de activación.
+- Punto de venta y Caja reutilizan exactamente los marcos existentes venta y caja; no duplicar el catálogo, ventas, pagos, estado de caja ni operaciones. El POS mantiene su modo de menú ocultable y se accede desde Restaurante sin habilitar el acceso independiente POS por defecto. Las cinco vistas específicas permanecen vacías, sin implementar mesas, comandas ni flujos de restaurante.
+- Accesos rápidos móviles: POS, Mesas, Caja y Más (abre menú propio). Volver retorna al inicio de Orden. Build y ocho suites automatizadas correctas: rutas, filtros, estado por empresa, navegación Personal preservada y reutilización de marcos. Pendiente revisión visual tablet/móvil.
