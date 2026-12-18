@@ -45,7 +45,7 @@ console.log('Restaurante POS: mesas únicas por sede/salón, estado y cambios co
 // Navigation: no standalone POS tab, no retail order while Restaurant app is enabled.
 assert.ok(!script.includes('data-rview="pos"'));
 assert.match(script,/view='mesas'/);
-assert.ok(script.includes("v==='orden'&&activeOrder()?'orden':v==='pedidos'?'pedidos':'mesas'"));
+assert.ok(script.includes("v==='orden'&&activeOrder()?'orden':v==='pedido'?'pedido':'mesas'"));
 assert.ok(script.includes("restoreState(t.state);select('orden')"));
 assert.ok(script.includes("board.querySelector('.rboard-main').prepend(nav)"));
 assert.ok(script.includes("root.querySelector('.pt').prepend(editorNav);p('pFields').before(reviewNav)"));
@@ -61,7 +61,9 @@ assert.ok(css.includes('min-height:44px'));
 assert.ok(css.includes('#pos.review #rReviewNav:not([hidden])'));
 assert.ok(css.includes('@container pos-catalog (max-width:540px)'));
 assert.ok(css.includes('#rEditorNav{flex:1 0 100%'));
-assert.ok(script.includes("const current=view==='orden'?(activeOrder()?.kind==='table'?'mesas':'pedidos'):view"));
+assert.ok(script.includes("const current=view==='orden'?(activeOrder()?.kind==='table'?'mesas':'pedidos'):view==='pedido'?'pedidos':view"));
 assert.ok(!script.includes("p('pTabs').before(editorNav)"));
-assert.ok(script.includes("parent.OrdenShow(v==='ordenes'?'restaurante-ordenes':v==='pedidos'?'restaurante-pedidos':'restaurante-mesas')"));
+assert.ok(script.includes("parent.OrdenShow(v==='pedidos'?'restaurante-pedidos':'restaurante-mesas')"));
 console.log('Restaurante: Mesas como entrada, edición solo desde orden, selector integrado, retail oculto reversible y controles táctiles.');
+
+assert.ok(!script.includes('data-rview="ordenes"')&&!script.includes('rkanban'));assert.ok(script.includes('function newPedido(preferredSite)'));

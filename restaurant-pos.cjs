@@ -113,7 +113,6 @@ function restaurantModel(storage, company) {
 function restaurantController(){
  let model=null,company='',on=false,view='mesas',site='',room='Salón principal',timer=null,nav,editorNav,reviewNav,board,dialog,bar;
  const rooms={'Salón principal':8,'Terraza':4};
- const stages={pending:'Pendiente',preparing:'En preparación',ready:'Listo',dispatch:'En reparto',delivered:'Entregado'};
  const tab=()=>tabs.find(t=>t.id===activeTab);
  const activeOrder=()=>on&&model?.get(tab()?.restaurantId);
  const label=o=>o.kind==='table'?'Mesa '+o.table:'Pedido '+String(o.number).padStart(3,'0');
@@ -124,7 +123,7 @@ function restaurantController(){
  function queueSave(){if(!on||view!=='orden'||switching||!activeOrder()||demoSaleSaved)return;clearTimeout(timer);timer=setTimeout(()=>{saveNow();actions()},170)}
  function mount(){
   function makeNav(id){const n=document.createElement('nav');n.id=id;n.className='rSwitch';n.hidden=true;n.setAttribute('aria-label','Operación de restaurante');
-   n.innerHTML='<button type="button" data-rview="ordenes">Órdenes</button><button type="button" data-rview="mesas">Mesas</button><button type="button" data-rview="pedidos">Pedidos</button>';
+   n.innerHTML='<button type="button" data-rview="pedidos">Pedidos</button><button type="button" data-rview="mesas">Mesas</button>';
    n.onclick=e=>{const b=e.target.closest('[data-rview]');if(b)navigate(b.dataset.rview)};return n}
   nav=makeNav('rNav');editorNav=makeNav('rEditorNav');reviewNav=makeNav('rReviewNav');
   board=document.createElement('section');board.id='rBoard';board.hidden=true;root.after(board);
@@ -137,11 +136,9 @@ function restaurantController(){
   window.addEventListener('pagehide',saveNow);
   window.addEventListener('storage',e=>{if(model&&(e.key===model.key||e.key===null)&&model.refresh()&&on&&enabled){if(!board.hidden)drawBoard();else actions()}});
   board.addEventListener('change',e=>{if(e.target.id==='rSite')site=e.target.value;if(e.target.id==='rRoom')room=e.target.value;drawBoard()});
-  board.onclick=e=>{let b=e.target.closest('button');if(!b)return;const {rtable,rorder,radvance,rnew}=b.dataset;
+  board.onclick=e=>{let b=e.target.closest('button');if(!b)return;const {rtable}=b.dataset;
    if(rtable){const n=Number(rtable),o=model.table(site,room,n);if(o)open(o);else openDialog('table',n)}
-   else if(rorder){let o=model.get(rorder);if(o)open(o)}
-   else if(radvance){if(model.advance(radvance)){message();drawBoard()}else toast('Confirma la orden antes de cambiar su estado')}
-   else if(rnew)openDialog('delivery')
+
   };
  }
  function sync(nextView){
@@ -161,17 +158,17 @@ function restaurantController(){
  function suspend(){saveNow();nav.hidden=editorNav.hidden=reviewNav.hidden=board.hidden=bar.hidden=true;dialog.close();document.body.classList.remove('restaurant-pos')}
  function navigate(v){
   // Route through the shell so title, history and mobile dock follow the selected board.
-  try{if(typeof parent.OrdenShow==='function'){if(view==='orden')remember();if(v==='ordenes'){view='mesas';overlay.hidden=true;root.classList.remove('review')}parent.OrdenShow(v==='ordenes'?'restaurante-ordenes':v==='pedidos'?'restaurante-pedidos':'restaurante-mesas');return}}catch{}
-  select(v)
+  try{if(typeof parent.OrdenShow==='function'){if(view==='orden')remember();overlay.hidden=true;root.classList.remove('review');parent.OrdenShow(v==='pedidos'?'restaurante-pedidos':'restaurante-mesas');return}}catch{}
+  select(v==='pedidos'?'pedido':v)
  }
- function select(v){if(!on||!enabled)return;saveNow();view=v==='orden'&&activeOrder()?'orden':v==='pedidos'?'pedidos':'mesas';const editing=view==='orden';
+ function select(v){if(!on||!enabled)return;if(dialog.open){dialog.onclose=null;dialog.close()}saveNow();view=v==='orden'&&activeOrder()?'orden':v==='pedido'?'pedido':'mesas';const editing=view==='orden';
   root.hidden=!editing;board.hidden=editing;nav.hidden=editing;editorNav.hidden=reviewNav.hidden=!editing;
   syncNav();
   if(editing){drawCart();actions()}else{overlay.hidden=true;root.classList.remove('review');drawBoard()}
  }
  // Keep the active section visible also while editing an order; both buttons remain actionable.
  function syncNav(){
-  const current=view==='orden'?(activeOrder()?.kind==='table'?'mesas':'pedidos'):view;
+  const current=view==='orden'?(activeOrder()?.kind==='table'?'mesas':'pedidos'):view==='pedido'?'pedidos':view;
   for(const n of [nav,editorNav,reviewNav])n.querySelectorAll('[data-rview]').forEach(b=>{const selected=b.dataset.rview===current;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));b.title='Volver a '+b.textContent.toLowerCase()});
  }
  function siteSelect(){return '<label>Establecimiento<select id="rSite">'+[...p('establishment').options].map(o=>'<option value="'+esc(o.value)+'" '+(o.value===site?'selected':'')+'>'+esc(o.label)+'</option>').join('')+'</select></label>'}
@@ -184,20 +181,20 @@ function restaurantController(){
     cards.push('<button type="button" class="rtable '+state+'" data-rtable="'+n+'"><span class="rtable-name">Mesa '+n+'</span><span class="rtable-status"><i></i>'+(!o?'Libre':o.confirmed?(model.kitchenStatus(o)==='ready'?'Listo para servir':model.kitchenStatus(o)==='preparing'?'Preparando':'En atención'):'Abierta')+'</span><strong>'+ (o?esc(o.draft.total):'')+'</strong><small>'+ (o?esc(o.waiter||'Sin mesero')+' · '+time(o):'')+'</small></button>')}
    board.innerHTML='<div class="rboard-top"><div class="rboard-main"><div class="rfilters">'+siteSelect()+'<label>Salón<select id="rRoom">'+Object.keys(rooms).map(n=>'<option '+(room===n?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label></div></div><div class="rlegend"><span><i class="free"></i>Libres '+counts.free+'</span><span><i class="open"></i>Abiertas '+counts.open+'</span><span><i class="occupied"></i>En atención '+counts.occupied+'</span></div></div><div class="rtable-grid">'+cards.join('')+'</div>';
   }else{
-   const orders=model.list().filter(o=>o.kind!=='table'&&o.site===site&&o.status!=='cancelled').slice().reverse();
-   const next={pending:'Preparar',preparing:'Marcar listo',ready:'Entregar',dispatch:'Entregar'};
-   board.innerHTML='<div class="rboard-top"><div class="rboard-main"><div class="rfilters">'+siteSelect()+'</div></div><button type="button" class="rprimary" data-rnew="1">+ Crear pedido</button></div><div class="rkanban">'+Object.entries(stages).map(([k,title])=>{let a=orders.filter(o=>o.status===k);return '<section class="rcolumn '+k+'"><h3>'+title+' <span>'+a.length+'</span></h3><div class="rcolumn-body">'+(a.length?a.map(o=>'<article class="rorder-card"><button type="button" class="rorder-open" data-rorder="'+esc(o.id)+'"><strong>'+esc(label(o))+' <span>'+esc(o.draft.total)+'</span></strong><small>'+esc(type(o))+' · '+time(o)+'</small><small>'+esc(o.draft.fields.customer||'Cliente varios')+'</small>'+(o.address?'<small>'+esc(o.address)+'</small>':'')+'<span class="rpayment '+(o.sale?'paid':'')+'">'+(o.sale?'Cobrado · '+esc(o.sale.no):!o.confirmed?'Sin confirmar':model.changed(o)?'Cambios sin confirmar':'Por cobrar')+'</span></button>'+(next[k]&&model.ready(o)?'<button type="button" class="radvance" data-radvance="'+esc(o.id)+'">'+(k==='ready'&&o.kind==='delivery'?'Despachar':next[k])+' →</button>':'')+'</article>').join(''):'<div class="rnone">Sin pedidos</div>')+'</div></section>'}).join('')+'</div>';
+   // Only a temporary host for the existing create/open POS flow; no second orders board.
+   board.innerHTML='<div class="rboard-top"><div class="rboard-main"></div></div>';
   }
   board.querySelector('.rboard-main').prepend(nav);
  }
  function openDialog(kind,n){
-  const tableMode=kind==='table';const sellers=[...p('seller').options];
-  dialog.innerHTML='<form method="dialog" id="rForm"><header><strong>'+ (tableMode?'Abrir mesa '+n:'Crear pedido')+'</strong><button type="button" aria-label="Cerrar" id="rDialogClose">×</button></header><div class="rDialogBody">'+(tableMode?'<small>'+esc(site)+' · '+esc(room)+'</small><label>Mesero<select name="waiter">'+sellers.map(o=>'<option>'+esc(o.label)+'</option>').join('')+'</select></label>':'<label>Tipo de pedido<select name="kind" id="rKind"><option value="delivery">Delivery</option><option value="pickup">Para llevar</option></select></label><label>Teléfono<input name="phone" type="tel" autocomplete="off"></label><label id="rAddressLabel">Dirección<input name="address" required autocomplete="off"></label>')+'<label>Comentario<textarea name="note" rows="2"></textarea></label></div><footer><button type="button" id="rDialogCancel">Cancelar</button><button type="submit" class="rprimary">'+(tableMode?'Abrir mesa':'Crear pedido')+'</button></footer></form>';
+  const tableMode=kind==='table';let submitted=false;const sellers=[...p('seller').options];
+  dialog.innerHTML='<form method="dialog" id="rForm"><header><strong>'+ (tableMode?'Abrir mesa '+n:'Crear pedido')+'</strong><button type="button" aria-label="Cerrar" id="rDialogClose">×</button></header><div class="rDialogBody">'+(tableMode?'<small>'+esc(site)+' · '+esc(room)+'</small><label>Mesero<select name="waiter">'+sellers.map(o=>'<option>'+esc(o.label)+'</option>').join('')+'</select></label>':siteSelect().replace('id="rSite"','name="site"')+'<label>Tipo de pedido<select name="kind" id="rKind"><option value="pickup">Para llevar</option><option value="delivery">Delivery</option></select></label><label>Teléfono<input name="phone" type="tel" autocomplete="off"></label><label id="rAddressLabel" hidden>Dirección<input name="address" autocomplete="off"></label>')+'<label>Comentario<textarea name="note" rows="2"></textarea></label></div><footer><button type="button" id="rDialogCancel">Cancelar</button><button type="submit" class="rprimary">'+(tableMode?'Abrir mesa':'Crear pedido')+'</button></footer></form>';
   p('rDialogClose').onclick=p('rDialogCancel').onclick=()=>dialog.close();
+  dialog.onclose=()=>{if(!tableMode&&!submitted&&view==='pedido')navigate('pedidos')};
   if(!tableMode)p('rKind').onchange=()=>{const visible=p('rKind').value==='delivery';p('rAddressLabel').hidden=!visible;p('rAddressLabel').querySelector('input').required=visible};
-  p('rForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.currentTarget),state=emptyState();state.fields.establishment=site;if(tableMode){const seller=sellers.find(o=>o.label===f.get('waiter'));if(seller)state.fields.seller=seller.value}
+  p('rForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.currentTarget),state=emptyState();if(!tableMode)site=String(f.get('site')||site);state.fields.establishment=site;if(tableMode){const seller=sellers.find(o=>o.label===f.get('waiter'));if(seller)state.fields.seller=seller.value}
    let o=model.create({kind:tableMode?'table':f.get('kind'),site,room:tableMode?room:'',table:tableMode?n:null,waiter:tableMode?f.get('waiter'):'',address:f.get('kind')==='delivery'?String(f.get('address')||''):'',phone:String(f.get('phone')||''),note:String(f.get('note')||'')},state);
-   if(!o){toast('La mesa ya está abierta');drawBoard();dialog.close();return}message();dialog.close();open(o);toast(tableMode?'Mesa abierta. Agrega productos.':'Pedido creado. Agrega productos.')
+   if(!o){toast('La mesa ya está abierta');drawBoard();dialog.close();return}message();submitted=true;dialog.close();open(o);toast(tableMode?'Mesa abierta. Agrega productos.':'Pedido creado. Agrega productos.')
   };
   dialog.showModal()
  }
@@ -210,7 +207,7 @@ function restaurantController(){
   activeTab=t.id;restoreState(t.state);select('orden')
  }
  function openById(id){model?.refresh();const o=model?.get(id);if(!on||!enabled||!o||o.status==='cancelled')return false;open(o);return true}
- function newPedido(){if(!on||!enabled)return false;openDialog('delivery');return true}
+ function newPedido(preferredSite){if(!on||!enabled)return false;const opts=[...p('establishment').options];if(opts.some(o=>o.value===preferredSite))site=preferredSite;select('pedido');openDialog('delivery');return true}
  function locked(o){return !!o.sale||(o.kind!=='table'&&['dispatch','delivered'].includes(o.status))}
  function actions(){
   if(!bar||!enabled)return;

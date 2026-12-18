@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-18
 Versión de partida verificada: V62
-Versión actual del build: V72.37
+Versión actual del build: V72.38
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.37: e1ebc6b61670865139652fabd6feba2fa1435413 (V72.36). Consultar main para el último commit.
+Base verificada para V72.38: fdca08f48d8c843f9ffe9a81ae4af4e914a5fdcb (V72.37). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -161,3 +161,11 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Confirmar guarda una revisión y genera solo incrementos de cantidades como comandas nuevas. Los ajustes negativos conservan cantidades originales, preparación e historial; se retiran primero cantidades pendientes y después las preparadas. Cambios sin confirmar no llegan a cocina. Se registran inicio, fin, despacho, entrega/servicio, cancelación y venta; registros anteriores se migran sin inventar horas. Cocina: pulsación comienza producto, segunda termina; Iniciar todo / Terminar todo / Finalizar preparación. El avance usa unidades, no filas.
 - Atención y cobro independientes: delivery Lista → En reparto → Entregada; recojo Lista → Entregada; mesa Lista → Servida (puede pedir más antes de cobrar). Cierre operativo cuando se registra venta y se sirve/entrega, aunque sea crédito; estado de cobro se consulta de la venta y movimientos existentes. Cobrar libera mesa como antes y no borra comandas. No inventar pagos ni afectar caja al cambiar estados operativos.
 - Build y once suites correctos, incluida nueva restaurant-orders.test.cjs (comandas, parciales, cantidades retiradas, tiempos, entrega, cierre, persistencia y rutas). Revisión visual en dispositivos físicos pendiente. Pendiente backend con identidad del operario, sincronización multiusuario y control de concurrencia por revisión/transacción; no se implementan impresoras, modificadores ni zonas.
+
+
+## Restaurante — Pedidos unificados V72.38
+
+- Decisión vigente: un único módulo Pedidos dentro de Restaurante, independiente de Pedidos comerciales. Reemplaza las anteriores vistas Órdenes y Pedidos del restaurante. Entrada `/#/restaurante/pedidos`; enlaces antiguos de Órdenes redirigen al mismo listado. Menú, selector superior y dock sin Órdenes duplicada; acceso al POS de restaurante desde Mesas o un pedido, ruta anterior Punto de venta compatible.
+- Se conserva la vista de V72.37 (Listado/Kanban, filtros, historial, detalle y cocina por producto) y acciones rápidas del Kanban original (Preparar, Marcar listo, Despachar, Marcar entregada, según estado; mesa Marcar servida). Una sola fuente de pedidos, sin migración destructiva ni renumeración. Se visualizan mesa, delivery y para llevar juntos o por filtro.
+- Crear pedido usa el formulario existente con establecimiento (prefiere sede filtrada), para llevar/delivery, teléfono, dirección condicional y comentario; si cancela regresa a Pedidos. Abrir desde el listado llama al mismo carrito POS, no a un segundo tablero. El editor de delivery/recojo es una ruta operativa interna; restaurar URL del editor retorna a Pedidos para recuperar el registro. Al salir se guarda borrador y se conserva filtro/vista de Pedidos en el marco.
+- Se mantiene Mesas, Caja y Panel de cocina (nueva pestaña), con cobro separado y comandas incrementales sin cambios de modelo. Responsive: barra compacta, tarjetas móvil, columnas adaptativas, botones táctiles y acciones rápidas. Build y once suites verificados; prueba de navegador local no disponible por falta de binario Chromium. Sin backend real ni validación en dispositivos físicos.

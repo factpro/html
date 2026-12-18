@@ -36,6 +36,6 @@ const host=html.slice(html.indexOf('window.OrdenKitchen=(()=>'),html.indexOf('re
 vm.runInNewContext(host,ctx);const K=ctx.window.OrdenKitchen;
 assert.equal(btn.hidden,true);assert.equal(K.active(),false);assert.equal(K.route('documentos'),'documentos');
 enabled=true;listeners.forEach(fn=>fn());assert.equal(btn.hidden,false);btn.onclick();assert.equal(r,'restaurante-cocina');assert.ok(classes.has('kitchen-role'));assert.equal(K.route('documentos'),'restaurante-cocina');assert.equal(K.route('restaurante-caja'),'restaurante-cocina');
-K.exit();assert.equal(r,'restaurante-ordenes');assert.ok(!classes.has('kitchen-role'));assert.equal(K.route('documentos'),'documentos');
+K.exit();assert.equal(r,'restaurante-pedidos');assert.ok(!classes.has('kitchen-role'));assert.equal(K.route('documentos'),'documentos');
 btn.onclick();enabled=false;listeners.forEach(fn=>fn());assert.equal(r,'marketplace');assert.equal(K.active(),false);
 console.log('Cocina: solo revisiones confirmadas, datos operativos, progreso por producto, sincronización POS, cobro independiente, cancelación, empresa y ruta exclusiva de sesión demo.');

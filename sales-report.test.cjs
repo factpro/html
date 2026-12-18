@@ -3,7 +3,7 @@ const html=fs.readFileSync('dist/index.html','utf8');
 assert.match(html,/id="salesReportNav" data-view="analisis-ventas" title="Análisis de ventas" hidden/);
 assert.match(html,/if\(key==="analisis-ventas"&&!window\.OrdenSalesReport\?\.enabled\(\)\)key="marketplace";/);
 assert.match(html,/"analisis-ventas":\["Reportes","Análisis de ventas","V3"\]/);
-assert.ok(html.includes('V72.37'));
+assert.ok(html.includes('V72.38'));
 assert.ok(fs.readFileSync('dist/analisis-ventas.html','utf8').includes('location.replace("/#/analisis-ventas")'));
 const views=JSON.parse(html.match(/const views=(.*?);\n/)[1]);
 const market=views.marketplace;
@@ -16,17 +16,17 @@ assert.match(market,/<button class="cardapp" id="restaurantApp">/);
 assert.ok(market.includes('restaurantActivate')&&!market.includes('Próximamente'));
 assert.match(views.restaurante,/<body><\/body>/);
 assert.match(html,/id="restaurantNav" data-group="Restaurante"[^>]*hidden/);
-assert.match(html,/if\(key==="restaurante"\)key="restaurante-ordenes";if\(key.startsWith\("restaurante-"\)&&!window\.OrdenRestaurant\?\.enabled\(\)\)key="marketplace";/);
+assert.match(html,/if\(key==="restaurante"\|\|key==="restaurante-ordenes"\)key="restaurante-pedidos";if\(key.startsWith\("restaurante-"\)&&!window\.OrdenRestaurant\?\.enabled\(\)\)key="marketplace";/);
 assert.match(html,/id="restaurantMenu"/);
 const restaurantMenu=html.split('id="restaurantMenu"')[1].split('<div class="navscroll" id="navScroll">')[0];
-for(const k of ['restaurante-pos','restaurante-caja','restaurante-mesas','restaurante-comandas','restaurante-modificadores','restaurante-zonas','restaurante-impresoras'])assert.ok(restaurantMenu.includes('data-view="'+k+'"'),k);
+for(const k of ['restaurante-pedidos','restaurante-caja','restaurante-mesas','restaurante-comandas','restaurante-modificadores','restaurante-zonas','restaurante-impresoras'])assert.ok(restaurantMenu.includes('data-view="'+k+'"'),k);
 for(const k of ['restaurante-comandas','restaurante-modificadores','restaurante-zonas','restaurante-impresoras'])assert.match(views[k],/<body><\/body>/);
 assert.equal(views['restaurante-pos'],undefined);assert.equal(views['restaurante-caja'],undefined);
-assert.ok(html.includes("f.contentWindow.OrdenSetPOS?.(['pos','restaurante-pos','restaurante-mesas','restaurante-pedidos'].includes(key),key==='restaurante-pedidos'?'pedidos':'mesas')"));
+assert.ok(html.includes("f.contentWindow.OrdenSetPOS?.(['pos','restaurante-pos','restaurante-mesas','restaurante-pedido-editar'].includes(key),key==='restaurante-pedido-editar'?'pedido':'mesas')"));
 assert.ok(html.includes('restaurant-route #navScroll'));
 assert.ok(html.includes('data-dock="restaurante-mesas" data-restaurant-dock'));assert.ok(html.includes('data-dock="restaurante-pedidos" data-restaurant-dock'));assert.ok(!html.includes('data-dock="restaurante-pos" data-restaurant-dock'));
 const frameCode=html.match(/function frameKey\(k\)\{[^}]+\}/)[0];const fc={};vm.runInNewContext(frameCode,fc);
-assert.equal(fc.frameKey('restaurante-pos'),'venta');assert.equal(fc.frameKey('restaurante-mesas'),'venta');assert.equal(fc.frameKey('restaurante-pedidos'),'venta');assert.equal(fc.frameKey('restaurante-caja'),'caja');assert.equal(fc.frameKey('pos'),'venta');assert.equal(fc.frameKey('caja'),'caja');
+assert.equal(fc.frameKey('restaurante-pos'),'venta');assert.equal(fc.frameKey('restaurante-mesas'),'venta');assert.equal(fc.frameKey('restaurante-pedidos'),'restaurante-pedidos');assert.equal(fc.frameKey('restaurante-pedido-editar'),'venta');assert.equal(fc.frameKey('restaurante-caja'),'caja');assert.equal(fc.frameKey('pos'),'venta');assert.equal(fc.frameKey('caja'),'caja');
 const routeMetaCode=html.match(/const routeMeta=\{[^;]+\};/)[0];
 const routeCode=html.slice(html.indexOf('const personalRouteAliases='),html.indexOf('function syncRouteURL('));
 const routing={location:{hash:'#/restaurante/salas-y-mesas',pathname:'/'}};vm.runInNewContext(routeMetaCode+routeCode,routing);
@@ -37,7 +37,7 @@ const m=[...market.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(x=>x[1]).
 assert.ok(h&&m);
 let db=new Map([['orden.report.saved.1','saved'],['unrelated','keep']]),co=1,route='marketplace',blocked=false;const observers=[];
 const nav={hidden:true},restaurantNav={hidden:true},hostListeners={},frameListeners={};
-const parent={addEventListener:(k,fn)=>{(hostListeners[k]??=[]).push(fn)},OrdenSign:{get:()=>({enabled:false})},OrdenReminders:{get:()=>({enabled:false})},OrdenHRTool:{enabled:()=>false},OrdenPOS:{enabled:()=>false},OrdenStorage:{enabled:()=>false},OrdenShow:k=>{route=k==='restaurante'?'restaurante-ordenes':k}};
+const parent={addEventListener:(k,fn)=>{(hostListeners[k]??=[]).push(fn)},OrdenSign:{get:()=>({enabled:false})},OrdenReminders:{get:()=>({enabled:false})},OrdenHRTool:{enabled:()=>false},OrdenPOS:{enabled:()=>false},OrdenStorage:{enabled:()=>false},OrdenShow:k=>{route=k==='restaurante'?'restaurante-pedidos':k}};
 const storage={getItem:k=>{if(blocked)throw Error('blocked');return db.get(k)??null},setItem:(k,v)=>{if(blocked)throw Error('blocked');db.set(k,v)}};
 const ctx={window:parent,localStorage:storage,document:{getElementById:id=>id==='salesReportNav'?nav:id==='restaurantNav'?restaurantNav:{}},frames:{market:{contentWindow:{Event:class{constructor(type){this.type=type}},dispatchEvent:e=>frameListeners[e.type]?.()}}},MutationObserver:class{constructor(fn){observers.push(fn)}observe(){}},show:k=>{route=k}};
 Object.defineProperties(ctx,{currentRoute:{get:()=>route},active:{get:()=>co}});
@@ -57,7 +57,7 @@ assert.equal(R.enabled(),false);assert.equal(restaurantNav.hidden,true);assert.o
 filters[1].onclick();assert.equal(nodes.salesReportApp,undefined);assert.ok(!htmlCards.includes('id="restaurantApp"'));
 filters[0].onclick();nodes.q.value='restaurante';nodes.q.oninput();assert.ok(htmlCards.includes('id="restaurantApp"'));assert.equal(nodes.salesReportApp,undefined);
 nodes.restaurantApp.onclick();assert.equal(nodes.restaurantActivate.textContent,'Activar módulo');assert.equal(nodes.restaurantDisable.hidden,true);
-nodes.restaurantActivate.onclick();assert.equal(R.enabled(),true);assert.equal(restaurantNav.hidden,false);assert.equal(route,'restaurante-ordenes');assert.equal(db.get('orden.restaurant.enabled.1'),'true');
+nodes.restaurantActivate.onclick();assert.equal(R.enabled(),true);assert.equal(restaurantNav.hidden,false);assert.equal(route,'restaurante-pedidos');assert.equal(db.get('orden.restaurant.enabled.1'),'true');
 filters[1].onclick();assert.ok(nodes.restaurantApp);nodes.restaurantApp.onclick();assert.equal(nodes.restaurantActivate.textContent,'Abrir Restaurante');assert.equal(nodes.restaurantDisable.hidden,false);
 nodes.restaurantDisable.onclick();assert.equal(R.enabled(),false);assert.equal(restaurantNav.hidden,true);assert.equal(route,'marketplace');assert.equal(nodes.restaurantApp,undefined);
 filters[0].onclick();nodes.restaurantApp.onclick();nodes.restaurantActivate.onclick();route='restaurante-caja';co=2;observers.forEach(fn=>fn());assert.equal(R.enabled(),false);assert.equal(restaurantNav.hidden,true);assert.equal(route,'marketplace');co=1;observers.forEach(fn=>fn());assert.equal(R.enabled(),true);assert.equal(restaurantNav.hidden,false);
@@ -76,3 +76,6 @@ blocked=true;S.enable(true);assert.equal(S.enabled(),true);S.enable(false);asser
 console.log('Análisis de ventas: estado inicial, activar, abrir, desactivar, filtros, menú, empresa, persistencia y rutas verificados.');
 
 console.log("Restaurante: activación, rutas compartidas, desactivación, búsqueda, menú y aislamiento por empresa comprobados.");
+
+for(const hash of ['#/restaurante/ordenes','#/restaurante-ordenes','#/restaurante/pedidos','#/restaurante/pedidos/editar']){routing.location.hash=hash;assert.equal(routing.routeFromURL(),'restaurante-pedidos')}
+assert.ok(!restaurantMenu.includes('data-view="restaurante-ordenes"'));assert.ok(!html.includes('data-dock="restaurante-ordenes"'));

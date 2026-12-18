@@ -1,5 +1,10 @@
 # Historial de versiones — Orden HTML
 
+## V72.38 — 2026-12-18
+
+- Restaurante: unifica Órdenes y Pedidos en Pedidos, con Listado/Kanban, tipos Mesa/Delivery/Para llevar, historial, progreso por producto y acciones rápidas del tablero previo. Elimina pestaña y tablero duplicados; rutas anteriores siguen funcionando. Conserva Mesas, cocina, POS y cobro compartidos.
+- Crear pedido usa el formulario existente, establecimiento y dirección condicional; cancelación y retorno al listado. Barra superior compacta y responsive. Build y once suites correctos; sin validación física ni backend multiusuario.
+
 ## V72.37 — 2026-12-18
 
 - Órdenes como entrada a Restaurante: listado/Kanban, filtros, detalle, historial de preparación por producto, entrega/servicio y cobro independiente. Comandas incrementales con conservación de tiempos y ajustes; cocina en nueva pestaña y misma operación POS compartida.

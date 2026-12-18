@@ -21,12 +21,6 @@ body.restaurant-pos #pos .ptabscroll{flex:1 1 auto;min-width:0}
 #rBoard .rtable{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:114px;border:1px solid #e0e5eb;border-radius:10px;padding:13px;text-align:left;color:#273447;background:#f7faf9}
 #rBoard .rtable.free{background:#f1faf5;border-color:#dcefe3}#rBoard .rtable.open{background:#fffaf0;border-color:#f0e3c7}#rBoard .rtable.occupied{background:#eff5ff;border-color:#d6e4fa}#rBoard .rtable:hover{box-shadow:0 0 0 2px #a5bcea}#rBoard .rtable-name{font-weight:700;font-size:17px}.rtable-status{font-size:12px}.rtable small{font-size:11px;color:#667487;overflow-wrap:anywhere}.rtable strong{font-size:14px}
 .rprimary{background:#171a20;color:white;border:0;border-radius:8px;padding:9px 15px;font-size:13px;font-weight:600;min-height:36px}.rprimary:hover{background:#303a48}
-.rkanban{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:stretch;flex:1;min-height:300px}
-.rcolumn{background:#f5f6f8;border-radius:10px;padding:10px;min-width:0}.rcolumn.preparing{background:#eff5fd}.rcolumn.ready{background:#f4f1fb}.rcolumn.dispatch{background:#edf5fb}.rcolumn.delivered{background:#eef8f2}
-.rcolumn h3{font-size:13px;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between}.rcolumn h3 span{background:white;border:1px solid #dfe4eb;border-radius:20px;padding:3px 8px;font-size:11px}
-.rcolumn-body{display:flex;flex-direction:column;gap:8px}
-.rorder-card{border:1px solid #e2e6ec;border-radius:9px;background:white;overflow:hidden}
-.rorder-open{display:flex;flex-direction:column;gap:5px;padding:10px;width:100%;text-align:left;border:0;background:transparent;color:#344054;overflow-wrap:anywhere}.rorder-open strong{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:13px}.rorder-open small{font-size:12px;color:#667487}.rpayment{font-size:11px;color:#9a6719}.rpayment.paid{color:#168652}.radvance{width:100%;padding:8px;border:0;border-top:1px solid #e5eaf1;background:#f8fafc;color:#245ea8;text-align:center;font-size:12px}.rnone{padding:13px;border:1px dashed #dce2e9;border-radius:8px;text-align:center;font-size:12px;color:#7b8796}
 #rOrderBar{flex:none;padding:7px 8px;border-bottom:1px solid #e1e5eb;background:#f8fafc;display:grid;gap:7px}.rorder-head{display:flex;justify-content:space-between;gap:6px;align-items:center}.rorder-head strong{font-size:13px}.rorder-head small{display:block;font-size:11px;color:#687482;overflow-wrap:anywhere}.rorder-head>span{font-size:11px;border-radius:6px;background:#e9eff8;color:#34527b;padding:4px 6px;text-align:right}
 .rorder-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.rorder-actions button{border:1px solid #dce2eb;background:#fff;color:#344054;border-radius:7px;padding:6px 8px;font-size:11px;min-height:29px}.rorder-actions #rConfirm{background:#245ea8;color:#fff;border-color:#245ea8;flex:1}.rorder-actions #rCancel{color:#a35050}.rorder-actions button:disabled{opacity:.52;cursor:not-allowed}
 #rDialog,#rTicket{border:1px solid #e0e5eb;border-radius:14px;width:min(440px,calc(100% - 24px));max-height:90dvh;padding:0;box-shadow:0 20px 60px #0f172a35;color:#263142;background:white;overflow:auto}#rDialog::backdrop,#rTicket::backdrop{background:#18233566;backdrop-filter:blur(2px)}
@@ -36,7 +30,7 @@ body.restaurant-pos #pos .ptabscroll{flex:1 1 auto;min-width:0}
 #rTicket p,#rTicket h3,#rTicket small{margin:12px 16px;display:block}#rTicket table{width:calc(100% - 32px);margin:8px 16px;border-collapse:collapse;font-size:13px}#rTicket th,#rTicket td{padding:7px;text-align:left;border-bottom:1px solid #e5eaf1}#rTicket td:last-child{text-align:right}
 @media(max-width:1000px){.rSwitch button,#pos .rSwitch button{min-height:44px;padding:7px 12px}.rboard-main{gap:7px}.rfilters{gap:6px}}
 @media(pointer:coarse){.rSwitch button,#pos .rSwitch button{min-height:44px}}
-@media(max-width:800px){.rkanban{grid-template-columns:repeat(2,minmax(0,1fr))}#rBoard{padding:8px}.rtable-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
+@media(max-width:800px){#rBoard{padding:8px}.rtable-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
 @media(max-width:700px){
  #rBoard .rSwitch button,#pos .rSwitch button{min-height:44px;padding:7px 12px}
  #rEditorNav{margin-right:0}#pos.review #rReviewNav:not([hidden]){display:flex;flex:none;margin:6px 8px 0;align-self:stretch;width:auto}
@@ -48,7 +42,7 @@ body.restaurant-pos #pos .ptabscroll{flex:1 1 auto;min-width:0}
  .rboard-top{gap:7px}.rboard-top>.rprimary{margin-left:auto;min-height:40px}
 }
 @media(max-width:480px){
- #rBoard{inset:4px;padding:7px;gap:8px}.rkanban{grid-template-columns:1fr;min-height:0}
+ #rBoard{inset:4px;padding:7px;gap:8px}
  .rtable-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.rlegend{gap:7px;font-size:11px}#rDialog select,#rDialog input,#rDialog textarea{font-size:16px}
  #rEditorNav button,#pos #rEditorNav button{padding:6px 9px;font-size:13px}
 }
