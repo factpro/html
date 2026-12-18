@@ -1,5 +1,5 @@
 # Navegación experimental V2
-Fecha: 2026-12-18 · Orden HTML V72.45.
+Fecha: 2026-12-18 · Orden HTML V72.46.
 
 ## Decisión
 Dos versiones intercambiables, solo de navegación. V1 es el diseño original y valor predeterminado. V2 separa la selección de aplicaciones del menú contextual; no es una nueva interfaz para formularios o listados.
@@ -41,3 +41,7 @@ Solo cambia la navegación: reutilizar `show()`, las protecciones, historial y m
 - Rail: Gestión azul, POS verde, Restaurante ámbar, Personal violeta, Almacenamiento gris azulado si está activo. Iconos con color propio, activo con fondo/borde tenue y sin línea interior lateral; Más y accesos generales neutros. Contexto en plomos suaves, con estado seleccionado legible y sin color por módulo.
 - Los mismos nodos de isotipo y versión se trasladan al inicio de `ordenAppRailBrand`. La palabra orden se sustituye por el nombre de la aplicación solo cuando se visualiza V2. Se conserva el botón original de contraer y se ocultan Volver y títulos repetidos de las apps; la selección Gestión sigue siendo el retorno. Al pasar a V1 o quedar solo Gestión se restablece la marca original.
 - Sin cambios de ancho, lógica, rutas o datos. Build y 13 suites correctas; Verificado en navegador de escritorio (1363 × 936): cuatro aplicaciones visibles con los colores previstos, selección sin sombra lateral, contexto gris, logo/versión en rail incluso contraído, cabecera y ausencia de Volver en Personal/Restaurante y drawer POS; V1 recupera la marca y posición originales. Revisión visual en tablet/móvil pendiente.
+
+### Ancho contextual V72.46
+- 72 + 180 = 252 px en escritorio; drawer de hasta 72 + 184 = 256 px, limitado al viewport. Solo se estrecha la segunda barra y se ajusta el relleno lateral; se conservan 13 px de texto principal, 12 px de submenú, alturas táctiles y mecanismo de contracción.
+- V1, colores, marca, accesos generales y navegación sin cambios. Build y 13 suites correctas; revisión visual externa pendiente.

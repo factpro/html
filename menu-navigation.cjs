@@ -185,7 +185,7 @@ function menuController(config){
 const css=`
 /* V2 is fully opt-in. Keep the original menu and its native groups intact. */
 #ordenAppRail,#ordenAppPanel,#ordenMenuPos,#ordenMenuStorage{display:none}
-body.orden-menu-v2{--orden-rail-width:72px;--orden-context-width:206px;--orden-rail-offset:calc(8px + var(--orden-rail-width));--orden-rail-drawer:72px;--orden-drawer-width:206px;--orden-menu-surface:#131416;--orden-rail-surface:#18191c}
+body.orden-menu-v2{--orden-rail-width:72px;--orden-context-width:180px;--orden-rail-offset:calc(8px + var(--orden-rail-width));--orden-rail-drawer:72px;--orden-drawer-width:184px;--orden-menu-surface:#131416;--orden-rail-surface:#18191c}
 body.orden-menu-v2 #ordenAppRail:not([hidden]){display:flex;flex:0 0 var(--orden-rail-width);width:var(--orden-rail-width);min-height:0;flex-direction:column;gap:4px;margin:8px 0 8px 8px;padding:8px 4px;background:var(--orden-rail-surface);color:#d8dde4;border-right:1px solid #2b2d31;border-radius:14px 0 0 14px;z-index:41}
 #ordenAppRailBrand{display:flex;flex:none;align-items:center;justify-content:center;flex-direction:column;gap:4px;min-height:45px;padding:3px 0 6px;border-bottom:1px solid #303239;margin:0 2px 3px}
 #ordenAppRailBrand i{display:block;width:24px;height:24px;flex:none;border:4px solid #7fa0ff;border-right-color:#78e2b5;border-radius:50%;transform:rotate(-30deg)}
@@ -231,14 +231,14 @@ body.orden-menu-v2[data-orden-menu-app="pos"] #ordenMenuPos,body.orden-menu-v2[d
 body.orden-menu-v2[data-orden-menu-app="pos"] #navScroll,body.orden-menu-v2[data-orden-menu-app="almacenamiento"] #navScroll{display:none!important}
 body.orden-menu-v2 #ordenMenuPos .navgroup,body.orden-menu-v2 #ordenMenuStorage .navgroup{margin:3px 0}
 /* Two adjacent surfaces form a single sidebar. No exterior gap or double rounding. */
-body.orden-menu-v2 .worknav{width:var(--orden-context-width);margin-left:0;padding:9px 8px;background:var(--orden-menu-surface);border-radius:0 14px 14px 0}
+body.orden-menu-v2 .worknav{width:var(--orden-context-width);margin-left:0;padding:9px 6px;background:var(--orden-menu-surface);border-radius:0 14px 14px 0}
 body.orden-menu-v2 .worknav .navbrand{gap:6px;padding:5px 5px 9px;min-height:45px;justify-content:space-between;border-bottom:1px solid #2b2d31;margin-bottom:7px}
 body.orden-menu-v2 .worknav .navword{font-size:14px;font-weight:650;letter-spacing:0;line-height:1.3;flex:1;min-width:0;color:#ebedf0;overflow-wrap:normal}
 body.orden-menu-v2 .worknav :is(.personal-exit,.restaurant-exit,.personal-caption,.restaurant-caption),body.orden-menu-v2 :is(#ordenMenuPos,#ordenMenuStorage)>.navgroup:has(>[data-menu-route="inicio"]){display:none!important}
 body.orden-menu-v2 .worknav .navcollapse{width:23px;height:28px}
 body.orden-menu-v2 #nav .navscroll{padding-inline:1px}
 body.orden-menu-v2 #nav .navgroup{margin-bottom:2px;--nav-accent:#b1b8c2!important}
-body.orden-menu-v2 #nav .navgroup :is(summary,.navdirect){min-height:39px;padding:4px 6px;gap:7px;font-size:13px;border-radius:7px}
+body.orden-menu-v2 #nav .navgroup :is(summary,.navdirect){min-height:39px;padding:4px 5px;gap:6px;font-size:13px;border-radius:7px}
 body.orden-menu-v2 #nav .navlabel{white-space:normal;overflow-wrap:normal;line-height:1.2}
 body.orden-menu-v2 #nav .navico{width:24px;height:24px;border-radius:6px}
 body.orden-menu-v2 #nav .navico svg{width:17px;height:17px}
@@ -249,7 +249,7 @@ body.orden-menu-v2 #nav .navgroup.is-active .navchev{color:#a8afb9}
 body.orden-menu-v2 #nav .navgroup>button:not(.navdirect).on{color:#e1e5e9;background:#292c31;box-shadow:none}
 body.orden-menu-v2 #nav .navgroup>button:not(.navdirect).on:before{background:#888f99;width:1px}
 body.orden-menu-v2 #nav .navgroup button.on small{color:#a8afb9}
-body.orden-menu-v2 #nav .navgroup>button:not(.navdirect){margin-left:12px;width:calc(100% - 12px);padding:6px 5px 6px 10px;min-height:30px;gap:4px;font-size:12px;line-height:1.25}
+body.orden-menu-v2 #nav .navgroup>button:not(.navdirect){margin-left:10px;width:calc(100% - 10px);padding:6px 4px 6px 9px;min-height:30px;gap:4px;font-size:12px;line-height:1.25}
 body.orden-menu-v2 #nav .navgroup>button:not(.navdirect) small{flex:none;font-size:9px}
 body.orden-menu-v2 #nav .navfixed{padding:5px 1px 1px;gap:1px}
 body.orden-menu-v2 #nav .navfixed .navgroup{margin:0}
@@ -257,7 +257,7 @@ body.orden-menu-v2 .worknav .navfoot{padding:6px 4px 1px;font-size:9px}
 @media (min-width:1101px) and (pointer:fine),(min-width:1101px) and (pointer:none),(min-width:1367px){
  body.orden-menu-v2:not(.orden-pos-route).navcollapsed:not(.navpeek) .worknav{display:none}
  body.orden-menu-v2:not(.orden-pos-route).navcollapsed:not(.navpeek) #ordenAppRail:not([hidden]){border-radius:14px;border-right:0}
- body.orden-menu-v2:not(.orden-pos-route).navcollapsed.navpeek .worknav{left:var(--orden-rail-offset);width:var(--orden-context-width);margin:0;padding:9px 8px;border-radius:0 14px 14px 0;box-shadow:9px 4px 25px #0f172a2b}
+ body.orden-menu-v2:not(.orden-pos-route).navcollapsed.navpeek .worknav{left:var(--orden-rail-offset);width:var(--orden-context-width);margin:0;padding:9px 6px;border-radius:0 14px 14px 0;box-shadow:9px 4px 25px #0f172a2b}
  body.orden-menu-v2:not(.orden-pos-route).navcollapsed.navpeek .workmain{margin-left:0}
 }
 @media (max-width:1100px),(max-width:1366px) and (pointer:coarse){

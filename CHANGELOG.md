@@ -1,5 +1,10 @@
 # Historial de versiones — Orden HTML
 
+## V72.46 — 2026-12-18
+
+- Menú V2: contexto de 180 px (antes 206), rail de 72 px intacto, ancho total 252 px; drawer de hasta 256 px. Conserva tipografía, controles y colores, optimiza márgenes interiores. V1 y lógica intactos.
+- Build y 13 suites correctas; revisión visual externa pendiente.
+
 ## V72.45 — 2026-12-18
 
 - Menú V2: acentos discretos azul Gestión, verde POS, ámbar Restaurante, violeta Personal y gris azulado Almacenamiento. Sin línea lateral en el rail; menú contextual neutro con plomos suaves.
