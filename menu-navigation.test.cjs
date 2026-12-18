@@ -7,7 +7,7 @@ assert.equal(appForRoute('almacenamiento'),'almacenamiento');assert.equal(appFor
 assert.deepEqual(normalizePins(['pos','pos','unknown','gestion','personal'],APPS,MAX_PINS),['gestion','pos','personal']);
 assert.deepEqual(normalizePins([],APPS,MAX_PINS),['gestion']);
 const html=fs.readFileSync('dist/index.html','utf8');
-assert.ok(html.includes('Orden · Sistema integrado V72.46'));
+assert.ok(html.includes('Orden · Sistema integrado V72.47'));
 assert.ok(html.includes('id="ordenAppRail" aria-label="Aplicaciones de Orden" hidden'));
 for(const id of ['navScroll','personalNav','restaurantMenu','sideCollapse','sideToggle','navveil','ordenMobileDock'])assert.ok(html.includes('id="'+id+'"'),id);
 const nav=html.slice(html.indexOf('id="navScroll"'),html.indexOf('<div class="navfixed">'));
@@ -17,6 +17,7 @@ const views=JSON.parse(line.slice(12,line.lastIndexOf('};')+1));
 assert.ok(views['config-apps'].includes('<details id="ordenMenuPreference"'));
 assert.ok(views['config-apps'].includes('name="ordenMenuVersion" value="v1"'));
 assert.ok(views['config-apps'].includes('name="ordenMenuVersion" value="v2"'));
+assert.ok(views['config-apps'].includes('name="ordenMenuVersion" value="v3"'));
 const style=html.match(/<style id="ordenMenuNavigationV2">([\s\S]*?)<\/style>/)[1];
 assert.match(style,/body\.orden-menu-v2\.navopen #ordenAppRail/);
 assert.match(style,/body\.orden-menu-v2:not\(\.orden-pos-route\)\.navcollapsed:not\(\.navpeek\) \.worknav\{display:none\}/);
@@ -40,6 +41,11 @@ for(const app of ['gestion','pos','restaurante','personal','almacenamiento'])ass
 assert.match(style,/\[aria-current=page\]\{color:var\(--app-accent,[^}]+box-shadow:none\}/);
 assert.match(style,/\.personal-exit,\.restaurant-exit,\.personal-caption,\.restaurant-caption/);
 assert.match(style,/--nav-accent:#b1b8c2!important/);
+assert.match(style,/body\.orden-menu-v3\{--orden-rail-offset:var\(--orden-rail-width\)\}/);
+assert.match(style,/body\.orden-menu-v3 #ordenAppRail:not\(\[hidden\]\),body\.orden-menu-v3 \.worknav,body\.orden-menu-v3\.navcollapsed \.worknav\{margin:0;border-radius:0\}/);
+assert.match(style,/body\.orden-menu-v3:not\(\.orden-pos-route\)\.navcollapsed\.navpeek \.worknav\{inset:0 auto 0 0;margin:0;border-radius:0\}/);
+assert.match(style,/body\.orden-menu-v3\.orden-menu-v2:not\(\.orden-pos-route\)\.navcollapsed\.navpeek \.worknav\{left:var\(--orden-rail-width\)\}/);
+
 
 
 
@@ -61,7 +67,7 @@ const doc={body:get('body'),getElementById:get,querySelector:get,querySelectorAl
 get('.worknav .navfoot').textContent='Menú V9 · Prototipo local';
 const navFixed=get('#nav > .navfixed'),railFixed=get('ordenAppRailFixed');
 const brand=get('.worknav .navbrand'),brandIcon=get('.worknav .navbrand i'),brandWord=get('.worknav .navword'),brandVersion=get('.worknav .navbrand small'),brandCollapse=get('sideCollapse'),railBrand=get('ordenAppRailBrand');
-brandWord.textContent='orden';brandVersion.textContent='V72.46';brand.append(brandIcon,brandWord,brandVersion,brandCollapse);
+brandWord.textContent='orden';brandVersion.textContent='V72.47';brand.append(brandIcon,brandWord,brandVersion,brandCollapse);
 const globalGroups=['Aplicaciones','Soporte','Mis pagos'].map(name=>{const g=new Element();g.dataset.group=name;navFixed.append(g);return g});
 const catalogButton=new Element(),supportButton=new Element(),payButton=new Element();
 catalogButton.dataset.view='marketplace';payButton.dataset.view='mis-pagos';
@@ -78,6 +84,11 @@ const click=(id,value,type='app')=>get(id).emit('click',{target:{closest:sel=>se
 assert.equal(api.version(),'v1');assert.equal(rail.hidden,true);assert.equal(get('.worknav .navfoot').textContent,'Menú V9 · Prototipo local');
 api.setVersion('v2');assert.equal(local.get(MENU_KEY),'v2');assert.equal(rail.hidden,false);assert.equal(visits.length,0);assert.equal(get('.worknav .navfoot').textContent,'Menú V2 · Prototipo local');
 assert.deepEqual(railFixed.children,globalGroups);assert.equal(navFixed.children.length,0);assert.deepEqual(railBrand.children,[brandIcon,brandVersion]);assert.equal(brandWord.textContent,'Gestión');assert.deepEqual(brand.children,[brandWord,brandCollapse]);
+const railMarkup=railList.innerHTML;
+api.setVersion('v3');assert.equal(local.get(MENU_KEY),'v3');assert.equal(api.version(),'v3');assert.equal(doc.body.dataset.ordenMenuVersion,'v3');assert.ok(doc.body.classes.has('orden-menu-v3'));assert.ok(doc.body.classes.has('orden-menu-v2'));assert.equal(rail.hidden,false);assert.equal(railList.innerHTML,railMarkup);assert.deepEqual(railFixed.children,globalGroups);assert.equal(visits.length,0);assert.equal(get('.worknav .navfoot').textContent,'Menú V3 · Prototipo local');
+api.setVersion('v2');assert.equal(local.get(MENU_KEY),'v2');assert.ok(!doc.body.classes.has('orden-menu-v3'));assert.equal(get('.worknav .navfoot').textContent,'Menú V2 · Prototipo local');assert.equal(visits.length,0);
+api.setVersion('v3'); 
+
 railFixed.emit('click',{target:{closest:sel=>sel==='[data-view]'?catalogButton:null}});assert.equal(ctx.currentRoute,'marketplace');
 supportButton.emit('click');assert.equal(supportCalls,1);
 railFixed.emit('click',{target:{closest:sel=>sel==='[data-view]'?payButton:null}});assert.equal(ctx.currentRoute,'mis-pagos');
@@ -89,6 +100,8 @@ click('ordenAppRail','restaurante');assert.equal(ctx.currentRoute,'restaurante-m
 enabled.almacenamiento=true;api.refresh();more.emit('click');assert.equal(panel.hidden,false);assert.ok(get('ordenAppPanelList').innerHTML.includes('Almacenamiento'));
 click('ordenAppPanel','almacenamiento','pin');assert.ok(JSON.parse(local.get(PIN_KEY)).includes('almacenamiento'));assert.ok(railList.innerHTML.includes('data-menu-app="almacenamiento"'));
 click('ordenAppPanel','almacenamiento');assert.equal(ctx.currentRoute,'almacenamiento');assert.equal(panel.hidden,true);
-api.setVersion('v1');assert.equal(rail.hidden,true);assert.deepEqual(navFixed.children,globalGroups);assert.equal(railFixed.children.length,0);assert.deepEqual(brand.children,[brandIcon,brandWord,brandVersion,brandCollapse]);assert.equal(brandWord.textContent,'orden');assert.equal(railBrand.children.length,0);assert.equal(get('.worknav .navfoot').textContent,'Menú V9 · Prototipo local');assert.equal(ctx.currentRoute,'almacenamiento');
+api.setVersion('v1');assert.equal(rail.hidden,true);assert.ok(!doc.body.classes.has('orden-menu-v3'));assert.deepEqual(navFixed.children,globalGroups);assert.equal(railFixed.children.length,0);assert.deepEqual(brand.children,[brandIcon,brandWord,brandVersion,brandCollapse]);assert.equal(brandWord.textContent,'orden');assert.equal(railBrand.children.length,0);assert.equal(get('.worknav .navfoot').textContent,'Menú V9 · Prototipo local');assert.equal(ctx.currentRoute,'almacenamiento');
 api.setVersion('v2');enabled.personal=enabled.pos=enabled.restaurante=enabled.almacenamiento=false;api.refresh();assert.equal(rail.hidden,true);assert.equal(api.version(),'v2');assert.deepEqual(navFixed.children,globalGroups);assert.deepEqual(brand.children,[brandIcon,brandWord,brandVersion,brandCollapse]);
-console.log('Menú V2: preferencia reversible sin recargar, rutas existentes, grupos V1, selección, activación, accesos fijados, retorno por aplicación y breakpoints comprobados.');
+api.setVersion('v3');assert.ok(doc.body.classes.has('orden-menu-v3'));assert.ok(!doc.body.classes.has('orden-menu-v2'));assert.equal(rail.hidden,true);assert.equal(get('.worknav .navfoot').textContent,'Menú V3 · Prototipo local');assert.deepEqual(navFixed.children,globalGroups);
+api.setVersion('incorrecto');assert.equal(api.version(),'v1');assert.ok(!doc.body.classes.has('orden-menu-v3'));
+console.log('Menú V1/V2/V3: preferencia reversible sin recargar, rutas existentes, grupos V1, selección, activación, accesos fijados, retorno por aplicación y breakpoints comprobados.');

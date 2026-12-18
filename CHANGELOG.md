@@ -1,5 +1,10 @@
 # Historial de versiones — Orden HTML
 
+## V72.47 — 2026-12-18
+
+- Menú V3 opcional: variante de V2 sin márgenes superior, inferior ni izquierdo, con esquinas rectas y altura completa, incluidas contracción, hover y drawer. Anchos, colores, accesos, rutas y comportamiento compartidos; V1 y V2 conservados.
+- Selector persistente de tres versiones y versión general sincronizada. Build y 13 suites correctas; revisión visual externa pendiente.
+
 ## V72.46 — 2026-12-18
 
 - Menú V2: contexto de 180 px (antes 206), rail de 72 px intacto, ancho total 252 px; drawer de hasta 256 px. Conserva tipografía, controles y colores, optimiza márgenes interiores. V1 y lógica intactos.

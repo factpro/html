@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-18
 Versión de partida verificada: V62
-Versión actual del build: V72.46
+Versión actual del build: V72.47
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.46: aab9f48fc48a884290bf4ce18316c29c2a822f32 (V72.45). Consultar main para el último commit.
+Base verificada para V72.47: 5ba64da252094f22a44d23c34865614ad2585212 (V72.46). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -219,3 +219,10 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 
 - Reduce únicamente el contexto de 206 a 180 px en escritorio (ancho conjunto 252 px) y a 184 px en drawer (total hasta 256 px), conserva rail de 72 px, unión, colores, logo y accesos globales. Ajusta relleno e indentación unos píxeles, mantiene tipografía de 13/12 px y altura de filas; nombres largos pueden ocupar dos líneas sin recortarse. No se cambia V1 ni lógica.
 - Build y 13 suites correctas. Verificado en navegador de escritorio (1363 × 936): rail 72 px, contexto 180 px, hueco 0, Ventas y Personal sin desbordar (nombres largos en dos líneas), drawer POS 184 px + 72 px. Revisión visual en tablet/móvil pendiente.
+
+
+## Menú V3 — sin márgenes exteriores V72.47
+
+- Nueva tercera opción en Ajustes > Aplicaciones > Preferencias de interfaz. V3 reutiliza íntegramente la navegación, colores, tamaños, marca, fijados, accesos y controles de V2; solo elimina márgenes superior, inferior e izquierdo y esquinas exteriores para ocupar el alto completo desde el borde de la ventana. También se pega al borde al contraer y al abrir por hover; drawer móvil/tablet/POS sin redondeo exterior. Si solo está Gestión, respeta la barra única y aplica el mismo tratamiento de borde.
+- Preferencia local acepta v1/v2/v3, sin recarga ni cambio de ruta; V1 sigue por defecto y V2 conserva sus márgenes. V3 comparte los mismos fijados y estado de aplicaciones, no duplica los menús. Pie identifica Menú V3 y la versión global visible es V72.47.
+- Build y 13 suites correctas; prueba de las tres preferencias y restauración, estilo y rutas. Revisión visual externa pendiente.

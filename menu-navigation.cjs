@@ -32,8 +32,9 @@ function menuController(config){
  const brand=doc.querySelector('.worknav .navbrand'),brandIcon=doc.querySelector('.worknav .navbrand i'),brandWord=doc.querySelector('.worknav .navword'),brandVersion=doc.querySelector('.worknav .navbrand small'),brandCollapse=doc.getElementById('sideCollapse'),railBrand=doc.getElementById('ordenAppRailBrand'),legacyWord=brandWord.textContent;
  const navFixed=doc.querySelector('#nav > .navfixed'),railFixed=doc.getElementById('ordenAppRailFixed');
  const globalGroups=Array.from(navFixed.children).filter(g=>['Aplicaciones','Soporte','Mis pagos'].includes(g.dataset.group));
+ const normalizeVersion=value=>value==='v3'?'v3':value==='v2'?'v2':'v1';
  let version='v1',pins=initialPins.slice(),lastRoutes={},current='gestion',visible=[],signature='',isV2=false;
- try{version=localStorage.getItem(menuKey)==='v2'?'v2':'v1';pins=normalizePins(JSON.parse(localStorage.getItem(pinKey)||JSON.stringify(initialPins)),apps,maxPins)}catch{}
+ try{version=normalizeVersion(localStorage.getItem(menuKey));pins=normalizePins(JSON.parse(localStorage.getItem(pinKey)||JSON.stringify(initialPins)),apps,maxPins)}catch{}
  const svg=d=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
  const appEnabled=id=>id==='gestion'||Boolean(({pos:window.OrdenPOS,restaurante:window.OrdenRestaurant,personal:window.OrdenHRTool,almacenamiento:window.OrdenStorage})[id]?.enabled());
  const safeRoute=(key,id)=>typeof key==='string'&&appForRoute(key)===id&&Object.hasOwn(routeMeta,key)&&!['restaurante-pedido-editar','restaurante-cocina','rrhh-empleado-crear'].includes(key);
@@ -85,13 +86,14 @@ function menuController(config){
  }
  function refresh(){
   visible=apps.filter(a=>appEnabled(a.id));
-  isV2=version==='v2'&&visible.length>1;
+  isV2=version!=='v1'&&visible.length>1;
   current=appForRoute(currentRoute);
   const blocked=window.OrdenKitchen?.active();
   body.classList.toggle('orden-menu-v2',isV2);
+  body.classList.toggle('orden-menu-v3',version==='v3');
   body.dataset.ordenMenuVersion=version;
   body.dataset.ordenMenuApp=current;
-  if(footer){const label=version==='v2'?'Menú V2 · Prototipo local':legacyFooter;if(footer.textContent!==label)footer.textContent=label}
+  if(footer){const label=version==='v1'?legacyFooter:'Menú '+version.toUpperCase()+' · Prototipo local';if(footer.textContent!==label)footer.textContent=label}
   rail.hidden=!isV2||Boolean(blocked);
   syncGlobalActions();syncBrand();
   const next=JSON.stringify([visible.map(a=>a.id),pins,current,isV2,!!blocked]);
@@ -108,7 +110,7 @@ function menuController(config){
   closePanel();refresh();
  }
  function setVersion(value){
-  version=value==='v2'?'v2':'v1';
+  version=normalizeVersion(value);
   try{localStorage.setItem(menuKey,version)}catch{}
   closePanel();refresh();syncNavCollapse();
   return version;
@@ -175,7 +177,7 @@ function menuController(config){
  const hr=doc.querySelector('#navScroll [data-group="Personal"]');if(hr)new MutationObserver(refresh).observe(hr,{attributes:true,attributeFilter:['hidden']});
  new MutationObserver(refresh).observe(doc.getElementById('headerName'),{childList:true,subtree:true,characterData:true});
  window.addEventListener('storage',e=>{
-  if(e.key===menuKey){version=e.newValue==='v2'?'v2':'v1';refresh()}
+  if(e.key===menuKey){version=normalizeVersion(e.newValue);refresh()}
   if(e.key===pinKey){try{pins=normalizePins(JSON.parse(e.newValue||JSON.stringify(initialPins)),apps,maxPins)}catch{}refresh()}
  });
  window.OrdenMenuNavigation={version:()=>version,setVersion,onRoute,refresh};
@@ -284,11 +286,20 @@ html body.orden-menu-v2.orden-pos-route #nav .navgroup :is(summary,.navdirect),h
  #ordenAppRailList{flex:none;overflow:visible}
  #ordenAppRailBottom{margin-top:0}
 }
+/* V3 is the same navigation with a full-height, flush-to-viewport surface. */
+body.orden-menu-v3{--orden-rail-offset:var(--orden-rail-width)}
+body.orden-menu-v3 #ordenAppRail:not([hidden]),body.orden-menu-v3 .worknav,body.orden-menu-v3.navcollapsed .worknav{margin:0;border-radius:0}
+@media (min-width:1101px) and (pointer:fine),(min-width:1101px) and (pointer:none),(min-width:1367px){
+ body.orden-menu-v3:not(.orden-pos-route).navcollapsed.navpeek .worknav{inset:0 auto 0 0;margin:0;border-radius:0}
+ body.orden-menu-v3.orden-menu-v2:not(.orden-pos-route).navcollapsed.navpeek .worknav{left:var(--orden-rail-width)}
+ body.orden-menu-v3.orden-menu-v2:not(.orden-pos-route).navcollapsed:not(.navpeek) #ordenAppRail:not([hidden]){margin:0;border-radius:0}
+}
+html body.orden-menu-v3.orden-pos-route .worknav,html body.orden-menu-v3.orden-menu-v2.orden-pos-route .worknav{margin:0;border-radius:0}
 body.kitchen-role #ordenAppRail,body.kitchen-role #ordenAppPanel{display:none!important}
 @media(prefers-reduced-motion:reduce){#ordenAppRail :is(.orden-app-icon,#ordenAppRailFixed .navdirect){transition:none}}
 `;
 
-const prefPanel=`<details id="ordenMenuPreference" class="panel" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;font-size:14px;padding:2px 0">Preferencias de interfaz</summary><div style="display:grid;gap:10px;margin-top:14px"><h3>Versión del menú</h3><p>Elige la navegación para este navegador. Puedes volver al menú actual en cualquier momento.</p><label style="display:flex;align-items:center;gap:12px;border:1px solid #e4e8ed;border-radius:9px;padding:12px;cursor:pointer"><input type="radio" name="ordenMenuVersion" value="v1"><div><b>Menú V1</b><p>Menú actual, en una sola barra lateral.</p></div></label><label style="display:flex;align-items:center;gap:12px;border:1px solid #e4e8ed;border-radius:9px;padding:12px;cursor:pointer"><input type="radio" name="ordenMenuVersion" value="v2"><div><b>Menú V2</b><p>Barra de aplicaciones y menú contextual, con los mismos módulos y controles.</p></div></label></div></details>`;
+const prefPanel=`<details id="ordenMenuPreference" class="panel" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;font-size:14px;padding:2px 0">Preferencias de interfaz</summary><div style="display:grid;gap:10px;margin-top:14px"><h3>Versión del menú</h3><p>Elige la navegación para este navegador. Puedes volver al menú actual en cualquier momento.</p><label style="display:flex;align-items:center;gap:12px;border:1px solid #e4e8ed;border-radius:9px;padding:12px;cursor:pointer"><input type="radio" name="ordenMenuVersion" value="v1"><div><b>Menú V1</b><p>Menú actual, en una sola barra lateral.</p></div></label><label style="display:flex;align-items:center;gap:12px;border:1px solid #e4e8ed;border-radius:9px;padding:12px;cursor:pointer"><input type="radio" name="ordenMenuVersion" value="v2"><div><b>Menú V2</b><p>Barra de aplicaciones y menú contextual, con los mismos módulos y controles.</p></div></label><label style="display:flex;align-items:center;gap:12px;border:1px solid #e4e8ed;border-radius:9px;padding:12px;cursor:pointer"><input type="radio" name="ordenMenuVersion" value="v3"><div><b>Menú V3</b><p>Mismo menú V2, pegado a los bordes de la ventana.</p></div></label></div></details>`;
 function patchMenuNavigation(s){
  const swap=(a,b)=>{if(!s.includes(a))throw Error('Menú V2: falta '+a.slice(0,90));s=s.replace(a,()=>b)};
  const rail='<aside id="ordenAppRail" aria-label="Aplicaciones de Orden" hidden><div id="ordenAppRailBrand" title="Orden" aria-label="Orden"></div><div id="ordenAppRailList"></div><div id="ordenAppRailBottom"><button type="button" id="ordenAppMore" class="orden-app-icon" aria-label="Más aplicaciones" aria-controls="ordenAppPanel" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="12" y="3" width="6" height="6" rx="1"/><rect x="3" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg><span>Más</span></button><div id="ordenAppRailFixed" role="group" aria-label="Accesos generales"></div></div></aside><section id="ordenAppPanel" aria-label="Aplicaciones activas" hidden><div class="orden-app-panel-title"><strong>Aplicaciones activas</strong><button type="button" id="ordenAppPanelClose" aria-label="Cerrar aplicaciones"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><input type="search" id="ordenAppSearch" placeholder="Buscar aplicación" aria-label="Buscar aplicación"><div id="ordenAppPanelList"></div><p id="ordenAppPinStatus" role="status" aria-live="polite"></p><button type="button" id="ordenAppCatalog">Administrar aplicaciones</button></section>';

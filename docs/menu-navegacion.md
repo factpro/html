@@ -1,5 +1,5 @@
 # Navegación experimental V2
-Fecha: 2026-12-18 · Orden HTML V72.46.
+Fecha: 2026-12-18 · Orden HTML V72.47.
 
 ## Decisión
 Dos versiones intercambiables, solo de navegación. V1 es el diseño original y valor predeterminado. V2 separa la selección de aplicaciones del menú contextual; no es una nueva interfaz para formularios o listados.
@@ -45,3 +45,8 @@ Solo cambia la navegación: reutilizar `show()`, las protecciones, historial y m
 ### Ancho contextual V72.46
 - 72 + 180 = 252 px en escritorio; drawer de hasta 72 + 184 = 256 px, limitado al viewport. Solo se estrecha la segunda barra y se ajusta el relleno lateral; se conservan 13 px de texto principal, 12 px de submenú, alturas táctiles y mecanismo de contracción.
 - V1, colores, marca, accesos generales y navegación sin cambios. Build y 13 suites correctas; Verificado en navegador de escritorio (1363 × 936): rail 72 px, contexto 180 px, hueco 0, Ventas y Personal sin desbordar (nombres largos en dos líneas), drawer POS 184 px + 72 px. Revisión visual en tablet/móvil pendiente.
+
+### Tercera variante V72.47
+- Ajustes > Aplicaciones > Preferencias de interfaz incorpora Menú V3, además de V1/V2. Se reutiliza `orden.ui.menu-version` con valores v1/v2/v3; los fijados y la lógica de apps son comunes a V2/V3. V1 por defecto. Selector reversible sin recarga ni cambios operativos.
+- V3 conserva ancho 72 + 180 px en escritorio y drawer hasta 256 px, pero elimina márgenes y radio exterior; contexto flotante por hover empieza en top 0 y left 72 px cuando hay rail, y se extiende hasta bottom 0. Barra única, contraída y drawer también pegados al borde. V1/V2 siguen con sus estilos originales.
+- Build y 13 suites correctas; revisión visual externa pendiente.
