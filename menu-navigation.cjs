@@ -6,7 +6,7 @@ const PIN_KEY='orden.ui.menu-pins.v2';
 const APPS=[
  {id:'gestion',name:'Gestión',label:'Gestión',entry:'inicio',icon:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'},
  {id:'pos',name:'Punto de venta',label:'POS',entry:'pos',icon:'M3 4h18v13H3zM8 21h8M12 17v4'},
- {id:'restaurante',name:'Restaurante',label:'Restaurante',entry:'restaurante-pedidos',icon:'M4 3v5a3 3 0 0 0 6 0V3M7 3v18M16 3h3v18M19 3c-3 0-5 3-5 6v3h5'},
+ {id:'restaurante',name:'Restaurante',label:'Rest.',entry:'restaurante-pedidos',icon:'M4 3v5a3 3 0 0 0 6 0V3M7 3v18M16 3h3v18M19 3c-3 0-5 3-5 6v3h5'},
  {id:'personal',name:'Personal',label:'Personal',entry:'rrhh-empleados',icon:'M15 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M18 15a4 4 0 0 1 3 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 3a4 4 0 0 1 0 8'},
  {id:'almacenamiento',name:'Almacenamiento',label:'Archivos',entry:'almacenamiento',icon:'M3 6h7l2 2h9v12H3z'}
 ];
@@ -28,7 +28,7 @@ function normalizePins(value,apps,max){
 function menuController(config){
  const {apps,menuKey,pinKey,maxPins,initialPins,appForRoute,normalizePins}=config;
  const doc=document,body=doc.body,rail=doc.getElementById('ordenAppRail'),list=doc.getElementById('ordenAppRailList'),more=doc.getElementById('ordenAppMore'),panel=doc.getElementById('ordenAppPanel'),panelList=doc.getElementById('ordenAppPanelList'),panelClose=doc.getElementById('ordenAppPanelClose'),search=doc.getElementById('ordenAppSearch'),status=doc.getElementById('ordenAppPinStatus');
- const navDoc=doc.querySelector('.worknav');
+ const navDoc=doc.querySelector('.worknav'),footer=doc.querySelector('.worknav .navfoot'),legacyFooter=footer?.textContent;
  let version='v1',pins=initialPins.slice(),lastRoutes={},current='gestion',visible=[],signature='',isV2=false;
  try{version=localStorage.getItem(menuKey)==='v2'?'v2':'v1';pins=normalizePins(JSON.parse(localStorage.getItem(pinKey)||JSON.stringify(initialPins)),apps,maxPins)}catch{}
  const svg=d=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
@@ -72,6 +72,7 @@ function menuController(config){
   body.classList.toggle('orden-menu-v2',isV2);
   body.dataset.ordenMenuVersion=version;
   body.dataset.ordenMenuApp=current;
+  if(footer){const label=version==='v2'?'Menú V2 · Prototipo local':legacyFooter;if(footer.textContent!==label)footer.textContent=label}
   rail.hidden=!isV2||Boolean(blocked);
   const next=JSON.stringify([visible.map(a=>a.id),pins,current,isV2,!!blocked]);
   if(signature!==next){signature=next;if(isV2&&!blocked){renderRail();if(!panel.hidden)renderPanel()}else closePanel()}
@@ -160,14 +161,15 @@ function menuController(config){
 const css=`
 /* V2 is fully opt-in. Keep the original menu and its native groups intact. */
 #ordenAppRail,#ordenAppPanel,#ordenMenuPos,#ordenMenuStorage{display:none}
-body.orden-menu-v2{--orden-rail-width:62px;--orden-rail-offset:74px;--orden-rail-drawer:58px}
-body.orden-menu-v2 #ordenAppRail:not([hidden]){display:flex;flex:0 0 var(--orden-rail-width);width:var(--orden-rail-width);min-height:0;flex-direction:column;gap:5px;margin:8px 4px 8px 8px;padding:8px 4px;background:#131416;color:#d8dde4;border-radius:15px;z-index:41}
-#ordenAppRailList{min-height:0;display:flex;flex:1 1 auto;flex-direction:column;gap:4px;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
-#ordenAppRail .orden-app-icon{flex:none;width:100%;min-height:56px;border:1px solid transparent;border-radius:9px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:5px 1px;color:#c9cdd4;transition:background .16s,color .16s}
-#ordenAppRail .orden-app-icon svg{width:21px;height:21px}
-#ordenAppRail .orden-app-icon span{font-size:9px;line-height:1.15;font-weight:600;text-align:center;overflow-wrap:anywhere;width:100%}
-#ordenAppRail .orden-app-icon:is(:hover,[aria-current=page],[aria-expanded=true]){color:#fff;background:linear-gradient(145deg,#30343a,#24262a)}
-#ordenAppRail .orden-app-icon[aria-current=page]{border-color:#4c535d;color:#b4caff}
+body.orden-menu-v2{--orden-rail-width:50px;--orden-context-width:188px;--orden-rail-offset:calc(8px + var(--orden-rail-width));--orden-rail-drawer:52px;--orden-drawer-width:200px;--orden-menu-surface:#131416;--orden-rail-surface:#18191c}
+body.orden-menu-v2 #ordenAppRail:not([hidden]){display:flex;flex:0 0 var(--orden-rail-width);width:var(--orden-rail-width);min-height:0;flex-direction:column;gap:4px;margin:8px 0 8px 8px;padding:7px 3px;background:var(--orden-rail-surface);color:#d8dde4;border-right:1px solid #2b2d31;border-radius:14px 0 0 14px;z-index:41}
+#ordenAppRailList{min-height:0;display:flex;flex:1 1 auto;flex-direction:column;gap:3px;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
+#ordenAppRail .orden-app-icon{position:relative;flex:none;width:100%;min-width:0;min-height:49px;border:1px solid transparent;border-radius:8px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:5px 0;color:#bfc5cf;transition:background .16s,color .16s}
+#ordenAppRail .orden-app-icon svg{width:19px;height:19px;flex:none}
+#ordenAppRail .orden-app-icon span{font-size:9px;line-height:1.15;font-weight:550;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#ordenAppRail .orden-app-icon:is(:hover,[aria-expanded=true]){color:#fff;background:#25282e}
+#ordenAppRail .orden-app-icon[aria-current=page]{color:#c6d7ff;background:#262d39;border-color:#353e4d;box-shadow:inset 2px 0 #92adf7}
+#ordenAppRail .orden-app-icon:focus-visible{outline:2px solid #92adf7;outline-offset:-2px}
 #ordenAppMore{margin-top:auto}
 body.orden-menu-v2 #ordenAppPanel:not([hidden]){display:flex;position:fixed;flex-direction:column;gap:10px;width:min(320px,calc(100vw - 20px));max-height:calc(100dvh - 16px);padding:12px;background:#fff;color:#252b33;border:1px solid #e1e5ea;border-radius:12px;box-shadow:0 10px 32px #10182726;z-index:105;overflow:auto}
 .orden-app-panel-title{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px}
@@ -188,20 +190,49 @@ body.orden-menu-v2 #navScroll :is(#posNav,#restaurantNav,#storageNav,[data-group
 body.orden-menu-v2[data-orden-menu-app="pos"] #ordenMenuPos,body.orden-menu-v2[data-orden-menu-app="almacenamiento"] #ordenMenuStorage{display:block}
 body.orden-menu-v2[data-orden-menu-app="pos"] #navScroll,body.orden-menu-v2[data-orden-menu-app="almacenamiento"] #navScroll{display:none!important}
 body.orden-menu-v2 #ordenMenuPos .navgroup,body.orden-menu-v2 #ordenMenuStorage .navgroup{margin:3px 0}
-body.orden-menu-v2 .worknav{margin-left:0}
+/* Two adjacent surfaces form a single sidebar. No exterior gap or double rounding. */
+body.orden-menu-v2 .worknav{width:var(--orden-context-width);margin-left:0;padding:8px 6px;background:var(--orden-menu-surface);border-radius:0 14px 14px 0}
+body.orden-menu-v2 .worknav .navbrand{gap:5px;padding:5px 3px 9px;min-height:44px}
+body.orden-menu-v2 .worknav .navbrand i{width:21px;height:21px}
+body.orden-menu-v2 .worknav .navword{font-size:19px}
+body.orden-menu-v2 .worknav .navbrand small{font-size:9px;white-space:nowrap}
+body.orden-menu-v2 .worknav .navcollapse{width:23px;height:28px}
+body.orden-menu-v2 #nav .navscroll{padding-inline:1px}
+body.orden-menu-v2 #nav .navgroup{margin-bottom:2px}
+body.orden-menu-v2 #nav .navgroup :is(summary,.navdirect){min-height:37px;padding:4px 5px;gap:6px;font-size:12.5px;border-radius:7px}
+body.orden-menu-v2 #nav .navlabel{white-space:normal;overflow-wrap:normal;line-height:1.2}
+body.orden-menu-v2 #nav .navico{width:24px;height:24px;border-radius:6px}
+body.orden-menu-v2 #nav .navico svg{width:17px;height:17px}
+body.orden-menu-v2 #nav .navgroup>button:not(.navdirect){margin-left:12px;width:calc(100% - 12px);padding:6px 5px 6px 10px;min-height:30px;gap:4px;font-size:12px;line-height:1.25}
+body.orden-menu-v2 #nav .navgroup>button:not(.navdirect) small{flex:none;font-size:9px}
+body.orden-menu-v2 #nav .navfixed{padding:5px 1px 1px;gap:1px}
+body.orden-menu-v2 #nav .navfixed .navgroup{margin:0}
+body.orden-menu-v2 .worknav .navfoot{padding:6px 4px 1px;font-size:9px}
 @media (min-width:1101px) and (pointer:fine),(min-width:1101px) and (pointer:none),(min-width:1367px){
  body.orden-menu-v2:not(.orden-pos-route).navcollapsed:not(.navpeek) .worknav{display:none}
- body.orden-menu-v2:not(.orden-pos-route).navcollapsed.navpeek .worknav{left:var(--orden-rail-offset);margin:0}
+ body.orden-menu-v2:not(.orden-pos-route).navcollapsed:not(.navpeek) #ordenAppRail:not([hidden]){border-radius:14px;border-right:0}
+ body.orden-menu-v2:not(.orden-pos-route).navcollapsed.navpeek .worknav{left:var(--orden-rail-offset);width:var(--orden-context-width);margin:0;padding:8px 6px;border-radius:0 14px 14px 0;box-shadow:9px 4px 25px #0f172a2b}
  body.orden-menu-v2:not(.orden-pos-route).navcollapsed.navpeek .workmain{margin-left:0}
 }
 @media (max-width:1100px),(max-width:1366px) and (pointer:coarse){
- body.orden-menu-v2 #ordenAppRail:not([hidden]){display:none;position:fixed;inset:0 auto 0 0;margin:0;z-index:71;border-radius:0;width:var(--orden-rail-drawer);padding:10px 4px}
+ body.orden-menu-v2 #ordenAppRail:not([hidden]){display:none;position:fixed;inset:0 auto 0 0;margin:0;z-index:71;border-radius:0;width:var(--orden-rail-drawer);padding:9px 3px}
  body.orden-menu-v2.navopen #ordenAppRail:not([hidden]){display:flex}
- body.orden-menu-v2 .worknav,body.orden-menu-v2.navcollapsed .worknav{left:var(--orden-rail-drawer);width:min(285px,calc(100vw - var(--orden-rail-drawer) - 12px));margin:0}
+ body.orden-menu-v2 .worknav,body.orden-menu-v2.navcollapsed .worknav{left:var(--orden-rail-drawer);width:min(var(--orden-drawer-width),calc(100vw - var(--orden-rail-drawer) - 12px));margin:0;padding:10px 6px;border-radius:0 14px 14px 0}
+ body.orden-menu-v2 #nav .navgroup :is(summary,.navdirect),body.orden-menu-v2 #nav .navgroup>button:not(.navdirect){min-height:44px}
+ body.orden-menu-v2 #ordenAppRail .orden-app-icon{min-height:52px}
+ /* A desktop-collapsed preference must not compress the open touch drawer. */
+ body.orden-menu-v2.navopen.navcollapsed:not(.navpeek) .worknav .navbrand{justify-content:flex-start}
+ body.orden-menu-v2.navopen.navcollapsed:not(.navpeek) .worknav :is(.navbrand i,.navword,.navbrand small){display:block}
+ body.orden-menu-v2.navopen.navcollapsed:not(.navpeek) .worknav .navcollapse svg{transform:none}
+ body.orden-menu-v2.navopen.navcollapsed:not(.navpeek) #nav .navgroup :is(summary,.navdirect){flex-direction:row;justify-content:flex-start;gap:6px;text-align:left}
+ body.orden-menu-v2.navopen.navcollapsed:not(.navpeek) #nav .navlabel{flex:1;font-size:12.5px;max-width:none;width:auto}
+ body.orden-menu-v2.navopen.navcollapsed:not(.navpeek) #nav .navchev{display:block!important}
+ body.orden-menu-v2.navopen.navcollapsed:not(.navpeek) #nav details[open]>button:not(.navdirect){display:flex!important}
 }
-html body.orden-menu-v2.orden-pos-route #ordenAppRail:not([hidden]){display:none;position:fixed;inset:0 auto 0 0;margin:0;z-index:71;border-radius:0;width:var(--orden-rail-drawer);padding:10px 4px}
+html body.orden-menu-v2.orden-pos-route #ordenAppRail:not([hidden]){display:none;position:fixed;inset:0 auto 0 0;margin:0;z-index:71;border-radius:0;width:var(--orden-rail-drawer);padding:9px 3px}
 html body.orden-menu-v2.orden-pos-route.navopen #ordenAppRail:not([hidden]){display:flex}
-html body.orden-menu-v2.orden-pos-route .worknav{left:var(--orden-rail-drawer);width:min(285px,calc(100vw - var(--orden-rail-drawer) - 12px));margin:0}
+html body.orden-menu-v2.orden-pos-route .worknav{left:var(--orden-rail-drawer);width:min(var(--orden-drawer-width),calc(100vw - var(--orden-rail-drawer) - 12px));margin:0;padding:10px 6px;border-radius:0 14px 14px 0}
+html body.orden-menu-v2.orden-pos-route #nav .navgroup :is(summary,.navdirect),html body.orden-menu-v2.orden-pos-route #nav .navgroup>button:not(.navdirect){min-height:44px}
 body.kitchen-role #ordenAppRail,body.kitchen-role #ordenAppPanel{display:none!important}
 @media(prefers-reduced-motion:reduce){#ordenAppRail .orden-app-icon{transition:none}}
 `;

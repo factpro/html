@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-18
 Versión de partida verificada: V62
-Versión actual del build: V72.42
+Versión actual del build: V72.43
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.42: 61688c491de7d00655c2f5ca818881b0da320821 (V72.41). Consultar main para el último commit.
+Base verificada para V72.43: b5d1a494a81ed2cf86ca45dc1eee853b42e87d1e (V72.42). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -192,3 +192,10 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - La barra contextual reutiliza los grupos y submenús originales de Gestión, Personal y Restaurante (verificados byte a byte contra V72.41). V2 agrega únicamente accesos de navegación a rutas existentes para POS y Almacenamiento; no crea otra venta, caja, pedido, módulo, ni cotizaciones inexistentes. El último acceso estable de cada aplicación se conserva en memoria durante la sesión, por empresa; no restaurar el editor de pedido ni la sesión de cocina al cambiar de aplicación. El cambio de aplicación usa el mismo show(), protecciones, historial y marco; Volver y Crear/Listado siguen funcionando.
 - En escritorio se utiliza el mecanismo existente de contraer/fijar, hover y salida del menú; contraído queda la barra de aplicaciones. En tablet/móvil se conservan breakpoints, botón de menú, velo, cierre y dock actuales; las dos barras se abren juntas cuando V2 está activo. POS conserva pantalla amplia y drawer, cocina mantiene su sesión exclusiva. V1 conserva su estructura, estilos y comportamiento.
 - Integración aislada en menu-navigation.cjs desde pos-build.cjs; documentación docs/menu-navegacion.md. Build correcto y 13 suites automatizadas correctas, incluida menu-navigation.test.cjs (preferencia, activación, selección, fijados, rutas, regreso, sintaxis del host y reglas responsive). Vista previa verificada en Chromium remoto a 1363 × 936: selección V1/V2, submenú Ventas y Listado, contracción/hover/fijación, cambio a Personal, POS amplio y apertura de su drawer, Más y catálogo. Reglas responsive verificadas por pruebas automatizadas; revisión visual en tablet y móvil pendiente (no se dispone de cambio de viewport en el navegador remoto).
+
+
+## Menú V2 — bloque compacto V72.43
+
+- Corrección visual solicitada: barra de aplicaciones y menú contextual unidos sin separación exterior ni doble borde redondeado; ancho de escritorio 50 + 188 = 238 px (antes 62 + 4 + 226 = 292). Panel oscuro continuo, divisor interno discreto, filas de 37 px, submenús de 30 px, iconos y marca proporcionados. La barra contraída sigue teniendo las cuatro esquinas redondeadas.
+- En tablet/móvil y POS: drawer unido de hasta 52 + 200 = 252 px, adaptable al ancho de pantalla, controles táctiles de al menos 44 px. El drawer V2 abre sus submenús normalmente aunque la preferencia de escritorio estuviera contraída. Restaurante se abrevia Rest. en la barra (nombre completo accesible y en Más); texto de versión del pie de barra corregido solo con V2. V1, preferencias, rutas, efectos, activación y operaciones conservados.
+- Build y 13 suites correctas, incluida comprobación de las reglas de unión y dimensiones, etiquetas accesibles, restauración del pie V1 y drawer expandido. Verificado en navegador de escritorio (1363 × 936): bloque de 238 px sin hueco, rail contraído de 50 px, hover/fijación, drawer POS de 252 px sin hueco, Restaurante activado en la demo con etiqueta en una línea y menú contextual intacto. Reglas tablet/móvil probadas automáticamente; revisión visual en esos tamaños pendiente.
