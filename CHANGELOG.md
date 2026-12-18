@@ -1,5 +1,10 @@
 # Historial de versiones — Orden HTML
 
+## V72.37 — 2026-12-18
+
+- Órdenes como entrada a Restaurante: listado/Kanban, filtros, detalle, historial de preparación por producto, entrega/servicio y cobro independiente. Comandas incrementales con conservación de tiempos y ajustes; cocina en nueva pestaña y misma operación POS compartida.
+- Build y once suites correctos, persistencia local por empresa, sin nueva venta ni caja. Permisos, tiempos de usuario y sincronización multiusuario reales pendientes de backend.
+
 ## V72.36 — 2026-12-18
 
 - Mesas/Pedidos arriba junto a la búsqueda en POS de restaurante y al inicio del carrito móvil. Selector adaptable según ancho real del catálogo, controles táctiles y sección activa; conserva borradores y sincroniza navegación con el shell.

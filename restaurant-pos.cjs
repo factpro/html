@@ -4,8 +4,10 @@ function restaurantModel(storage, company) {
  let data={seq:0,orders:[]}, persisted=true,lastRaw;
  function refresh(){try{const raw=storage.getItem(key)||null;if(raw===lastRaw)return false;const parsed=JSON.parse(raw);data=parsed&&Array.isArray(parsed.orders)?parsed:{seq:0,orders:[]};lastRaw=raw;persisted=true;return true}catch{return false}}
  refresh();
- const copy=x=>JSON.parse(JSON.stringify(x));
+ const copy=x=>JSON.parse(JSON.stringify(x)),now=()=>new Date().toISOString(),num=x=>Number(x)||0,round=x=>Math.round(x*1e6)/1e6;
  const signature=s=>JSON.stringify([s.fields.customer,s.fields.currency,s.fields.doctype,s.fields.globaldiscount,s.fields.globaldiscounttype,s.items.map(i=>[i.id,i.sku,i.name,i.description,i.unit,i.qty,i.price,i.discount,i.discountType,i.tax,i.free]),s.total]);
+ const rows=sig=>{try{return JSON.parse(sig)[5]||[]}catch{return []}};
+ const lineKey=r=>JSON.stringify(r.slice(0,5)), activeQty=i=>Math.max(0,round(i.qty-num(i.cancelledQty)));
  const get=id=>data.orders.find(o=>o.id===id);
  const live=o=>o.status!=='cancelled'&&!o.sale;
  const table=(site,room,n)=>data.orders.find(o=>o.kind==='table'&&live(o)&&o.site===site&&o.room===room&&o.table===n);
@@ -13,62 +15,116 @@ function restaurantModel(storage, company) {
  const clean=s=>copy({...s,attachments:[]});
  const changed=o=>!!o.confirmed&&signature(o.draft)!==o.confirmed.signature;
  const ready=o=>!!o.confirmed&&!changed(o)&&o.status!=='cancelled';
+ function history(o){
+  if(!Array.isArray(o.history)){o.history=[{at:o.created,type:'created',text:'Orden creada'}];if(o.confirmed)o.history.push({at:o.confirmed.at,type:'confirmed',text:'Orden confirmada (registro anterior)'});if(o.sale)o.history.push({at:null,type:'sale',text:'Venta registrada · '+o.sale.no});if(o.status==='cancelled')o.history.push({at:null,type:'cancelled',text:'Orden cancelada'})}
+  return o.history
+ }
+ function event(o,type,text,at=now(),extra={}){history(o).push({at,type,text,...extra})}
+ function commands(o){
+  if(Array.isArray(o.commands))return o.commands;
+  o.commands=[];if(!o.confirmed)return o.commands;
+  const rr=rows(o.confirmed.signature),old=o.confirmed.kitchen;
+  const status=old?.status||(o.kind!=='table'&&['ready','dispatch','delivered'].includes(o.status)?'ready':o.status==='preparing'?'preparing':'pending');
+  o.commands.push({revision:o.confirmed.revision,at:o.confirmed.at,status,startedAt:null,finishedAt:null,items:rr.map((r,n)=>({key:lineKey(r),name:String(r[2]||''),description:String(r[3]||''),unit:String(r[4]||''),qty:num(r[5]),cancelledQty:0,done:old?.items?.[n]?.done??status==='ready',startedAt:null,finishedAt:null}))});
+  return o.commands
+ }
+ const validItems=c=>c.items.filter(i=>activeQty(i)>0);
+ function commandStatus(c){return !validItems(c).length?'cancelled':c.status==='ready'?'ready':c.status==='preparing'||validItems(c).some(i=>i.startedAt||i.done)?'preparing':'pending'}
+ function kitchenStatus(o){
+  if(!o.confirmed)return null;let cc=commands(o).filter(c=>commandStatus(c)!=='cancelled');if(!cc.length)return null;
+  return cc.every(c=>commandStatus(c)==='ready')?'ready':cc.some(c=>commandStatus(c)!=='pending')?'preparing':'pending'
+ }
+ // Old table payment used delivered as a storage flag, not evidence that food was served.
+ function served(o){return !!o.servedAt||(o.kind!=='table'&&o.status==='delivered')}
+ function syncStage(o){
+  if(o.status==='cancelled'||o.status==='dispatch'||served(o))return;
+  o.status=kitchenStatus(o)||'pending'
+ }
  function create(meta,state){
-  refresh();  if(meta.kind==='table'&&table(meta.site,meta.room,meta.table))return null;
-  let n=++data.seq,o={...meta,id:'R-'+n,number:n,created:new Date().toISOString(),status:'pending',draft:clean(state),confirmed:null,sale:null};
+  refresh();if(meta.kind==='table'&&table(meta.site,meta.room,meta.table))return null;
+  let n=++data.seq,at=now(),o={...meta,id:'R-'+n,number:n,created:at,status:'pending',draft:clean(state),confirmed:null,sale:null,commands:[],history:[{at,type:'created',text:'Orden creada'}]};
   data.orders.push(o);write();return o;
  }
- function save(id,state){refresh();let o=get(id);if(!o||!live(o)||o.status==='delivered')return false;o.draft=clean(state);write();return true}
- function confirm(id,state){refresh();let o=get(id);if(!o||!live(o)||o.status==='delivered'||!state.items.length||state.items.some(i=>!String(i.name||'').trim()||!(Number(i.qty)>0)))return false;
-  o.draft=clean(state);const sig=signature(o.draft);if(o.confirmed?.signature===sig)return true;
-  o.confirmed={signature:sig,at:new Date().toISOString(),revision:(o.confirmed?.revision||0)+1,kitchen:{status:'pending',items:state.items.map(i=>({name:String(i.name),qty:Number(i.qty),done:false}))}};o.status='pending';write();return true;
+ function save(id,state){refresh();let o=get(id);if(!o||!live(o)||o.kind!=='table'&&['dispatch','delivered'].includes(o.status))return false;o.draft=clean(state);write();return true}
+ function confirm(id,state){
+  refresh();let o=get(id);if(!o||!live(o)||o.kind!=='table'&&['dispatch','delivered'].includes(o.status)||!state.items.length||state.items.some(i=>!String(i.name||'').trim()||!(Number(i.qty)>0)))return false;
+  const sig=signature(state);if(o.confirmed?.signature===sig){o.draft=clean(state);write();return true}
+  history(o);const cc=commands(o),at=now(),revision=(o.confirmed?.revision||0)+1,desired=new Map();
+  for(const r of rows(sig)){let k=lineKey(r),prev=desired.get(k);desired.set(k,{key:k,name:String(r[2]),description:String(r[3]||''),unit:String(r[4]||''),qty:round(num(r[5])+(prev?.qty||0))})}
+  const current=new Map();for(const c of cc)for(const i of c.items){const q=activeQty(i);if(q>0){let group=current.get(i.key)||[];group.push(i);current.set(i.key,group)}}
+  // Reductions retain the original preparation history. Cancel unprepared quantities first.
+  for(const [k,items] of current){
+   let decrease=round(items.reduce((n,i)=>n+activeQty(i),0)-(desired.get(k)?.qty||0));
+   for(const i of [...items].reverse().sort((a,b)=>Number(a.done)-Number(b.done))){if(decrease<=0)break;const q=Math.min(decrease,activeQty(i));i.cancelledQty=round(num(i.cancelledQty)+q);decrease=round(decrease-q);event(o,'adjusted','Retirado '+q+' × '+i.name,at,{revision})}
+  }
+  const additions=[];for(const [k,d] of desired){const have=(current.get(k)||[]).reduce((n,i)=>n+activeQty(i),0),qty=round(d.qty-have);if(qty>0)additions.push({...d,qty,cancelledQty:0,done:false,startedAt:null,finishedAt:null})}
+  if(additions.length)cc.push({revision,at,status:'pending',startedAt:null,finishedAt:null,items:additions});
+  const had=!!o.confirmed;o.draft=clean(state);o.confirmed={signature:sig,at,revision};if(had&&additions.length&&o.kind==='table')o.servedAt=null;
+  event(o,'confirmed',had?'Cambios confirmados · revisión '+revision:'Orden enviada a cocina',at,{revision});
+  if(additions.length&&had)event(o,'command','Nueva comanda · '+additions.map(i=>i.qty+' × '+i.name).join(', '),at,{revision});
+  syncStage(o);write();return true
  }
- function advance(id){refresh();let o=get(id);if(!o||o.kind==='table'||!ready(o))return false;let next={pending:'preparing',preparing:'ready',ready:'delivered'}[o.status];if(!next)return false;o.status=next;const k=ensureKitchen(o);if(k){k.status=next==='preparing'?'preparing':'ready';if(k.status==='ready')k.items.forEach(i=>i.done=true)}write();return true}
- function cancel(id){refresh();let o=get(id);if(!o||!live(o)||o.status==='delivered')return false;o.status='cancelled';write();return true}
- function settle(id,doc){refresh();let o=get(id);if(!o||o.sale||o.status==='cancelled'||!doc?.id)return false;o.sale={id:doc.id,no:doc.no};if(o.kind==='table')o.status='delivered';write();return true}
- // Historical confirmed orders are recovered from the immutable signature, not the editable draft.
- function ensureKitchen(o){
-  if(!o.confirmed)return null;
-  if(!o.confirmed.kitchen){
-   let rows;try{rows=JSON.parse(o.confirmed.signature)[5]}catch{return null}
-   if(!Array.isArray(rows))return null;
-   const finished=o.kind!=='table'&&['ready','delivered'].includes(o.status);
-   o.confirmed.kitchen={status:finished?'ready':o.kind!=='table'&&o.status==='preparing'?'preparing':'pending',items:rows.map(i=>({name:String(i[2]||''),qty:Number(i[5]),done:finished}))};
-  }return o.confirmed.kitchen
+ function begin(o,c,i,at){
+  if(!i.startedAt){i.startedAt=at;event(o,'item_start','Inicio · '+activeQty(i)+' × '+i.name,at,{revision:c.revision})}
+  c.startedAt=c.startedAt||at;c.status='preparing'
  }
- const kitchenStatus=o=>ensureKitchen(o)?.status||null;
- function kitchenTickets(){
-  refresh();return data.orders.filter(o=>o.status!=='cancelled'&&o.confirmed).map(o=>{const k=ensureKitchen(o);if(!k)return null;return {id:o.id,number:o.number,kind:o.kind,site:o.site,room:o.room,table:o.table,waiter:o.waiter,note:o.note,at:o.confirmed.at,revision:o.confirmed.revision,status:k.status,items:copy(k.items)}}).filter(Boolean)
+ function finishItem(o,c,i,at){
+  if(i.done)return;begin(o,c,i,at);i.done=true;i.finishedAt=at;event(o,'item_done','Listo · '+activeQty(i)+' × '+i.name,at,{revision:c.revision})
  }
+ function finishCommand(o,c,at){if(commandStatus(c)==='ready')return;c.status='ready';c.finishedAt=at;event(o,'kitchen_ready','Preparación finalizada · comanda '+c.revision,at,{revision:c.revision})}
  function kitchenAction(id,revision,action,index){
-  refresh();const o=get(id),k=o&&ensureKitchen(o);
-  if(!k||o.status==='cancelled'||o.confirmed.revision!==revision||k.status==='ready')return false;
-  if(action==='item'){if(!Number.isInteger(index)||!k.items[index])return false;k.items[index].done=!k.items[index].done;k.status='preparing'}
-  else if(action==='all'){k.items.forEach(i=>i.done=true);k.status='preparing'}
-  else if(action==='finish'){if(!k.items.length||!k.items.every(i=>i.done))return false;k.status='ready'}
+  refresh();const o=get(id),c=o&&commands(o).find(c=>c.revision===revision);
+  if(!c||o.status==='cancelled'||['ready','cancelled'].includes(commandStatus(c)))return false;
+  const at=now(),items=validItems(c);
+  if(action==='item'){let i=c.items[index];if(!Number.isInteger(index)||!i||!activeQty(i)||i.done)return false;if(i.startedAt)finishItem(o,c,i,at);else begin(o,c,i,at)}
+  else if(action==='startAll'){items.filter(i=>!i.done).forEach(i=>begin(o,c,i,at))}
+  else if(action==='all'){items.forEach(i=>finishItem(o,c,i,at))}
+  else if(action==='finish'){if(!items.length||!items.every(i=>i.done))return false;finishCommand(o,c,at)}
   else return false;
-  if(o.kind!=='table'&&o.status!=='delivered')o.status=k.status;
+  syncStage(o);write();return true
+ }
+ function kitchenTickets(){
+  refresh();return data.orders.filter(o=>o.status!=='cancelled'&&o.confirmed).flatMap(o=>commands(o).filter(c=>commandStatus(c)!=='cancelled').map(c=>({id:o.id,number:o.number,kind:o.kind,site:o.site,room:o.room,table:o.table,waiter:o.waiter,note:o.note,at:c.at,revision:c.revision,status:commandStatus(c),startedAt:c.startedAt,finishedAt:c.finishedAt,items:c.items.map((i,index)=>({index,name:i.name,description:i.description,qty:activeQty(i),done:i.done,startedAt:i.startedAt,finishedAt:i.finishedAt})).filter(i=>i.qty>0)})))
+ }
+ function serviceAdvance(id){
+  refresh();let o=get(id);if(!o||!ready(o)||served(o)||kitchenStatus(o)!=='ready')return false;
+  if(o.kind==='delivery'&&o.status!=='dispatch'){o.status='dispatch';o.dispatchedAt=now();event(o,'dispatch','Pedido en reparto',o.dispatchedAt)}
+  else{history(o);o.servedAt=now();o.status='delivered';event(o,'served',o.kind==='table'?'Orden servida':'Pedido entregado',o.servedAt);if(o.sale)event(o,'finalized','Orden finalizada',o.servedAt)}
   write();return true
  }
- return {key,refresh,kitchenTickets,kitchenAction,kitchenStatus,list:()=>data.orders,get,table,create,save,confirm,advance,cancel,settle,changed,ready,live,signature,stored:()=>persisted};
+ function advance(id){
+  refresh();let o=get(id);if(!o||o.kind==='table'||!ready(o))return false;
+  if(['ready','dispatch'].includes(o.status))return serviceAdvance(id);
+  if(!['pending','preparing'].includes(o.status))return false;
+  const at=now(),finish=o.status==='preparing';for(const c of commands(o).filter(c=>!['cancelled','ready'].includes(commandStatus(c)))){for(const i of validItems(c).filter(i=>!i.done))finish?finishItem(o,c,i,at):begin(o,c,i,at);if(finish)finishCommand(o,c,at)}
+  syncStage(o);write();return true
+ }
+ function cancel(id){refresh();let o=get(id);if(!o||!live(o)||o.kind!=='table'&&['dispatch','delivered'].includes(o.status))return false;history(o);o.status='cancelled';event(o,'cancelled','Orden cancelada');write();return true}
+ function settle(id,doc,at=now()){refresh();let o=get(id);if(!o||o.sale||o.status==='cancelled'||!doc?.id)return false;history(o);o.sale={id:doc.id,no:doc.no};event(o,'sale','Venta registrada · '+doc.no,at);if(served(o))event(o,'finalized','Orden finalizada',at);write();return true}
+ function summary(o){
+  const cc=commands(o),items=cc.flatMap(c=>validItems(c)),qty=round(items.reduce((n,i)=>n+activeQty(i),0)),done=round(items.filter(i=>i.done).reduce((n,i)=>n+activeQty(i),0)),kitchen=kitchenStatus(o);
+  const state=o.status==='cancelled'?'cancelled':served(o)?o.sale?'finalized':'delivered':o.status==='dispatch'?'dispatch':kitchen==='ready'?'ready':kitchen==='preparing'?'preparing':'pending';
+  return {state,kitchen,qty,done,progress:qty?Math.round(done/qty*100):0,commands:copy(cc),history:copy(history(o)),startedAt:cc.map(c=>c.startedAt).filter(Boolean).sort()[0]||null,finishedAt:kitchen==='ready'?cc.filter(c=>commandStatus(c)==='ready').map(c=>c.finishedAt).filter(Boolean).sort().at(-1)||null:null}
+ }
+ return {key,refresh,kitchenTickets,kitchenAction,kitchenStatus,summary,serviceAdvance,list:()=>data.orders,get,table,create,save,confirm,advance,cancel,settle,changed,ready,live,signature,stored:()=>persisted};
 }
 
 // Embedded inside the existing pos() closure; uses its cart, tabs, capture, totals and checkout.
 function restaurantController(){
  let model=null,company='',on=false,view='mesas',site='',room='Salón principal',timer=null,nav,editorNav,reviewNav,board,dialog,bar;
  const rooms={'Salón principal':8,'Terraza':4};
- const stages={pending:'Pendiente',preparing:'En preparación',ready:'Listo',delivered:'Entregado'};
+ const stages={pending:'Pendiente',preparing:'En preparación',ready:'Listo',dispatch:'En reparto',delivered:'Entregado'};
  const tab=()=>tabs.find(t=>t.id===activeTab);
  const activeOrder=()=>on&&model?.get(tab()?.restaurantId);
  const label=o=>o.kind==='table'?'Mesa '+o.table:'Pedido '+String(o.number).padStart(3,'0');
  const type=o=>o.kind==='table'?'Mesa':o.kind==='delivery'?'Delivery':'Para llevar';
  const available=()=>{try{return !!parent.OrdenRestaurant?.enabled()}catch{return false}};
  const message=()=>{if(!model.stored())toast('Pedido en memoria: almacenamiento local no disponible')};
- const saveNow=()=>{clearTimeout(timer);timer=null;const o=activeOrder();if(o&&model.live(o)&&!switching&&!demoSaleSaved){model.save(o.id,capture());message()}};
- function queueSave(){if(!on||switching||!activeOrder()||demoSaleSaved)return;clearTimeout(timer);timer=setTimeout(()=>{saveNow();actions()},170)}
+ const saveNow=()=>{clearTimeout(timer);timer=null;const o=activeOrder();if(view==='orden'&&o&&model.live(o)&&!switching&&!demoSaleSaved){model.save(o.id,capture());message()}};
+ function queueSave(){if(!on||view!=='orden'||switching||!activeOrder()||demoSaleSaved)return;clearTimeout(timer);timer=setTimeout(()=>{saveNow();actions()},170)}
  function mount(){
   function makeNav(id){const n=document.createElement('nav');n.id=id;n.className='rSwitch';n.hidden=true;n.setAttribute('aria-label','Operación de restaurante');
-   n.innerHTML='<button type="button" data-rview="mesas">Mesas</button><button type="button" data-rview="pedidos">Pedidos</button>';
+   n.innerHTML='<button type="button" data-rview="ordenes">Órdenes</button><button type="button" data-rview="mesas">Mesas</button><button type="button" data-rview="pedidos">Pedidos</button>';
    n.onclick=e=>{const b=e.target.closest('[data-rview]');if(b)navigate(b.dataset.rview)};return n}
   nav=makeNav('rNav');editorNav=makeNav('rEditorNav');reviewNav=makeNav('rReviewNav');
   board=document.createElement('section');board.id='rBoard';board.hidden=true;root.after(board);
@@ -101,11 +157,11 @@ function restaurantController(){
   document.body.classList.toggle('restaurant-pos',enabled);p('pNewTab').hidden=true;p('pTabs').setAttribute('aria-label','Órdenes abiertas');
   if(enabled)select(nextView||view||'mesas');
  }
- function reconcile(){if(!on||!model)return;try{for(const s of OrdenFunds.read().sales){if(s.restaurantOrderId&&model.get(s.restaurantOrderId)&&!model.get(s.restaurantOrderId).sale)model.settle(s.restaurantOrderId,s)}}catch{}}
+ function reconcile(){if(!on||!model)return;try{for(const s of OrdenFunds.read().sales){if(s.restaurantOrderId&&model.get(s.restaurantOrderId)&&!model.get(s.restaurantOrderId).sale)model.settle(s.restaurantOrderId,s,null)}}catch{}}
  function suspend(){saveNow();nav.hidden=editorNav.hidden=reviewNav.hidden=board.hidden=bar.hidden=true;dialog.close();document.body.classList.remove('restaurant-pos')}
  function navigate(v){
   // Route through the shell so title, history and mobile dock follow the selected board.
-  try{if(typeof parent.OrdenShow==='function'){parent.OrdenShow(v==='pedidos'?'restaurante-pedidos':'restaurante-mesas');return}}catch{}
+  try{if(typeof parent.OrdenShow==='function'){if(view==='orden')remember();if(v==='ordenes'){view='mesas';overlay.hidden=true;root.classList.remove('review')}parent.OrdenShow(v==='ordenes'?'restaurante-ordenes':v==='pedidos'?'restaurante-pedidos':'restaurante-mesas');return}}catch{}
   select(v)
  }
  function select(v){if(!on||!enabled)return;saveNow();view=v==='orden'&&activeOrder()?'orden':v==='pedidos'?'pedidos':'mesas';const editing=view==='orden';
@@ -129,8 +185,8 @@ function restaurantController(){
    board.innerHTML='<div class="rboard-top"><div class="rboard-main"><div class="rfilters">'+siteSelect()+'<label>Salón<select id="rRoom">'+Object.keys(rooms).map(n=>'<option '+(room===n?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label></div></div><div class="rlegend"><span><i class="free"></i>Libres '+counts.free+'</span><span><i class="open"></i>Abiertas '+counts.open+'</span><span><i class="occupied"></i>En atención '+counts.occupied+'</span></div></div><div class="rtable-grid">'+cards.join('')+'</div>';
   }else{
    const orders=model.list().filter(o=>o.kind!=='table'&&o.site===site&&o.status!=='cancelled').slice().reverse();
-   const next={pending:'Preparar',preparing:'Marcar listo',ready:'Entregar'};
-   board.innerHTML='<div class="rboard-top"><div class="rboard-main"><div class="rfilters">'+siteSelect()+'</div></div><button type="button" class="rprimary" data-rnew="1">+ Crear pedido</button></div><div class="rkanban">'+Object.entries(stages).map(([k,title])=>{let a=orders.filter(o=>o.status===k);return '<section class="rcolumn '+k+'"><h3>'+title+' <span>'+a.length+'</span></h3><div class="rcolumn-body">'+(a.length?a.map(o=>'<article class="rorder-card"><button type="button" class="rorder-open" data-rorder="'+esc(o.id)+'"><strong>'+esc(label(o))+' <span>'+esc(o.draft.total)+'</span></strong><small>'+esc(type(o))+' · '+time(o)+'</small><small>'+esc(o.draft.fields.customer||'Cliente varios')+'</small>'+(o.address?'<small>'+esc(o.address)+'</small>':'')+'<span class="rpayment '+(o.sale?'paid':'')+'">'+(o.sale?'Cobrado · '+esc(o.sale.no):!o.confirmed?'Sin confirmar':model.changed(o)?'Cambios sin confirmar':'Por cobrar')+'</span></button>'+(next[k]&&model.ready(o)?'<button type="button" class="radvance" data-radvance="'+esc(o.id)+'">'+next[k]+' →</button>':'')+'</article>').join(''):'<div class="rnone">Sin pedidos</div>')+'</div></section>'}).join('')+'</div>';
+   const next={pending:'Preparar',preparing:'Marcar listo',ready:'Entregar',dispatch:'Entregar'};
+   board.innerHTML='<div class="rboard-top"><div class="rboard-main"><div class="rfilters">'+siteSelect()+'</div></div><button type="button" class="rprimary" data-rnew="1">+ Crear pedido</button></div><div class="rkanban">'+Object.entries(stages).map(([k,title])=>{let a=orders.filter(o=>o.status===k);return '<section class="rcolumn '+k+'"><h3>'+title+' <span>'+a.length+'</span></h3><div class="rcolumn-body">'+(a.length?a.map(o=>'<article class="rorder-card"><button type="button" class="rorder-open" data-rorder="'+esc(o.id)+'"><strong>'+esc(label(o))+' <span>'+esc(o.draft.total)+'</span></strong><small>'+esc(type(o))+' · '+time(o)+'</small><small>'+esc(o.draft.fields.customer||'Cliente varios')+'</small>'+(o.address?'<small>'+esc(o.address)+'</small>':'')+'<span class="rpayment '+(o.sale?'paid':'')+'">'+(o.sale?'Cobrado · '+esc(o.sale.no):!o.confirmed?'Sin confirmar':model.changed(o)?'Cambios sin confirmar':'Por cobrar')+'</span></button>'+(next[k]&&model.ready(o)?'<button type="button" class="radvance" data-radvance="'+esc(o.id)+'">'+(k==='ready'&&o.kind==='delivery'?'Despachar':next[k])+' →</button>':'')+'</article>').join(''):'<div class="rnone">Sin pedidos</div>')+'</div></section>'}).join('')+'</div>';
   }
   board.querySelector('.rboard-main').prepend(nav);
  }
@@ -150,19 +206,22 @@ function restaurantController(){
   remember();let t=tabs.find(t=>t.restaurantId===o.id);
   // Read-only paid order can be reviewed, but never charged a second time.
   let state={...structuredClone(o.draft),done:!!o.sale};
-  if(!t){t=newTab(state);t.restaurantId=o.id;t.name=label(o)}else t.state={...t.state,done:!!o.sale};
+  if(!t){t=newTab(state);t.restaurantId=o.id;t.name=label(o)}else t.state={...state,attachments:t.state.attachments||[]};
   activeTab=t.id;restoreState(t.state);select('orden')
  }
+ function openById(id){model?.refresh();const o=model?.get(id);if(!on||!enabled||!o||o.status==='cancelled')return false;open(o);return true}
+ function newPedido(){if(!on||!enabled)return false;openDialog('delivery');return true}
+ function locked(o){return !!o.sale||(o.kind!=='table'&&['dispatch','delivered'].includes(o.status))}
  function actions(){
   if(!bar||!enabled)return;
   const o=activeOrder();bar.hidden=!o;if(!o)return;syncNav();
   const differs=o.confirmed&&model.signature(capture())!==o.confirmed.signature;
   p('rOrderTitle').textContent=label(o)+(o.kind==='table'?' · '+o.room:' · '+type(o));
   p('rOrderMeta').textContent=[o.kind==='table'?o.waiter:o.address,o.phone,o.note].filter(Boolean).join(' · ')||o.site;
-  p('rOrderStatus').textContent=o.sale?'Venta registrada':o.status==='delivered'?'Entregado':differs?'Cambios sin confirmar':o.confirmed?(model.kitchenStatus(o)==='ready'?'Cocina: listo':model.kitchenStatus(o)==='preparing'?'En preparación':'Confirmada'):'Sin confirmar';
-  p('rConfirm').hidden=!!o.sale||o.status==='delivered';p('rConfirm').textContent=o.confirmed?(differs?'Confirmar cambios':'Orden confirmada'):'Confirmar orden';p('rConfirm').disabled=!items.length||!!o.confirmed&&!differs;
-  p('rPrecount').disabled=!items.length||!o.confirmed||!!differs;p('rCancel').hidden=!!o.sale||o.status==='delivered';p('rCancel').textContent=o.kind==='table'&&!items.length?'Desocupar mesa':'Cancelar orden';
-  if(o.sale||o.status==='delivered'){p('mobileRows').inert=true;p('pFields').inert=true;p('pTestLoad').disabled=true}
+  p('rOrderStatus').textContent=o.sale?'Venta registrada':o.status==='dispatch'?'En reparto':o.status==='delivered'?(o.kind==='table'?'Servida':'Entregado'):differs?'Cambios sin confirmar':o.confirmed?(model.kitchenStatus(o)==='ready'?'Cocina: listo':model.kitchenStatus(o)==='preparing'?'En preparación':'Confirmada'):'Sin confirmar';
+  p('rConfirm').hidden=locked(o);p('rConfirm').textContent=o.confirmed?(differs?'Confirmar cambios':'Orden confirmada'):'Confirmar orden';p('rConfirm').disabled=!items.length||!!o.confirmed&&!differs;
+  p('rPrecount').disabled=!items.length||!o.confirmed||!!differs;p('rCancel').hidden=locked(o);p('rCancel').textContent=o.kind==='table'&&!items.length?'Desocupar mesa':'Cancelar orden';
+  if(locked(o)){p('mobileRows').inert=true;p('pFields').inert=true;p('pTestLoad').disabled=true}
   if(!o.sale)p('pCharge').disabled=!items.length||!o.confirmed||!!differs;
   if(o.sale)p('pCharge').textContent='Nueva venta';
   if(!o.sale)p('pReview').textContent='Ver orden · '+money(grand);
@@ -178,10 +237,10 @@ function restaurantController(){
  function canPay(){let o=activeOrder();if(!o)return !on;if(o.sale)return false;if(!o.confirmed||model.signature(capture())!==o.confirmed.signature){toast('Confirma la orden antes de cobrar');return false}return true}
  function context(){let o=activeOrder();return o&&!o.sale?o.id:null}
  function record(){let o=activeOrder();if(!o)return;clearTimeout(timer);try{const s=OrdenFunds.read().sales.find(x=>x.restaurantOrderId===o.id);if(s){model.settle(o.id,s);message()}}catch{toast('Venta registrada; vuelve a abrir el pedido para sincronizarlo')}}
- function blockedEdit(){const o=activeOrder();return on&&(!o||!!o.sale||o.status==='delivered')}
+ function blockedEdit(){const o=activeOrder();return on&&(!o||locked(o))}
  function closeCurrent(t){if(!t?.restaurantId)return false;if(t.id===activeTab)saveNow();return true}
  function returnBoard(t){const o=model?.get(t?.restaurantId);if(on&&o)navigate(o.kind==='table'?'mesas':'pedidos')}
  function afterSuccess(){const o=activeOrder();if(o?.sale){finishTab(o);return true}return false}
- return {mount,sync,suspend,select,saveNow,queueSave,actions,canPay,context,record,blockedEdit,closeCurrent,afterSuccess,activeOrder,returnBoard,isOn:()=>on};
+ return {mount,sync,suspend,select,openById,newPedido,saveNow,queueSave,actions,canPay,context,record,blockedEdit,closeCurrent,afterSuccess,activeOrder,returnBoard,isOn:()=>on};
 }
 module.exports={restaurantModel,restaurantController};

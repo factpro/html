@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-18
 Versión de partida verificada: V62
-Versión actual del build: V72.36
+Versión actual del build: V72.37
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.36: fd5685148e26cc34db5c883b69d431213d37c2dd (V72.35). Consultar main para el último commit.
+Base verificada para V72.37: e1ebc6b61670865139652fabd6feba2fa1435413 (V72.36). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -152,3 +152,12 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Mesas y Pedidos accesibles siempre desde la parte superior de tablero, edición y carrito móvil. En escritorio se integran junto al buscador sin agregar una fila; cuando el panel de catálogo es estrecho pasan a dos botones de ancho proporcional encima de la búsqueda. En carrito móvil aparecen antes de los campos, con altura táctil de 44 px. Sin selector inferior duplicado; pestañas abiertas preservadas.
 - Indicador activo según el tipo de orden; ambos botones regresan a su tablero y guardan cambios locales. Las acciones de navegación usan el shell para mantener título, URL, historial y dock coherentes; al terminar cobro/cancelación vuelve al tablero correspondiente. Confirmar orden permanece en edición para permitir precuenta o cobro, con salida superior disponible. Sin cambios a cocina, catálogo, modelo, ventas ni retail.
 - Build y diez suites automatizadas correctos; revisión visual en dispositivos físicos pendiente.
+
+
+## Restaurante — Órdenes, comandas incrementales e historial V72.37
+
+- Entrada Restaurante abre Órdenes (`/#/restaurante/ordenes`), listado integrado con base de controles de Documentos, vista Kanban alternativa, tarjetas móviles y filtros de búsqueda, periodo, tipo, establecimiento, estado y ámbitos En curso/Historial/Todas. En curso muestra por defecto todos los periodos para no perder pendientes de días anteriores. Detalle en modal: productos, cocina, cantidades preparadas, hora de inicio y fin por producto/comanda, eventos, estado de atención, cobro y comprobante vinculado. Historial no mezcla canceladas/finalizadas con el tablero activo.
+- El nuevo módulo lee el mismo modelo por empresa, no crea otro POS ni otra venta/libro. Abrir orden/Nuevo pedido navega al marco venta existente. Selector superior añade Órdenes a Mesas y Pedidos; dock móvil agrega Órdenes. Cocina se abre en nueva pestaña desde menú y Órdenes; mantiene perfil exclusivo demo. El estado actual es local, no seguridad ni sincronización real entre dispositivos.
+- Confirmar guarda una revisión y genera solo incrementos de cantidades como comandas nuevas. Los ajustes negativos conservan cantidades originales, preparación e historial; se retiran primero cantidades pendientes y después las preparadas. Cambios sin confirmar no llegan a cocina. Se registran inicio, fin, despacho, entrega/servicio, cancelación y venta; registros anteriores se migran sin inventar horas. Cocina: pulsación comienza producto, segunda termina; Iniciar todo / Terminar todo / Finalizar preparación. El avance usa unidades, no filas.
+- Atención y cobro independientes: delivery Lista → En reparto → Entregada; recojo Lista → Entregada; mesa Lista → Servida (puede pedir más antes de cobrar). Cierre operativo cuando se registra venta y se sirve/entrega, aunque sea crédito; estado de cobro se consulta de la venta y movimientos existentes. Cobrar libera mesa como antes y no borra comandas. No inventar pagos ni afectar caja al cambiar estados operativos.
+- Build y once suites correctos, incluida nueva restaurant-orders.test.cjs (comandas, parciales, cantidades retiradas, tiempos, entrega, cierre, persistencia y rutas). Revisión visual en dispositivos físicos pendiente. Pendiente backend con identidad del operario, sincronización multiusuario y control de concurrencia por revisión/transacción; no se implementan impresoras, modificadores ni zonas.
