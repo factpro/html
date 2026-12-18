@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-18
 Versión de partida verificada: V62
-Versión actual del build: V72.44
+Versión actual del build: V72.45
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.44: 446942a4d2893b6687fb93534858488eb0fc140f (V72.43). Consultar main para el último commit.
+Base verificada para V72.45: 347661a11b08ff13f8d2a755a00b3cf7e13d5198 (V72.44). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -206,3 +206,10 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Ajuste tras revisión: 72 px de barra de apps + 206 px contextual = 278 px, conservando la unión sin espacio y el divisor discreto. Filas contextuales de 39 px, texto de 13 px; iconos de apps de 20 px y etiquetas completas de una línea. Drawer de hasta 278 px con controles táctiles.
 - Aplicaciones, Soporte y Mis pagos pasan al pie de la barra de aplicaciones (debajo de Más) en V2, disponibles incluso contraída y en los distintos contextos. Se trasladan los tres nodos originales, sin clonar ni duplicar rutas/ID; la navegación sigue usando show() y el botón de Soporte conserva su manejador original. Al volver a V1 o quedar solo Gestión regresan a su lugar original; no cambian activaciones ni datos. Barra scrollable a alturas muy pequeñas.
 - Build y 13 suites correctas, incluida prueba de traslado/restauración de los mismos nodos, rutas globales, soporte sin duplicar manejador y tamaños. Verificado en navegador de escritorio a 1363 × 936: ancho real 278 px, separación 0, etiquetas completas (incluidas Aplicaciones y Restaurante), accesos globales visibles contraído, rutas Aplicaciones/Mis pagos y restauración V1; Soporte conserva un único botón y responde a abrir/cerrar (sin confirmar carga del servicio externo). Revisión visual en tablet/móvil pendiente.
+
+
+## Menú V2 — identidad por aplicación V72.45
+
+- Identificación visual discreta: Gestión azul, Punto de venta verde, Restaurante ámbar, Personal violeta, Almacenamiento gris azulado opcional. Iconos coloreados y selección con fondo tenue del mismo color, sin línea lateral; accesos generales neutros. El menú contextual usa plomos suaves, incluidos iconos, estados activos y submenús, evitando colores por cada módulo.
+- El isotipo original y la versión se trasladan al inicio del rail en V2, sin duplicar marca. La cabecera contextual indica el nombre de la aplicación y conserva el mismo control de contraer/fijar. Se ocultan Volver y los títulos repetidos de Personal/Restaurante; Gestión es el acceso de regreso ya existente. POS y Almacenamiento también omiten Volver en V2. Al cambiar a V1 o quedar solo Gestión vuelve la marca con su orden original; sin cambios a rutas, módulos, activación, permisos ni operaciones. Ancho unido de 278 px preservado.
+- Build y 13 suites correctas; pruebas de identidad, neutralidad, traslado/restauración de marca, rutas y comportamiento existente. Revisión visual externa pendiente.
