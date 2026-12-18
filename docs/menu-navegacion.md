@@ -1,5 +1,5 @@
 # Navegación experimental V2
-Fecha: 2026-12-18 · Orden HTML V72.42.
+Fecha: 2026-12-18 · Orden HTML V72.43.
 
 ## Decisión
 Dos versiones intercambiables, solo de navegación. V1 es el diseño original y valor predeterminado. V2 separa la selección de aplicaciones del menú contextual; no es una nueva interfaz para formularios o listados.
@@ -25,3 +25,9 @@ Solo cambia la navegación: reutilizar `show()`, las protecciones, historial y m
 
 ### Desarrollo y pruebas
 `menu-navigation.cjs` integra markup, controlador y CSS aislados al final del build. Ejecución: `node pos-build.cjs` y `node menu-navigation.test.cjs`. Las 13 suites del repositorio pasaron. Menús de Gestión, Personal y Restaurante comparados con V72.41 y coinciden byte a byte. La prueba automatizada comprueba rutas y estado del controlador compilado, no sustituye una prueba visual táctil. Vista previa confirmada en Chromium remoto a 1363 × 936: selector V1/V2, navegación Ventas/Listado, contracción y expansión por hover, fijación, Personal con su menú, POS con pantalla amplia y apertura de drawer, Más y acceso al catálogo. Chromium local sin binario; la herramienta remota no permite ajustar el viewport. La verificación visual en tablet y móvil queda pendiente; reglas responsive cubiertas por pruebas automatizadas.
+
+### Ajuste visual V72.43
+- Escritorio: rail 50 px + contexto 188 px, sin hueco; radio exterior de 14 px y separación interna de 1 px. Mismo mecanismo de contracción, hover y fijación. El rail contraído mantiene sus esquinas redondeadas.
+- Tablet/móvil/POS: drawer conjunto de hasta 252 px (52 + 200), ancho limitado al viewport y controles táctiles de 44 px como mínimo. El menú contextual dentro del drawer no hereda la presentación contraída del escritorio.
+- Se reduce altura de filas y densidad únicamente en V2; etiqueta Rest. conserva nombre accesible Restaurante y título completo en Más. Pie indica V2 cuando se elige V2; V1 restaura el texto original. No cambia estado/rutas ni funcionalidades.
+- Build y 13 suites correctas; revisión visual externa pendiente.

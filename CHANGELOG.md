@@ -1,5 +1,11 @@
 # Historial de versiones — Orden HTML
 
+## V72.43 — 2026-12-18
+
+- Menú V2: un solo bloque oscuro con divisor fino, sin hueco ni doble redondeo. Ancho de escritorio 238 px frente a 292; iconos, filas y marca compactos. Restaurante abreviado sin salto de línea; nombre completo accesible.
+- Drawer tablet/móvil/POS de hasta 252 px, objetivos táctiles de 44 px y expansión completa aunque escritorio estuviese contraído. V1 y navegación existente conservados.
+- Build y 13 suites correctas. Revisión visual externa pendiente.
+
 ## V72.42 — 2026-12-18
 
 - Menú V2 experimental y reversible en Ajustes > Aplicaciones > Preferencias de interfaz, con V1 intacto por defecto. Barra compacta de aplicaciones activas, Más, buscador y fijados; navegación contextual y los mismos submenús/rutas.
