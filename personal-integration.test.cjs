@@ -63,6 +63,6 @@ assert.match(personalNav,/data-view="inicio" title="Volver"/);
 assert.match(personalNav,/data-view="rrhh-empleados" title="Trabajadores"/);
 assert.ok(!built.includes('data-dock="personal"'));
 for(const key of ['rrhh-empleados','rrhh-asistencia','rrhh-nomina'])assert.ok(built.includes('data-dock="'+key+'" data-personal-dock'));
-assert.ok(built.includes('function show(key){if(key==="personal")key="rrhh-empleados"'));
+assert.ok(built.includes('if(key==="personal")key="rrhh-empleados"'));
 assert.ok(v['rrhh-empleados']&&v['rrhh-asistencia']&&v['rrhh-nomina']);
 console.log('Personal: menú sin Resumen, Volver, entrada a Trabajadores y accesos móviles correctos.');

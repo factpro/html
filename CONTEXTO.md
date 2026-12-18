@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-18
 Versión de partida verificada: V62
-Versión actual del build: V72.34
+Versión actual del build: V72.35
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.34: e5a6eb0de000db0156d64dcdbaf6da71b277e668 (V72.33). Consultar main para el último commit.
+Base verificada para V72.35: f7b62da9938b5bbe8b8c830f77c064e35983ddca (V72.34). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -137,3 +137,11 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - El modo Restaurante solo muestra Mesas y Pedidos. La entrada abre Mesas; el catálogo y cobro compartidos solo aparecen desde una orden. Se ocultan las pestañas retail y el alta de venta rápida mientras Restaurante está activo, sin eliminar borradores; al desactivar, retail vuelve a su estado normal.
 - Selector integrado dentro de la fila de filtros del tablero (persistente al desplazar), y reutilización del espacio de pestañas del catálogo al editar; la cabecera existente del carrito en móvil también permite volver a Mesas/Pedidos. Sin banda fija en blanco ni reserva de 55 px. Botones táctiles y filtros adaptables, con selector a ancho completo en móvil. Dock del espacio Restaurante: Mesas, Pedidos, Caja, Más; acceso directo `/#/restaurante/pedidos` al mismo marco de venta. Ruta POS anterior compatible; no se modifica la lógica de cobro, confirmación ni persistencia.
 - Build y nueve suites correctos, con regresiones de navegación, rutas y estado. Prueba visual en tablet y móvil físicos pendiente; binario Chromium local no disponible.
+
+
+## Restaurante — Panel de cocina V72.35
+
+- Panel de cocina independiente, disponible con Restaurante activo: menú Restaurante > Panel de cocina o menú de usuario > Simular usuario de cocina. La sesión demo Cocinero ocupa toda la pantalla y restringe la navegación directa e historial al panel; Salir de demo vuelve a Mesas. Sin menú general, caja, precios, clientes, cobros ni facturación. No es autenticación ni autorización real.
+- Las comandas provienen de revisiones confirmadas del modelo compartido del POS, por empresa. No aparecen borradores. El filtro de establecimiento y Por preparar/Listas organizan tarjetas táctiles por mesa, delivery o recojo, con cantidades, comentario, antigüedad, preparación por producto, Preparar todo y Finalizar preparación. Cocina refleja preparación en Mesas y Pedidos; cobrar/liberar mesa no elimina preparación pendiente. Confirmar otra revisión reinicia preparación con la nueva instantánea; las modificaciones sin confirmar no se muestran.
+- Sincronización local mediante almacenamiento compartido, actualización antes de mutar y eventos de storage; no equivale a sincronización multiusuario en dispositivos distintos. Zonas, impresoras, modificadores y gestión de comandas siguen sin implementar. Para producción: ACL efectiva por usuario, establecimiento y zona; actualizaciones de cocina y POS con transacciones/versionado, cancelaciones y cambios incrementales.
+- Build y diez suites correctos, incluida restaurant-kitchen.test.cjs (instantánea, revisión, privacidad visual, estados, pago independiente, empresa y navegación del rol). Revisión en dispositivos físicos pendiente.

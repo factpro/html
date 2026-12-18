@@ -1,5 +1,10 @@
 # Historial de versiones — Orden HTML
 
+## V72.35 — 2026-12-18
+
+- Panel de cocina aislado a pantalla completa, perfil de cocinero simulado, comandas de Mesas/Pedidos confirmadas, preparación individual y total, estados compartidos con el POS. Sin precios ni acceso a otros módulos en la vista demo.
+- Persistencia local por empresa; no cambia cobro ni registro de venta. Build y diez suites correctos, incluida prueba de cocina y aislamiento de navegación. Permisos y sincronización multiusuario reales pendientes del backend.
+
 ## V72.34 — 2026-12-18
 
 - Restaurante: elimina pestaña POS y la barra independiente de 55 px. Mesas inicia el flujo; Pedidos y Mesas comparten el carrito existente por orden. Selector en la fila de filtros, controles compactos en edición y adaptación táctil; se preservan los borradores retail al desactivar. Dock móvil con Mesas, Pedidos, Caja y Más, ruta directa de Pedidos.
