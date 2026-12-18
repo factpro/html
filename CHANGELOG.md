@@ -1,5 +1,10 @@
 # Historial de versiones — Orden HTML
 
+## V72.41 — 2026-12-18
+
+- Pedidos móvil: solo dos filas visibles, Pedidos/Mesas + Crear y búsqueda + Opciones; historial, Kanban, filtros y acceso a Cocina se despliegan en el mismo panel. Alcance visible junto al contador. Sin duplicar los controles; restauración de la barra original al pasar a escritorio.
+- Build y doce suites correctos. Pendiente verificación visual en móvil físico; sin cambios al POS ni a otras funciones.
+
 ## V72.40 — 2026-12-18
 
 - Pedidos de Restaurante: barra de acciones compacta y filtros plegables en pantallas estrechas; indicadores activos, búsqueda conservada, iconos accesibles en móviles pequeños y Kanban sin carriles vacíos en móvil. Escritorio/tablet de ancho suficiente mantiene filtros visibles.

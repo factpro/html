@@ -27,19 +27,23 @@ console.log('Órdenes: comanda incremental, retiro, horas reales, progreso, hist
 
 // Exercise compact filter controls against the real render logic, not another filter store.
 const labels={period:{all:'Todos los periodos',today:'Hoy'},kind:{'':'Todos los tipos',delivery:'Delivery'},site:{'':'Todos los establecimientos',Principal:'Principal'},status:{'':'Todos los estados',ready:'Lista'}};
-const nodes=new Map(),handlers={};
+const nodes=new Map(),handlers={},media={matches:true,addEventListener:(name,fn)=>handlers['media:'+name]=fn};
 function el(id){
- if(!nodes.has(id)){const attrs=new Map(),o={id,value:id==='period'?'all':'',hidden:false,open:false,dataset:{},classList:{toggle(){}},setAttribute:(k,v)=>attrs.set(k,v),getAttribute:k=>attrs.get(k),close(){this.open=false},showModal(){this.open=true}};Object.defineProperty(o,'selectedOptions',{get:()=>[{textContent:labels[id]?.[o.value]||o.value}]});nodes.set(id,o)}
+ if(!nodes.has(id)){const attrs=new Map(),o={id,value:id==='period'?'all':'',hidden:false,open:false,dataset:{},append(node){node.parentId=id},prepend(node){node.parentId=id},insertBefore(node){node.parentId=id},classList:{toggle(){}},setAttribute:(k,v)=>attrs.set(k,v),getAttribute:k=>attrs.get(k),close(){this.open=false},showModal(){this.open=true}};Object.defineProperty(o,'selectedOptions',{get:()=>[{textContent:labels[id]?.[o.value]||o.value}]});nodes.set(id,o)}
  return nodes.get(id)
 }
-const context={document:{getElementById:el,querySelectorAll:()=>[],addEventListener:(name,fn)=>handlers[name]=fn},window:{addEventListener(){}},localStorage:store,parent:{OrdenMassCompany:()=>({id:1}),OrdenDemoStore:{get:()=>null}},setInterval(){},setTimeout(){},clearTimeout(){}};
+const context={document:{getElementById:el,querySelectorAll:()=>[],addEventListener:(name,fn)=>handlers[name]=fn},window:{addEventListener(){},matchMedia:()=>media},localStorage:store,parent:{OrdenMassCompany:()=>({id:1}),OrdenDemoStore:{get:()=>null}},setInterval(){},setTimeout(){},clearTimeout(){}};
 vm.runInNewContext(orders.match(/<script id="ordersInit">([\s\S]*?)<\/script>/)[1],context);
 assert.equal(el('filterControls').dataset.expanded,'false');assert.equal(el('filterCount').hidden,true);
+assert.equal(el('scopes').parentId,'mobileScope');assert.equal(el('viewSwitch').parentId,'mobileView');assert.equal(el('cocina').parentId,'mobileFooter');
+assert.equal(el('scopeSummary').textContent,'En curso');
+handlers['media:change']({matches:false});assert.equal(el('scopes').parentId,'desktopLeft');assert.equal(el('viewSwitch').parentId,'desktopRight');assert.equal(el('cocina').parentId,'desktopRight');
+handlers['media:change']({matches:true});assert.equal(el('scopes').parentId,'mobileScope');assert.equal(el('viewSwitch').parentId,'mobileView');assert.equal(el('cocina').parentId,'mobileFooter');
 el('filterToggle').onclick();assert.equal(el('filterToggle').getAttribute('aria-expanded'),'true');assert.equal(el('filterControls').dataset.expanded,'true');
 el('kind').value='delivery';el('kind').onchange();el('period').value='today';el('period').onchange();
 assert.equal(el('filterCount').textContent,2);assert.equal(el('filterSummary').textContent,'Hoy · Delivery');assert.equal(el('filterCount').hidden,false);
-el('filterToggle').onclick();assert.equal(el('filterControls').dataset.expanded,'false');assert.equal(el('kind').value,'delivery');assert.equal(el('filterCount').textContent,2);
+el('optionsDone').onclick();assert.equal(el('filterControls').dataset.expanded,'false');assert.equal(el('kind').value,'delivery');assert.equal(el('filterCount').textContent,2);
 el('search').value='Cliente';el('filterClear').onclick();assert.equal(el('filterSummary').hidden,true);assert.equal(el('filterCount').hidden,true);assert.equal(el('period').value,'all');assert.equal(el('kind').value,'');assert.equal(el('search').value,'Cliente');
 el('search').value='Sin coincidencias para prueba';el('search').oninput();assert.ok(el('board').innerHTML.includes('board-empty-mobile'));assert.ok(el('board').innerHTML.includes('data-empty="true"'));
-for(const needle of ['grid-template-columns:minmax(0,1fr) auto auto','aria-controls="filterControls"','data-expanded="true"','@media(max-width:375px)','@media(max-width:440px)','@media(max-width:540px)'])assert.ok(orders.includes(needle),needle);
-console.log('Pedidos responsive: filtros plegables con indicadores, restablecimiento sin perder búsqueda, estados vacíos y controles compactos.');
+for(const needle of ['grid-template-columns:minmax(0,1fr) auto','aria-controls="filterControls"','data-expanded="true"','@media(max-width:360px)','@media(max-width:540px)','id="optionsDone"','id="mobileScope"','id="mobileView"','id="mobileFooter"','id="scopeSummary"'])assert.ok(orders.includes(needle),needle);
+console.log('Pedidos responsive: filtros plegables con indicadores, restablecimiento sin perder búsqueda, estados vacíos, opciones plegadas y controles reutilizados tras cambio de ancho.');
