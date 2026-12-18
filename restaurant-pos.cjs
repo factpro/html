@@ -1,7 +1,7 @@
 // Restaurant orders are operational drafts, not sales or financial movements.
-function restaurantModel(storage, company) {
+function restaurantModel(storage, company, onNotice) {
  const key='orden.restaurant.orders.v1.'+company;
- let data={seq:0,orders:[]}, persisted=true,lastRaw;
+ let data={seq:0,orders:[]}, persisted=true,lastRaw,noticeDirty=false;
  function refresh(){try{const raw=storage.getItem(key)||null;if(raw===lastRaw)return false;const parsed=JSON.parse(raw);data=parsed&&Array.isArray(parsed.orders)?parsed:{seq:0,orders:[]};lastRaw=raw;persisted=true;return true}catch{return false}}
  refresh();
  const copy=x=>JSON.parse(JSON.stringify(x)),now=()=>new Date().toISOString(),num=x=>Number(x)||0,round=x=>Math.round(x*1e6)/1e6;
@@ -11,7 +11,7 @@ function restaurantModel(storage, company) {
  const get=id=>data.orders.find(o=>o.id===id);
  const live=o=>o.status!=='cancelled'&&!o.sale;
  const table=(site,room,n)=>data.orders.find(o=>o.kind==='table'&&live(o)&&o.site===site&&o.room===room&&o.table===n);
- const write=()=>{try{const raw=JSON.stringify(data);storage.setItem(key,raw);lastRaw=raw;persisted=true}catch{persisted=false}return persisted};
+ const write=()=>{try{const raw=JSON.stringify(data);storage.setItem(key,raw);lastRaw=raw;persisted=true}catch{persisted=false}if(persisted&&noticeDirty){noticeDirty=false;try{onNotice?.()}catch{}}return persisted};
  const clean=s=>copy({...s,attachments:[]});
  const changed=o=>!!o.confirmed&&signature(o.draft)!==o.confirmed.signature;
  const ready=o=>!!o.confirmed&&!changed(o)&&o.status!=='cancelled';
@@ -20,6 +20,13 @@ function restaurantModel(storage, company) {
   return o.history
  }
  function event(o,type,text,at=now(),extra={}){history(o).push({at,type,text,...extra})}
+ // Record each operational alert with a deterministic ID in the same order write.
+ function stageNotice(o,stage,revision,at){
+  const noticeId='restaurant-'+o.id+'-'+stage+'-'+revision;
+  if(history(o).some(e=>e.noticeId===noticeId))return;
+  event(o,'kitchen_notice',stage==='preparing'?'Comanda '+revision+' en preparación':'Pedido listo',at,{noticeId,stage,revision});noticeDirty=true;
+ }
+ function readyNotice(o,before,at){if(before!=='ready'&&kitchenStatus(o)==='ready')stageNotice(o,'ready',o.confirmed.revision,at)}
  function commands(o){
   if(Array.isArray(o.commands))return o.commands;
   o.commands=[];if(!o.confirmed)return o.commands;
@@ -49,7 +56,7 @@ function restaurantModel(storage, company) {
  function confirm(id,state){
   refresh();let o=get(id);if(!o||!live(o)||o.kind!=='table'&&['dispatch','delivered'].includes(o.status)||!state.items.length||state.items.some(i=>!String(i.name||'').trim()||!(Number(i.qty)>0)))return false;
   const sig=signature(state);if(o.confirmed?.signature===sig){o.draft=clean(state);write();return true}
-  history(o);const cc=commands(o),at=now(),revision=(o.confirmed?.revision||0)+1,desired=new Map();
+  history(o);const before=kitchenStatus(o),cc=commands(o),at=now(),revision=(o.confirmed?.revision||0)+1,desired=new Map();
   for(const r of rows(sig)){let k=lineKey(r),prev=desired.get(k);desired.set(k,{key:k,name:String(r[2]),description:String(r[3]||''),unit:String(r[4]||''),qty:round(num(r[5])+(prev?.qty||0))})}
   const current=new Map();for(const c of cc)for(const i of c.items){const q=activeQty(i);if(q>0){let group=current.get(i.key)||[];group.push(i);current.set(i.key,group)}}
   // Reductions retain the original preparation history. Cancel unprepared quantities first.
@@ -62,9 +69,10 @@ function restaurantModel(storage, company) {
   const had=!!o.confirmed;o.draft=clean(state);o.confirmed={signature:sig,at,revision};if(had&&additions.length&&o.kind==='table')o.servedAt=null;
   event(o,'confirmed',had?'Cambios confirmados · revisión '+revision:'Orden enviada a cocina',at,{revision});
   if(additions.length&&had)event(o,'command','Nueva comanda · '+additions.map(i=>i.qty+' × '+i.name).join(', '),at,{revision});
-  syncStage(o);write();return true
+  syncStage(o);readyNotice(o,before,at);write();return true
  }
  function begin(o,c,i,at){
+  if(commandStatus(c)==='pending')stageNotice(o,'preparing',c.revision,at);
   if(!i.startedAt){i.startedAt=at;event(o,'item_start','Inicio · '+activeQty(i)+' × '+i.name,at,{revision:c.revision})}
   c.startedAt=c.startedAt||at;c.status='preparing'
  }
@@ -75,13 +83,13 @@ function restaurantModel(storage, company) {
  function kitchenAction(id,revision,action,index){
   refresh();const o=get(id),c=o&&commands(o).find(c=>c.revision===revision);
   if(!c||o.status==='cancelled'||['ready','cancelled'].includes(commandStatus(c)))return false;
-  const at=now(),items=validItems(c);
+  const before=kitchenStatus(o),at=now(),items=validItems(c);
   if(action==='item'){let i=c.items[index];if(!Number.isInteger(index)||!i||!activeQty(i)||i.done)return false;if(i.startedAt)finishItem(o,c,i,at);else begin(o,c,i,at)}
   else if(action==='startAll'){items.filter(i=>!i.done).forEach(i=>begin(o,c,i,at))}
   else if(action==='all'){items.forEach(i=>finishItem(o,c,i,at))}
   else if(action==='finish'){if(!items.length||!items.every(i=>i.done))return false;finishCommand(o,c,at)}
   else return false;
-  syncStage(o);write();return true
+  syncStage(o);readyNotice(o,before,at);write();return true
  }
  function kitchenTickets(){
   refresh();return data.orders.filter(o=>o.status!=='cancelled'&&o.confirmed).flatMap(o=>commands(o).filter(c=>commandStatus(c)!=='cancelled').map(c=>({id:o.id,number:o.number,kind:o.kind,site:o.site,room:o.room,table:o.table,waiter:o.waiter,note:o.note,at:c.at,revision:c.revision,status:commandStatus(c),startedAt:c.startedAt,finishedAt:c.finishedAt,items:c.items.map((i,index)=>({index,name:i.name,description:i.description,qty:activeQty(i),done:i.done,startedAt:i.startedAt,finishedAt:i.finishedAt})).filter(i=>i.qty>0)})))
@@ -96,8 +104,8 @@ function restaurantModel(storage, company) {
   refresh();let o=get(id);if(!o||o.kind==='table'||!ready(o))return false;
   if(['ready','dispatch'].includes(o.status))return serviceAdvance(id);
   if(!['pending','preparing'].includes(o.status))return false;
-  const at=now(),finish=o.status==='preparing';for(const c of commands(o).filter(c=>!['cancelled','ready'].includes(commandStatus(c)))){for(const i of validItems(c).filter(i=>!i.done))finish?finishItem(o,c,i,at):begin(o,c,i,at);if(finish)finishCommand(o,c,at)}
-  syncStage(o);write();return true
+  const before=kitchenStatus(o),at=now(),finish=o.status==='preparing';for(const c of commands(o).filter(c=>!['cancelled','ready'].includes(commandStatus(c)))){for(const i of validItems(c).filter(i=>!i.done))finish?finishItem(o,c,i,at):begin(o,c,i,at);if(finish)finishCommand(o,c,at)}
+  syncStage(o);readyNotice(o,before,at);write();return true
  }
  function cancel(id){refresh();let o=get(id);if(!o||!live(o)||o.kind!=='table'&&['dispatch','delivered'].includes(o.status))return false;history(o);o.status='cancelled';event(o,'cancelled','Orden cancelada');write();return true}
  function settle(id,doc,at=now()){refresh();let o=get(id);if(!o||o.sale||o.status==='cancelled'||!doc?.id)return false;history(o);o.sale={id:doc.id,no:doc.no};event(o,'sale','Venta registrada · '+doc.no,at);if(served(o))event(o,'finalized','Orden finalizada',at);write();return true}
@@ -144,7 +152,7 @@ function restaurantController(){
  function sync(nextView){
   if(!root||!nav)return;
   const next=available(),key=workspaceCompany;
-  if(key!==company){clearTimeout(timer);company=key;model=restaurantModel(localStorage,key);site=p('establishment').options[0]?.value||'';room='Salón principal';view='mesas'}
+  if(key!==company){clearTimeout(timer);company=key;model=restaurantModel(localStorage,key,()=>parent.OrdenRestaurantNotices?.sync());site=p('establishment').options[0]?.value||'';room='Salón principal';view='mesas'}
   if(next!==on){
    if(!next){saveNow();const current=tab();tabs=tabs.filter(t=>!t.restaurantId);on=false;if(current?.restaurantId||!tabs.length){let t=tabs[0]||newTab(emptyState());activeTab=t.id;restoreState(t.state)}}
    else{on=true;view='mesas'}

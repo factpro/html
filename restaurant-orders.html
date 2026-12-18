@@ -85,7 +85,8 @@ dialog{padding:0;width:min(880px,calc(100% - 24px));max-height:calc(100dvh - 24p
   $('open').hidden=!!o.sale||o.status==='cancelled';$('open').textContent=s.state==='delivered'?'Abrir para cobrar':'Abrir pedido';$('service').textContent=quick(o,s);$('service').hidden=!$('service').textContent;
   if(open&&!$('detail').open)$('detail').showModal()
  }
- function sync(){let c=parent.OrdenMassCompany();if(company!==String(c.id)){company=String(c.id);model=restaurantModel(localStorage,company);selected=null;last='';if($('detail').open)$('detail').close();$('site').value='';$('search').value=''}render()}
+ function sync(){let c=parent.OrdenMassCompany();if(company!==String(c.id)){company=String(c.id);model=restaurantModel(localStorage,company,()=>parent.OrdenRestaurantNotices?.sync());selected=null;last='';if($('detail').open)$('detail').close();$('site').value='';$('search').value=''}render()}
+ window.OrdenRestaurantDetail=id=>{sync();model.refresh();if(!model.get(id))return false;selected=id;detail();return true};
  document.addEventListener('click',e=>{let b=e.target.closest('[data-scope],[data-mode],[data-id],[data-advance]');if(!b)return;if(b.dataset.advance){advance(b.dataset.advance);return}if(b.dataset.scope){scope=b.dataset.scope;if(scope==='history')$('period').value='all';$('status').value='';render(true)}else if(b.dataset.mode){mode=b.dataset.mode;render(true)}else{selected=b.dataset.id;detail()}});
  $('rows').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-id]')){e.preventDefault();selected=e.target.dataset.id;detail()}};
  for(const id of ['period','kind','site','status'])$(id).onchange=()=>render(true);$('search').oninput=()=>render(true);

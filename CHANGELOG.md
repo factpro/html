@@ -1,5 +1,10 @@
 # Historial de versiones — Orden HTML
 
+## V72.39 — 2026-12-18
+
+- Restaurante: aviso sonoro y visual en Cocina al confirmar una comanda nueva/adicional; control táctil para activar/silenciar audio. Estado de preparación y listo global llegan al centro común con sonido y enlace al detalle; IDs estables y filtros por sede/empresa.
+- Sin nuevos movimientos ni POS. Build y doce suites correctos; sincronización multiusuario, audio físico y push real pendientes.
+
 ## V72.38 — 2026-12-18
 
 - Restaurante: unifica Órdenes y Pedidos en Pedidos, con Listado/Kanban, tipos Mesa/Delivery/Para llevar, historial, progreso por producto y acciones rápidas del tablero previo. Elimina pestaña y tablero duplicados; rutas anteriores siguen funcionando. Conserva Mesas, cocina, POS y cobro compartidos.

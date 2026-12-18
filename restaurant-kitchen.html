@@ -5,21 +5,36 @@
 @media(min-width:1200px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:720px) and (max-width:1199px){.cards{grid-template-columns:repeat(auto-fill,minmax(265px,1fr))}}
 @media(max-width:599px){header.khead{padding:10px 10px;gap:6px}.brand{gap:8px}.brand h1{font-size:16px}.brand svg{width:23px;height:23px}.profile{gap:5px}.profile span{display:none}.profile button{font-size:12px;padding:8px;min-height:44px}main{padding:8px 8px max(12px,env(safe-area-inset-bottom))}.toolbar{gap:8px;margin-bottom:8px}.switch{width:100%}.switch button{flex:1;padding:8px 5px;min-height:44px}.filters{width:100%}.filters select{width:100%}.cards{grid-template-columns:1fr;gap:8px}.ticket header{padding:10px 11px 8px}.item{min-height:54px}.actions button{min-height:48px}}
+#kSound{color:#285ba7;white-space:nowrap}#kSound[aria-pressed="true"]{background:#eaf4ff;border-color:#c5d9f2;color:#285ba7}
+@media(max-width:599px){.profile{flex-wrap:wrap;justify-content:flex-end}#kSound{font-size:12px}}
+@media(max-width:420px){header.khead{flex-wrap:wrap}.profile{flex:1 1 auto;justify-content:flex-end}}
 </style></head>
-<body><header class="khead"><div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11a4 4 0 0 1 2-7 5 5 0 0 1 10 0 4 4 0 0 1 2 7v6H5zM5 20h14M9 11v3m6-3v3"/></svg><div><h1>Panel de cocina</h1><small id="company"></small></div></div><div class="profile"><span>Cocinero</span><button type="button" id="exit">Salir de demo</button></div></header>
+<body><header class="khead"><div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11a4 4 0 0 1 2-7 5 5 0 0 1 10 0 4 4 0 0 1 2 7v6H5zM5 20h14M9 11v3m6-3v3"/></svg><div><h1>Panel de cocina</h1><small id="company"></small></div></div><div class="profile"><span>Cocinero</span><button type="button" id="kSound" aria-pressed="false" title="Activar sonido de nuevas comandas">Activar sonido</button><button type="button" id="exit">Salir de demo</button></div></header>
 <main><div class="toolbar"><div class="switch" aria-label="Estado de preparación"><button type="button" id="active" aria-pressed="true" class="active">Por preparar <b id="activeCount">0</b></button><button type="button" id="ready" aria-pressed="false">Listas <b id="readyCount">0</b></button></div><div class="filters"><select aria-label="Establecimiento" id="site"><option value="">Todos los establecimientos</option></select></div></div><section class="cards" id="cards" aria-label="Comandas"></section></main><div id="message" role="status" hidden></div>
 <script id="kitchenInit">
 // MODEL_SOURCE
+// COMMAND_TRACKER_SOURCE
 (()=>{
  const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- let model,company,filter='active',site='',previous='',timer;
+ let model,company,filter='active',site='',previous='',timer,tracker=restaurantCommandTracker();
+ let soundOn=true,audio=null,queuedSound=false,lastSound=0;
+ const isKitchen=()=>!!parent.OrdenKitchen?.active();
+ const soundKey=()=> 'orden.restaurant.kitchen.sound.'+company;
+ function loadSound(){try{soundOn=sessionStorage.getItem(soundKey())!=='false'}catch{soundOn=true}queuedSound=false;drawSound()}
+ function drawSound(){const b=$('kSound'),playing=soundOn&&audio?.state==='running';b.textContent=!soundOn?'Sonido apagado':playing?'Sonido activo':'Activar sonido';b.setAttribute('aria-pressed',String(playing));b.title=!soundOn?'Activar sonido':playing?'Silenciar alertas de cocina':'Toca para permitir sonido de nuevas comandas'}
+ function playSound(){if(!soundOn||!isKitchen())return;if(!audio||audio.state!=='running'){queuedSound=true;drawSound();return}queuedSound=false;if(Date.now()-lastSound<650)return;lastSound=Date.now();try{[780,1040,1320].forEach((freq,i)=>{const t=audio.currentTime+i*.13,o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.10,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+.23);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.24)})}catch{}}
+ function unlock(){if(!soundOn||!isKitchen())return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio||audio.state==='closed')audio=new AC();const done=()=>{drawSound();if(queuedSound)playSound()};if(audio.state==='running')done();else audio.resume().then(done).catch(drawSound)}catch{drawSound()}}
+ $('kSound').onclick=()=>{if(soundOn&&audio?.state==='running'){soundOn=false;queuedSound=false}else{soundOn=true;queuedSound=true;unlock()}try{sessionStorage.setItem(soundKey(),String(soundOn))}catch{}drawSound()};
+ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#kSound'))unlock()},{capture:true,passive:true});
+ document.addEventListener('keydown',e=>{if(!e.target.closest?.('#kSound'))unlock()},true);
  const type=t=>t.kind==='table'?'Salón':t.kind==='delivery'?'Delivery':'Para llevar';
  const time=at=>new Date(at).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',timeZone:'America/Lima'});
  const elapsed=at=>Math.max(0,Math.floor((Date.now()-new Date(at).getTime())/60000))+' min';
  function notify(s){$('message').textContent=s;$('message').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('message').hidden=true,2400)}
- function sync(){let current=parent.OrdenMassCompany();if(String(current.id)!==company){company=String(current.id);model=restaurantModel(localStorage,company);$('company').textContent=current.name;site='';filter='active';previous=''}render()}
+ function sync(){let current=parent.OrdenMassCompany();if(String(current.id)!==company){company=String(current.id);model=restaurantModel(localStorage,company,()=>parent.OrdenRestaurantNotices?.sync());$('company').textContent=current.name;site='';filter='active';previous='';tracker=restaurantCommandTracker();loadSound()}render()}
  function render(force=false){
   if(!model)return;const tickets=model.kitchenTickets(),allSites=[...new Set(tickets.map(t=>t.site).filter(Boolean))].sort();if(site&&!allSites.includes(site))site='';
+  const fresh=tracker.observe(tickets,site);if(fresh.length&&isKitchen()){const t=fresh[0],label=t.kind==='table'?'Mesa '+t.table:'Pedido '+String(t.number).padStart(3,'0');notify(fresh.length===1?'Nueva comanda · '+label:fresh.length+' nuevas comandas');playSound()}
   const key=JSON.stringify([tickets,filter,site]);if(!force&&previous===key){document.querySelectorAll('[data-at]').forEach(el=>el.textContent=elapsed(el.dataset.at));return}previous=key;
   $('site').innerHTML='<option value="">Todos los establecimientos</option>'+allSites.map(s=>'<option value="'+esc(s)+'" '+(site===s?'selected':'')+'>'+esc(s)+'</option>').join('');
   const selected=tickets.filter(t=>!site||t.site===site);const pending=selected.filter(t=>t.status!=='ready'),ready=selected.filter(t=>t.status==='ready');
@@ -34,7 +49,7 @@
  }
  $('active').onclick=()=>{filter='active';render()};$('ready').onclick=()=>{filter='ready';render()};$('site').onchange=e=>{site=e.target.value;render()};
  $('cards').onclick=e=>{const b=e.target.closest('[data-action]');if(!b||!model)return;const d=b.dataset;if(!model.kitchenAction(d.id,Number(d.revision),d.action,Number(d.index)))notify('La comanda cambió. Revisa su estado.');else if(!model.stored())notify('No se pudo guardar el estado');else if(d.action==='finish')notify('Preparación finalizada');render(true)};
- $('exit').onclick=()=>parent.OrdenKitchen.exit();
+ $('exit').onclick=()=>{queuedSound=false;parent.OrdenKitchen.exit()};
  window.addEventListener('storage',e=>{if(e.key===model?.key||e.key===null)render()});
  window.addEventListener('orden-restaurant-change',sync);window.addEventListener('orden-funds-change',sync);window.addEventListener('focus',sync);
  setInterval(()=>{if(!document.hidden)sync()},10000);sync();

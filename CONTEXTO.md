@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-18
 Versión de partida verificada: V62
-Versión actual del build: V72.38
+Versión actual del build: V72.39
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.38: fdca08f48d8c843f9ffe9a81ae4af4e914a5fdcb (V72.37). Consultar main para el último commit.
+Base verificada para V72.39: 3653ac0fa29b0b21beb41f169a72ab72cd303202 (V72.38). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -169,3 +169,11 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Se conserva la vista de V72.37 (Listado/Kanban, filtros, historial, detalle y cocina por producto) y acciones rápidas del Kanban original (Preparar, Marcar listo, Despachar, Marcar entregada, según estado; mesa Marcar servida). Una sola fuente de pedidos, sin migración destructiva ni renumeración. Se visualizan mesa, delivery y para llevar juntos o por filtro.
 - Crear pedido usa el formulario existente con establecimiento (prefiere sede filtrada), para llevar/delivery, teléfono, dirección condicional y comentario; si cancela regresa a Pedidos. Abrir desde el listado llama al mismo carrito POS, no a un segundo tablero. El editor de delivery/recojo es una ruta operativa interna; restaurar URL del editor retorna a Pedidos para recuperar el registro. Al salir se guarda borrador y se conserva filtro/vista de Pedidos en el marco.
 - Se mantiene Mesas, Caja y Panel de cocina (nueva pestaña), con cobro separado y comandas incrementales sin cambios de modelo. Responsive: barra compacta, tarjetas móvil, columnas adaptativas, botones táctiles y acciones rápidas. Build y once suites verificados; prueba de navegador local no disponible por falta de binario Chromium. Sin backend real ni validación en dispositivos físicos.
+
+
+## Restaurante — Avisos de cocina y atención V72.39
+
+- Cocina recibe aviso visual y sonido por cada comanda confirmada nueva (mesa, delivery, para llevar, o adicional). Abrir un borrador sin confirmar, cambios de precio sin cantidades nuevas, recargar, cambiar filtros o avanzar productos existentes no disparan sonido nuevo. El aviso corresponde al establecimiento seleccionado; al iniciar el panel se toman las comandas existentes como referencia sin reproducirlas.
+- Sonido del Panel de cocina independiente, activo por defecto como preferencia, con botón Activar sonido / Sonido activo / Sonido apagado. El navegador requiere una interacción del usuario para desbloquear audio; pulsar Activar sonido permite probarlo. Se guarda preferencia en la sesión por empresa y se conserva aviso visual aun silenciado.
+- Al comenzar una comanda o finalizar toda la preparación de un pedido, el modelo registra evento de historial con ID estable y hora. El puente publica al centro de notificaciones existente (aviso flotante, sonido, contador, leído/no leído), no crea otro centro; respetar preferencias globales. No avisar por cada ítem ni marcar listo si aún hay comandas pendientes. Las adicionales tienen su propio inicio y un nuevo listo global. Avisos de centro enlazan al detalle del pedido. Cocina solo recibe audio nuevo de comandas; no reproduce el centro administrativo.
+- Persistencia por empresa en mismo almacenamiento local; deduplicación por ID y bloqueo de publicación entre pestañas cuando Web Locks está disponible. No se generan alertas retroactivas de estados anteriores a V72.39. El sonido del centro se reproduce en pestaña de gestión visible y desbloqueada, incluso con centro abierto. No hay push con navegador cerrado, ni sincronización real entre dispositivos ni roles de destinatarios en servidor. Build y doce suites correctos; audio físico y tamaños reales pendientes de comprobar.
