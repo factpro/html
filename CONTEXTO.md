@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-18
 Versión de partida verificada: V62
-Versión actual del build: V72.35
+Versión actual del build: V72.36
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.35: f7b62da9938b5bbe8b8c830f77c064e35983ddca (V72.34). Consultar main para el último commit.
+Base verificada para V72.36: fd5685148e26cc34db5c883b69d431213d37c2dd (V72.35). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -145,3 +145,10 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Las comandas provienen de revisiones confirmadas del modelo compartido del POS, por empresa. No aparecen borradores. El filtro de establecimiento y Por preparar/Listas organizan tarjetas táctiles por mesa, delivery o recojo, con cantidades, comentario, antigüedad, preparación por producto, Preparar todo y Finalizar preparación. Cocina refleja preparación en Mesas y Pedidos; cobrar/liberar mesa no elimina preparación pendiente. Confirmar otra revisión reinicia preparación con la nueva instantánea; las modificaciones sin confirmar no se muestran.
 - Sincronización local mediante almacenamiento compartido, actualización antes de mutar y eventos de storage; no equivale a sincronización multiusuario en dispositivos distintos. Zonas, impresoras, modificadores y gestión de comandas siguen sin implementar. Para producción: ACL efectiva por usuario, establecimiento y zona; actualizaciones de cocina y POS con transacciones/versionado, cancelaciones y cambios incrementales.
 - Build y diez suites correctos, incluida restaurant-kitchen.test.cjs (instantánea, revisión, privacidad visual, estados, pago independiente, empresa y navegación del rol). Revisión en dispositivos físicos pendiente.
+
+
+## Restaurante — navegación superior V72.36
+
+- Mesas y Pedidos accesibles siempre desde la parte superior de tablero, edición y carrito móvil. En escritorio se integran junto al buscador sin agregar una fila; cuando el panel de catálogo es estrecho pasan a dos botones de ancho proporcional encima de la búsqueda. En carrito móvil aparecen antes de los campos, con altura táctil de 44 px. Sin selector inferior duplicado; pestañas abiertas preservadas.
+- Indicador activo según el tipo de orden; ambos botones regresan a su tablero y guardan cambios locales. Las acciones de navegación usan el shell para mantener título, URL, historial y dock coherentes; al terminar cobro/cancelación vuelve al tablero correspondiente. Confirmar orden permanece en edición para permitir precuenta o cobro, con salida superior disponible. Sin cambios a cocina, catálogo, modelo, ventas ni retail.
+- Build y diez suites automatizadas correctos; revisión visual en dispositivos físicos pendiente.

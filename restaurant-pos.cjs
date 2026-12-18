@@ -69,10 +69,10 @@ function restaurantController(){
  function mount(){
   function makeNav(id){const n=document.createElement('nav');n.id=id;n.className='rSwitch';n.hidden=true;n.setAttribute('aria-label','Operación de restaurante');
    n.innerHTML='<button type="button" data-rview="mesas">Mesas</button><button type="button" data-rview="pedidos">Pedidos</button>';
-   n.onclick=e=>{const b=e.target.closest('[data-rview]');if(b)select(b.dataset.rview)};return n}
+   n.onclick=e=>{const b=e.target.closest('[data-rview]');if(b)navigate(b.dataset.rview)};return n}
   nav=makeNav('rNav');editorNav=makeNav('rEditorNav');reviewNav=makeNav('rReviewNav');
   board=document.createElement('section');board.id='rBoard';board.hidden=true;root.after(board);
-  p('pTabs').before(editorNav);p('pTitle').after(reviewNav);
+  root.querySelector('.pt').prepend(editorNav);p('pFields').before(reviewNav);
   bar=document.createElement('div');bar.id='rOrderBar';bar.hidden=true;p('pFields').after(bar);
   bar.innerHTML='<div class="rorder-head"><div><strong id="rOrderTitle"></strong><small id="rOrderMeta"></small></div><span id="rOrderStatus"></span></div><div class="rorder-actions"><button type="button" id="rConfirm">Confirmar orden</button><button type="button" id="rPrecount">Precuenta</button><button type="button" id="rCancel">Cancelar</button></div>';
   dialog=document.createElement('dialog');dialog.id='rDialog';document.body.append(dialog);
@@ -103,10 +103,20 @@ function restaurantController(){
  }
  function reconcile(){if(!on||!model)return;try{for(const s of OrdenFunds.read().sales){if(s.restaurantOrderId&&model.get(s.restaurantOrderId)&&!model.get(s.restaurantOrderId).sale)model.settle(s.restaurantOrderId,s)}}catch{}}
  function suspend(){saveNow();nav.hidden=editorNav.hidden=reviewNav.hidden=board.hidden=bar.hidden=true;dialog.close();document.body.classList.remove('restaurant-pos')}
+ function navigate(v){
+  // Route through the shell so title, history and mobile dock follow the selected board.
+  try{if(typeof parent.OrdenShow==='function'){parent.OrdenShow(v==='pedidos'?'restaurante-pedidos':'restaurante-mesas');return}}catch{}
+  select(v)
+ }
  function select(v){if(!on||!enabled)return;saveNow();view=v==='orden'&&activeOrder()?'orden':v==='pedidos'?'pedidos':'mesas';const editing=view==='orden';
   root.hidden=!editing;board.hidden=editing;nav.hidden=editing;editorNav.hidden=reviewNav.hidden=!editing;
-  for(const n of [nav,editorNav,reviewNav])n.querySelectorAll('[data-rview]').forEach(b=>{const selected=b.dataset.rview===view;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected))});
+  syncNav();
   if(editing){drawCart();actions()}else{overlay.hidden=true;root.classList.remove('review');drawBoard()}
+ }
+ // Keep the active section visible also while editing an order; both buttons remain actionable.
+ function syncNav(){
+  const current=view==='orden'?(activeOrder()?.kind==='table'?'mesas':'pedidos'):view;
+  for(const n of [nav,editorNav,reviewNav])n.querySelectorAll('[data-rview]').forEach(b=>{const selected=b.dataset.rview===current;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));b.title='Volver a '+b.textContent.toLowerCase()});
  }
  function siteSelect(){return '<label>Establecimiento<select id="rSite">'+[...p('establishment').options].map(o=>'<option value="'+esc(o.value)+'" '+(o.value===site?'selected':'')+'>'+esc(o.label)+'</option>').join('')+'</select></label>'}
  const time=o=>new Date(o.created).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',timeZone:'America/Lima'});
@@ -145,7 +155,7 @@ function restaurantController(){
  }
  function actions(){
   if(!bar||!enabled)return;
-  const o=activeOrder();bar.hidden=!o;if(!o)return;
+  const o=activeOrder();bar.hidden=!o;if(!o)return;syncNav();
   const differs=o.confirmed&&model.signature(capture())!==o.confirmed.signature;
   p('rOrderTitle').textContent=label(o)+(o.kind==='table'?' · '+o.room:' · '+type(o));
   p('rOrderMeta').textContent=[o.kind==='table'?o.waiter:o.address,o.phone,o.note].filter(Boolean).join(' · ')||o.site;
@@ -164,13 +174,13 @@ function restaurantController(){
   document.body.append(ticket);ticket.querySelectorAll('button').forEach((b,i)=>b.onclick=i===2?()=>window.print():()=>ticket.close());ticket.onclose=()=>ticket.remove();ticket.showModal()
  }
  function cancelOrder(){const o=activeOrder();if(!o||!confirm('¿Cancelar '+label(o)+'? No se registrará ninguna venta.'))return;if(model.cancel(o.id)){message();finishTab(o);toast('Orden cancelada')}}
- function finishTab(o){let t=tab();if(!t?.restaurantId)return;clearTimeout(timer);tabs=tabs.filter(x=>x!==t);let next=tabs.find(x=>!x.restaurantId)||newTab(emptyState());activeTab=next.id;restoreState(next.state);select(o.kind==='table'?'mesas':'pedidos')}
+ function finishTab(o){let t=tab();if(!t?.restaurantId)return;clearTimeout(timer);tabs=tabs.filter(x=>x!==t);let next=tabs.find(x=>!x.restaurantId)||newTab(emptyState());activeTab=next.id;restoreState(next.state);navigate(o.kind==='table'?'mesas':'pedidos')}
  function canPay(){let o=activeOrder();if(!o)return !on;if(o.sale)return false;if(!o.confirmed||model.signature(capture())!==o.confirmed.signature){toast('Confirma la orden antes de cobrar');return false}return true}
  function context(){let o=activeOrder();return o&&!o.sale?o.id:null}
  function record(){let o=activeOrder();if(!o)return;clearTimeout(timer);try{const s=OrdenFunds.read().sales.find(x=>x.restaurantOrderId===o.id);if(s){model.settle(o.id,s);message()}}catch{toast('Venta registrada; vuelve a abrir el pedido para sincronizarlo')}}
  function blockedEdit(){const o=activeOrder();return on&&(!o||!!o.sale||o.status==='delivered')}
  function closeCurrent(t){if(!t?.restaurantId)return false;if(t.id===activeTab)saveNow();return true}
- function returnBoard(t){const o=model?.get(t?.restaurantId);if(on&&o)select(o.kind==='table'?'mesas':'pedidos')}
+ function returnBoard(t){const o=model?.get(t?.restaurantId);if(on&&o)navigate(o.kind==='table'?'mesas':'pedidos')}
  function afterSuccess(){const o=activeOrder();if(o?.sale){finishTab(o);return true}return false}
  return {mount,sync,suspend,select,saveNow,queueSave,actions,canPay,context,record,blockedEdit,closeCurrent,afterSuccess,activeOrder,returnBoard,isOn:()=>on};
 }

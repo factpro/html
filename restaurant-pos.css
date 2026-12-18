@@ -1,12 +1,16 @@
 <style id="restaurantPOSStyle">
 #rNav[hidden],#rEditorNav[hidden],#rReviewNav[hidden],#rBoard[hidden],#rOrderBar[hidden],#rDialog [hidden],body.restaurant-pos #pNewTab{display:none!important}
-/* No standalone navigation row: reuse the board toolbar and order tabs. */
+/* Navigation at the top of every restaurant view, without a separate global bar. */
 .rSwitch{display:inline-flex;align-items:center;gap:2px;flex:none;max-width:100%;background:#eef0f3;border:1px solid #e2e6eb;border-radius:8px;padding:2px}
 .rSwitch button,#rBoard button,#rDialog button,#rOrderBar button,#rTicket button{font:inherit;cursor:pointer}
 .rSwitch button,#pos .rSwitch button{border:0;background:transparent;border-radius:6px;padding:6px 13px;font-size:13px;font-weight:600;color:#536071;min-height:32px;white-space:nowrap}
 .rSwitch button:hover,#pos .rSwitch button:hover{background:#e2e7ee}.rSwitch button.active,#pos .rSwitch button.active{background:#171a20;color:white;box-shadow:0 1px 2px #0002}
 .rSwitch button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
-#rEditorNav{margin-right:3px}#rReviewNav{display:none}
+#rEditorNav{margin-right:2px}#rReviewNav{display:none}
+body.restaurant-pos #pos .pt{flex-wrap:wrap;gap:5px}
+body.restaurant-pos #pos #pSearch{flex:1 1 100px;min-width:0}
+@container pos-catalog (max-width:540px){body.restaurant-pos #pos .pt #rEditorNav{flex:1 0 100%;margin:0}body.restaurant-pos #pos .pt #rEditorNav button{flex:1}}
+@container pos-catalog (max-width:280px){body.restaurant-pos #pos #pSearch{flex:1 0 100%}body.restaurant-pos #pos .pt .pb{flex:1}}
 body.restaurant-pos #pos .ptabscroll{flex:1 1 auto;min-width:0}
 #rBoard{position:fixed;inset:5px;background:#fff;border:1px solid #e1e5eb;border-radius:12px;display:flex;flex-direction:column;overflow:auto;padding:10px;gap:10px;color:#263142}
 .rboard-top,.rboard-main,.rfilters,.rlegend{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.rboard-top{justify-content:space-between;position:sticky;top:0;z-index:2;background:#fff;padding-bottom:3px}.rboard-main{min-width:0;flex:1 1 auto}.rfilters label{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#536071}
@@ -30,12 +34,14 @@ body.restaurant-pos #pos .ptabscroll{flex:1 1 auto;min-width:0}
 #rDialog header button,#rTicket header button{background:#f3f4f6;border:0;border-radius:7px;width:30px;height:30px}#rDialog .rDialogBody{padding:16px;display:grid;gap:12px}#rDialog label{display:grid;gap:5px;font-size:13px;color:#536071}#rDialog textarea{resize:vertical;width:100%}
 #rDialog footer,#rTicket footer{display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #e5eaf1;padding:12px 16px}#rDialog footer button:not(.rprimary),#rTicket footer button:not(.rprimary){border:1px solid #dce2eb;border-radius:8px;background:white;padding:8px 12px;color:#536071}
 #rTicket p,#rTicket h3,#rTicket small{margin:12px 16px;display:block}#rTicket table{width:calc(100% - 32px);margin:8px 16px;border-collapse:collapse;font-size:13px}#rTicket th,#rTicket td{padding:7px;text-align:left;border-bottom:1px solid #e5eaf1}#rTicket td:last-child{text-align:right}
-@media(max-width:1000px){.rSwitch button,#pos .rSwitch button{min-height:40px;padding:8px 12px}.rboard-main{gap:7px}.rfilters{gap:6px}}
+@media(max-width:1000px){.rSwitch button,#pos .rSwitch button{min-height:44px;padding:7px 12px}.rboard-main{gap:7px}.rfilters{gap:6px}}
+@media(pointer:coarse){.rSwitch button,#pos .rSwitch button{min-height:44px}}
 @media(max-width:800px){.rkanban{grid-template-columns:repeat(2,minmax(0,1fr))}#rBoard{padding:8px}.rtable-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
 @media(max-width:700px){
  #rBoard .rSwitch button,#pos .rSwitch button{min-height:44px;padding:7px 12px}
- #rEditorNav{margin-right:0}#pos.review #rReviewNav:not([hidden]){display:inline-flex;margin-left:auto}
- #pos.review .ph{gap:5px}#pos.review .ph #pTitle{flex:1 1 auto;min-width:0}#pos.review #rReviewNav button{padding:5px 8px}
+ #rEditorNav{margin-right:0}#pos.review #rReviewNav:not([hidden]){display:flex;flex:none;margin:6px 8px 0;align-self:stretch;width:auto}
+ #pos.review #rReviewNav button{flex:1;padding:7px 12px;min-height:44px}
+ #pos .pt #rEditorNav{flex:1 0 100%}#pos .pt #rEditorNav button{flex:1}
  #pos .ptabs{gap:5px;padding:4px}#pos .ptabclose{min-width:28px}
  .rboard-main{width:100%;flex:1 1 100%}.rboard-main #rNav{width:100%}.rboard-main #rNav button{flex:1}
  .rfilters{flex:1;min-width:0;gap:6px}.rfilters label{flex:1 1 130px;display:grid;gap:3px}.rfilters select{min-width:0;width:100%}
@@ -44,7 +50,7 @@ body.restaurant-pos #pos .ptabscroll{flex:1 1 auto;min-width:0}
 @media(max-width:480px){
  #rBoard{inset:4px;padding:7px;gap:8px}.rkanban{grid-template-columns:1fr;min-height:0}
  .rtable-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.rlegend{gap:7px;font-size:11px}#rDialog select,#rDialog input,#rDialog textarea{font-size:16px}
- #rEditorNav button,#pos #rEditorNav button{padding:6px 9px;font-size:12px}
+ #rEditorNav button,#pos #rEditorNav button{padding:6px 9px;font-size:13px}
 }
 @media print{body:has(#rTicket[open])>*:not(#rTicket){display:none!important}body:has(#rTicket[open]){height:auto!important;overflow:visible!important;background:white!important}#rTicket[open]{position:static!important;margin:0!important;max-height:none;width:100%;border:0;box-shadow:none;overflow:visible}#rTicket button,#rTicket footer{display:none!important}#rTicket::backdrop{display:none}}
 </style>

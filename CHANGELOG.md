@@ -1,5 +1,10 @@
 # Historial de versiones — Orden HTML
 
+## V72.36 — 2026-12-18
+
+- Mesas/Pedidos arriba junto a la búsqueda en POS de restaurante y al inicio del carrito móvil. Selector adaptable según ancho real del catálogo, controles táctiles y sección activa; conserva borradores y sincroniza navegación con el shell.
+- Build y diez suites correctos. Sin modificar cobro ni cocina.
+
 ## V72.35 — 2026-12-18
 
 - Panel de cocina aislado a pantalla completa, perfil de cocinero simulado, comandas de Mesas/Pedidos confirmadas, preparación individual y total, estados compartidos con el POS. Sin precios ni acceso a otros módulos en la vista demo.
