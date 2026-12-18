@@ -7,7 +7,7 @@ assert.equal(appForRoute('almacenamiento'),'almacenamiento');assert.equal(appFor
 assert.deepEqual(normalizePins(['pos','pos','unknown','gestion','personal'],APPS,MAX_PINS),['gestion','pos','personal']);
 assert.deepEqual(normalizePins([],APPS,MAX_PINS),['gestion']);
 const html=fs.readFileSync('dist/index.html','utf8');
-assert.ok(html.includes('Orden · Sistema integrado V72.45'));
+assert.ok(html.includes('Orden · Sistema integrado V72.46'));
 assert.ok(html.includes('id="ordenAppRail" aria-label="Aplicaciones de Orden" hidden'));
 for(const id of ['navScroll','personalNav','restaurantMenu','sideCollapse','sideToggle','navveil','ordenMobileDock'])assert.ok(html.includes('id="'+id+'"'),id);
 const nav=html.slice(html.indexOf('id="navScroll"'),html.indexOf('<div class="navfixed">'));
@@ -24,7 +24,9 @@ assert.match(style,/body\.kitchen-role #ordenAppRail/);
 assert.match(style,/max-width:1100px/);
 assert.match(style,/max-width:1366px.*pointer:coarse/);
 assert.match(style,/prefers-reduced-motion:reduce/);
-assert.match(style,/--orden-rail-width:72px;--orden-context-width:206px/);
+assert.match(style,/--orden-rail-width:72px;--orden-context-width:180px/);
+assert.match(style,/--orden-rail-drawer:72px;--orden-drawer-width:184px/);
+assert.match(style,/min-height:39px;padding:4px 5px;gap:6px;font-size:13px/);
 assert.match(style,/--orden-rail-offset:calc\(8px \+ var\(--orden-rail-width\)\)/);
 assert.match(style,/margin:8px 0 8px 8px;[^}]*border-radius:14px 0 0 14px/);
 assert.match(style,/width:var\(--orden-context-width\);margin-left:0;[^}]*border-radius:0 14px 14px 0/);
@@ -59,7 +61,7 @@ const doc={body:get('body'),getElementById:get,querySelector:get,querySelectorAl
 get('.worknav .navfoot').textContent='Menú V9 · Prototipo local';
 const navFixed=get('#nav > .navfixed'),railFixed=get('ordenAppRailFixed');
 const brand=get('.worknav .navbrand'),brandIcon=get('.worknav .navbrand i'),brandWord=get('.worknav .navword'),brandVersion=get('.worknav .navbrand small'),brandCollapse=get('sideCollapse'),railBrand=get('ordenAppRailBrand');
-brandWord.textContent='orden';brandVersion.textContent='V72.45';brand.append(brandIcon,brandWord,brandVersion,brandCollapse);
+brandWord.textContent='orden';brandVersion.textContent='V72.46';brand.append(brandIcon,brandWord,brandVersion,brandCollapse);
 const globalGroups=['Aplicaciones','Soporte','Mis pagos'].map(name=>{const g=new Element();g.dataset.group=name;navFixed.append(g);return g});
 const catalogButton=new Element(),supportButton=new Element(),payButton=new Element();
 catalogButton.dataset.view='marketplace';payButton.dataset.view='mis-pagos';

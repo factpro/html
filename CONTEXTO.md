@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-18
 Versión de partida verificada: V62
-Versión actual del build: V72.45
+Versión actual del build: V72.46
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.45: 347661a11b08ff13f8d2a755a00b3cf7e13d5198 (V72.44). Consultar main para el último commit.
+Base verificada para V72.46: aab9f48fc48a884290bf4ce18316c29c2a822f32 (V72.45). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -213,3 +213,9 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Identificación visual discreta: Gestión azul, Punto de venta verde, Restaurante ámbar, Personal violeta, Almacenamiento gris azulado opcional. Iconos coloreados y selección con fondo tenue del mismo color, sin línea lateral; accesos generales neutros. El menú contextual usa plomos suaves, incluidos iconos, estados activos y submenús, evitando colores por cada módulo.
 - El isotipo original y la versión se trasladan al inicio del rail en V2, sin duplicar marca. La cabecera contextual indica el nombre de la aplicación y conserva el mismo control de contraer/fijar. Se ocultan Volver y los títulos repetidos de Personal/Restaurante; Gestión es el acceso de regreso ya existente. POS y Almacenamiento también omiten Volver en V2. Al cambiar a V1 o quedar solo Gestión vuelve la marca con su orden original; sin cambios a rutas, módulos, activación, permisos ni operaciones. Ancho unido de 278 px preservado.
 - Build y 13 suites correctas; pruebas de identidad, neutralidad, traslado/restauración de marca, rutas y comportamiento existente. Verificado en navegador de escritorio (1363 × 936): cuatro aplicaciones visibles con los colores previstos, selección sin sombra lateral, contexto gris, logo/versión en rail incluso contraído, cabecera y ausencia de Volver en Personal/Restaurante y drawer POS; V1 recupera la marca y posición originales. Revisión visual en tablet/móvil pendiente.
+
+
+## Menú V2 — ancho contextual V72.46
+
+- Reduce únicamente el contexto de 206 a 180 px en escritorio (ancho conjunto 252 px) y a 184 px en drawer (total hasta 256 px), conserva rail de 72 px, unión, colores, logo y accesos globales. Ajusta relleno e indentación unos píxeles, mantiene tipografía de 13/12 px y altura de filas; nombres largos pueden ocupar dos líneas sin recortarse. No se cambia V1 ni lógica.
+- Build y 13 suites correctas. Verificado en navegador de escritorio (1363 × 936): rail 72 px, contexto 180 px, hueco 0, Ventas y Personal sin desbordar (nombres largos en dos líneas), drawer POS 184 px + 72 px. Revisión visual en tablet/móvil pendiente.
