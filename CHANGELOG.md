@@ -1,5 +1,11 @@
 # Historial de versiones — Orden HTML
 
+## V72.44 — 2026-12-18
+
+- Menú V2: ancho intermedio de 278 px (72 + 206), unido, etiquetas completas y filas más cómodas. Drawer adaptable con objetivos táctiles.
+- Aplicaciones, Soporte y Mis pagos pasan al pie de la barra izquierda, mediante traslado de los controles originales; disponibles contraído y en las apps. V1 restaura ubicación original. Más conserva su selector.
+- Build y 13 suites correctas; Verificado en navegador de escritorio a 1363 × 936: ancho real 278 px, separación 0, etiquetas completas (incluidas Aplicaciones y Restaurante), accesos globales visibles contraído, rutas Aplicaciones/Mis pagos y restauración V1; Soporte conserva un único botón y responde a abrir/cerrar (sin confirmar carga del servicio externo). Revisión visual en tablet/móvil pendiente.
+
 ## V72.43 — 2026-12-18
 
 - Menú V2: un solo bloque oscuro con divisor fino, sin hueco ni doble redondeo. Ancho de escritorio 238 px frente a 292; iconos, filas y marca compactos. Restaurante abreviado sin salto de línea; nombre completo accesible.
