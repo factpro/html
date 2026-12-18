@@ -2,7 +2,7 @@
 
 ## V72.44 — 2026-12-18
 
-- Menú V2: ancho intermedio de 270 px (64 + 206), unido, etiquetas completas y filas más cómodas. Drawer adaptable con objetivos táctiles.
+- Menú V2: ancho intermedio de 278 px (72 + 206), unido, etiquetas completas y filas más cómodas. Drawer adaptable con objetivos táctiles.
 - Aplicaciones, Soporte y Mis pagos pasan al pie de la barra izquierda, mediante traslado de los controles originales; disponibles contraído y en las apps. V1 restaura ubicación original. Más conserva su selector.
 - Build y 13 suites correctas; revisión visual externa pendiente.
 

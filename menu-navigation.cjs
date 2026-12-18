@@ -173,7 +173,7 @@ function menuController(config){
 const css=`
 /* V2 is fully opt-in. Keep the original menu and its native groups intact. */
 #ordenAppRail,#ordenAppPanel,#ordenMenuPos,#ordenMenuStorage{display:none}
-body.orden-menu-v2{--orden-rail-width:64px;--orden-context-width:206px;--orden-rail-offset:calc(8px + var(--orden-rail-width));--orden-rail-drawer:64px;--orden-drawer-width:206px;--orden-menu-surface:#131416;--orden-rail-surface:#18191c}
+body.orden-menu-v2{--orden-rail-width:72px;--orden-context-width:206px;--orden-rail-offset:calc(8px + var(--orden-rail-width));--orden-rail-drawer:72px;--orden-drawer-width:206px;--orden-menu-surface:#131416;--orden-rail-surface:#18191c}
 body.orden-menu-v2 #ordenAppRail:not([hidden]){display:flex;flex:0 0 var(--orden-rail-width);width:var(--orden-rail-width);min-height:0;flex-direction:column;gap:4px;margin:8px 0 8px 8px;padding:8px 4px;background:var(--orden-rail-surface);color:#d8dde4;border-right:1px solid #2b2d31;border-radius:14px 0 0 14px;z-index:41}
 #ordenAppRailList{min-height:0;display:flex;flex:1 1 auto;flex-direction:column;gap:3px;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
 #ordenAppRail :is(.orden-app-icon,#ordenAppRailFixed .navdirect){position:relative;flex:none;width:100%;min-width:0;min-height:50px;border:1px solid transparent;border-radius:8px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:5px 0;color:#c9cdd4;transition:background .16s,color .16s;transform:none;box-shadow:none}

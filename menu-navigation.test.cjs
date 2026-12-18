@@ -24,7 +24,7 @@ assert.match(style,/body\.kitchen-role #ordenAppRail/);
 assert.match(style,/max-width:1100px/);
 assert.match(style,/max-width:1366px.*pointer:coarse/);
 assert.match(style,/prefers-reduced-motion:reduce/);
-assert.match(style,/--orden-rail-width:64px;--orden-context-width:206px/);
+assert.match(style,/--orden-rail-width:72px;--orden-context-width:206px/);
 assert.match(style,/--orden-rail-offset:calc\(8px \+ var\(--orden-rail-width\)\)/);
 assert.match(style,/margin:8px 0 8px 8px;[^}]*border-radius:14px 0 0 14px/);
 assert.match(style,/width:var\(--orden-context-width\);margin-left:0;[^}]*border-radius:0 14px 14px 0/);

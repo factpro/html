@@ -203,6 +203,6 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 
 ## Menú V2 — ancho equilibrado y accesos globales V72.44
 
-- Ajuste tras revisión: 64 px de barra de apps + 206 px contextual = 270 px, conservando la unión sin espacio y el divisor discreto. Filas contextuales de 39 px, texto de 13 px; iconos de apps de 20 px y etiquetas completas de una línea. Drawer de hasta 270 px con controles táctiles.
+- Ajuste tras revisión: 72 px de barra de apps + 206 px contextual = 278 px, conservando la unión sin espacio y el divisor discreto. Filas contextuales de 39 px, texto de 13 px; iconos de apps de 20 px y etiquetas completas de una línea. Drawer de hasta 278 px con controles táctiles.
 - Aplicaciones, Soporte y Mis pagos pasan al pie de la barra de aplicaciones (debajo de Más) en V2, disponibles incluso contraída y en los distintos contextos. Se trasladan los tres nodos originales, sin clonar ni duplicar rutas/ID; la navegación sigue usando show() y el botón de Soporte conserva su manejador original. Al volver a V1 o quedar solo Gestión regresan a su lugar original; no cambian activaciones ni datos. Barra scrollable a alturas muy pequeñas.
 - Build y 13 suites correctas, incluida prueba de traslado/restauración de los mismos nodos, rutas globales, soporte sin duplicar manejador y tamaños. Revisión visual externa pendiente.

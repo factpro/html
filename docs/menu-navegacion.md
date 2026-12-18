@@ -33,6 +33,6 @@ Solo cambia la navegación: reutilizar `show()`, las protecciones, historial y m
 - Build y 13 suites correctas; verificado en navegador de escritorio (1363 × 936): bloque de 238 px sin hueco, contracción/hover, drawer POS de 252 px, Restaurante activo sin truncamiento. Revisión visual en tablet/móvil pendiente.
 
 ### Ajuste V72.44
-- 64 + 206 = 270 px, rail y contexto unidos; ancho de drawer hasta 270 px limitado al viewport. Etiquetas completas de una línea; filas de 39 px en escritorio y 44 px o más en drawer.
+- 72 + 206 = 278 px, rail y contexto unidos; ancho de drawer hasta 278 px limitado al viewport. Etiquetas completas de una línea; filas de 39 px en escritorio y 44 px o más en drawer.
 - Los tres grupos originales de Aplicaciones, Soporte y Mis pagos se trasladan a `ordenAppRailFixed` bajo Más. Al desactivar V2 o quedar solo Gestión se devuelven al nav original, sin clonar ID, eventos o vistas. Soporte usa el mismo botón y manejador; Aplicaciones y Mis pagos mantienen las rutas. Sincronización de ruta y acceso global intactos; a baja altura el rail completo tiene scroll.
 - Build y 13 suites correctas, incluidas pruebas de traslado/restauración y acciones; revisión visual externa pendiente.
