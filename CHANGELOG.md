@@ -1,5 +1,10 @@
 # Historial de versiones — Orden HTML
 
+## V72.34 — 2026-12-18
+
+- Restaurante: elimina pestaña POS y la barra independiente de 55 px. Mesas inicia el flujo; Pedidos y Mesas comparten el carrito existente por orden. Selector en la fila de filtros, controles compactos en edición y adaptación táctil; se preservan los borradores retail al desactivar. Dock móvil con Mesas, Pedidos, Caja y Más, ruta directa de Pedidos.
+- Build y nueve suites correctos, regresión de navegación y rutas verificadas. Pendiente revisión visual en dispositivos físicos.
+
 ## V72.33 — 2026-12-18
 
 - Restaurante habilita POS, Mesas y Pedidos en el mismo marco y flujo de ventas existente. Salas y mesas abre la pestaña operativa; apertura, mesero, carrito persistente, confirmación y precuenta sin emitir documentos. Delivery/recojo con tablero de preparación y entrega. Cobro común, referencia operativa por venta y liberación de mesa al cierre. Retail intacto al desactivar.

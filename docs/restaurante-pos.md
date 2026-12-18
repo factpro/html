@@ -1,6 +1,6 @@
-# Restaurante — POS compartido (V72.33)
+# Restaurante — POS compartido (V72.34)
 
-Activación de Restaurante por empresa en Aplicaciones (inicialmente desactivado). El POS retail mantiene catálogo, búsqueda, variantes/unidades, descuentos, impuestos, cliente, documento, pestañas, cobros y documentos de la venta existente. Cuando Restaurante está activo, aparecen POS, Mesas y Pedidos en esa misma vista. La ruta de Restaurante abre POS y Salas y mesas abre la pestaña Mesas del mismo marco `venta`. Caja sigue siendo la vista común.
+Activación de Restaurante por empresa en Aplicaciones (inicialmente desactivado). El POS retail mantiene catálogo, búsqueda, variantes/unidades, descuentos, impuestos, cliente, documento, pestañas, cobros y documentos de la venta existente. Cuando Restaurante está activo, solo se muestran Mesas y Pedidos en esa misma vista. La entrada de Restaurante abre Mesas y el carrito se abre desde una mesa o un pedido, no desde una pestaña POS. Los borradores retail quedan ocultos y se recuperan al desactivar Restaurante; no se borran. La barra de Mesas/Pedidos va dentro de los filtros del tablero, y en edición reutiliza el pie de pestañas existente (en revisión móvil también la cabecera del carrito). No se añade una fila fija encima del espacio de trabajo. En tablet y móvil los controles son táctiles; el acceso móvil externo al espacio operativo es Mesas, Pedidos, Caja y Más. Caja sigue siendo la vista común. Las rutas anteriores conservan compatibilidad; `/#/restaurante/pedidos` abre directamente el tablero de pedidos.
 
 ## Flujo operativo de demostración
 

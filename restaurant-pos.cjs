@@ -30,7 +30,7 @@ function restaurantModel(storage, company) {
 
 // Embedded inside the existing pos() closure; uses its cart, tabs, capture, totals and checkout.
 function restaurantController(){
- let model=null,company='',on=false,view='pos',site='',room='Salón principal',timer=null,nav,board,dialog,bar;
+ let model=null,company='',on=false,view='mesas',site='',room='Salón principal',timer=null,nav,editorNav,reviewNav,board,dialog,bar;
  const rooms={'Salón principal':8,'Terraza':4};
  const stages={pending:'Pendiente',preparing:'En preparación',ready:'Listo',delivered:'Entregado'};
  const tab=()=>tabs.find(t=>t.id===activeTab);
@@ -42,13 +42,15 @@ function restaurantController(){
  const saveNow=()=>{clearTimeout(timer);timer=null;const o=activeOrder();if(o&&model.live(o)&&!switching&&!demoSaleSaved){model.save(o.id,capture());message()}};
  function queueSave(){if(!on||switching||!activeOrder()||demoSaleSaved)return;clearTimeout(timer);timer=setTimeout(()=>{saveNow();actions()},170)}
  function mount(){
-  nav=document.createElement('nav');nav.id='rNav';nav.hidden=true;nav.setAttribute('aria-label','Operación de restaurante');
-  nav.innerHTML='<button type="button" data-rview="pos">POS</button><button type="button" data-rview="mesas">Mesas</button><button type="button" data-rview="pedidos">Pedidos</button>';
-  root.before(nav);board=document.createElement('section');board.id='rBoard';board.hidden=true;root.after(board);
+  function makeNav(id){const n=document.createElement('nav');n.id=id;n.className='rSwitch';n.hidden=true;n.setAttribute('aria-label','Operación de restaurante');
+   n.innerHTML='<button type="button" data-rview="mesas">Mesas</button><button type="button" data-rview="pedidos">Pedidos</button>';
+   n.onclick=e=>{const b=e.target.closest('[data-rview]');if(b)select(b.dataset.rview)};return n}
+  nav=makeNav('rNav');editorNav=makeNav('rEditorNav');reviewNav=makeNav('rReviewNav');
+  board=document.createElement('section');board.id='rBoard';board.hidden=true;root.after(board);
+  p('pTabs').before(editorNav);p('pTitle').after(reviewNav);
   bar=document.createElement('div');bar.id='rOrderBar';bar.hidden=true;p('pFields').after(bar);
   bar.innerHTML='<div class="rorder-head"><div><strong id="rOrderTitle"></strong><small id="rOrderMeta"></small></div><span id="rOrderStatus"></span></div><div class="rorder-actions"><button type="button" id="rConfirm">Confirmar orden</button><button type="button" id="rPrecount">Precuenta</button><button type="button" id="rCancel">Cancelar</button></div>';
   dialog=document.createElement('dialog');dialog.id='rDialog';document.body.append(dialog);
-  nav.onclick=e=>{const b=e.target.closest('[data-rview]');if(b)select(b.dataset.rview)};
   p('rConfirm').onclick=confirmOrder;p('rPrecount').onclick=precount;p('rCancel').onclick=cancelOrder;
   root.addEventListener('input',queueSave);root.addEventListener('change',queueSave);
   window.addEventListener('pagehide',saveNow);
@@ -63,19 +65,23 @@ function restaurantController(){
  function sync(nextView){
   if(!root||!nav)return;
   const next=available(),key=workspaceCompany;
-  if(key!==company){clearTimeout(timer);company=key;model=restaurantModel(localStorage,key);site=p('establishment').options[0]?.value||'';room='Salón principal';view='pos'}
+  if(key!==company){clearTimeout(timer);company=key;model=restaurantModel(localStorage,key);site=p('establishment').options[0]?.value||'';room='Salón principal';view='mesas'}
   if(next!==on){
-   if(!next){saveNow();const current=tab();tabs=tabs.filter(t=>!t.restaurantId);if(current?.restaurantId){let t=tabs[0]||newTab(emptyState());activeTab=t.id;restoreState(t.state)}view='pos'}
-   on=next;
+   if(!next){saveNow();const current=tab();tabs=tabs.filter(t=>!t.restaurantId);on=false;if(current?.restaurantId||!tabs.length){let t=tabs[0]||newTab(emptyState());activeTab=t.id;restoreState(t.state)}}
+   else{on=true;view='mesas'}
   }
   reconcile();
-  if(!next){nav.hidden=board.hidden=bar.hidden=true;root.hidden=!enabled;document.body.classList.remove('restaurant-pos');return}
-  document.body.classList.toggle('restaurant-pos',enabled);nav.hidden=!enabled;
-  if(enabled)select(nextView||view||'pos');
+  if(!next){nav.hidden=editorNav.hidden=reviewNav.hidden=board.hidden=bar.hidden=true;root.hidden=!enabled;document.body.classList.remove('restaurant-pos');p('pNewTab').hidden=false;p('pTabs').setAttribute('aria-label','Ventas abiertas');drawTabs();return}
+  document.body.classList.toggle('restaurant-pos',enabled);p('pNewTab').hidden=true;p('pTabs').setAttribute('aria-label','Órdenes abiertas');
+  if(enabled)select(nextView||view||'mesas');
  }
  function reconcile(){if(!on||!model)return;try{for(const s of OrdenFunds.read().sales){if(s.restaurantOrderId&&model.get(s.restaurantOrderId)&&!model.get(s.restaurantOrderId).sale)model.settle(s.restaurantOrderId,s)}}catch{}}
- function suspend(){saveNow();nav.hidden=board.hidden=bar.hidden=true;dialog.close();document.body.classList.remove('restaurant-pos')}
- function select(v){if(!on||!enabled)return;saveNow();view=['pos','mesas','pedidos'].includes(v)?v:'pos';nav.hidden=false;root.hidden=view!=='pos';board.hidden=view==='pos';nav.querySelectorAll('[data-rview]').forEach(b=>{b.classList.toggle('active',b.dataset.rview===view);b.setAttribute('aria-pressed',String(b.dataset.rview===view))});if(view==='pos'){drawCart();actions()}else{overlay.hidden=true;drawBoard()}}
+ function suspend(){saveNow();nav.hidden=editorNav.hidden=reviewNav.hidden=board.hidden=bar.hidden=true;dialog.close();document.body.classList.remove('restaurant-pos')}
+ function select(v){if(!on||!enabled)return;saveNow();view=v==='orden'&&activeOrder()?'orden':v==='pedidos'?'pedidos':'mesas';const editing=view==='orden';
+  root.hidden=!editing;board.hidden=editing;nav.hidden=editing;editorNav.hidden=reviewNav.hidden=!editing;
+  for(const n of [nav,editorNav,reviewNav])n.querySelectorAll('[data-rview]').forEach(b=>{const selected=b.dataset.rview===view;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected))});
+  if(editing){drawCart();actions()}else{overlay.hidden=true;root.classList.remove('review');drawBoard()}
+ }
  function siteSelect(){return '<label>Establecimiento<select id="rSite">'+[...p('establishment').options].map(o=>'<option value="'+esc(o.value)+'" '+(o.value===site?'selected':'')+'>'+esc(o.label)+'</option>').join('')+'</select></label>'}
  const time=o=>new Date(o.created).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',timeZone:'America/Lima'});
  function drawBoard(){
@@ -84,12 +90,13 @@ function restaurantController(){
    const counts={free:0,open:0,occupied:0},cards=[];
    for(let n=1;n<=rooms[room];n++){let o=model.table(site,room,n),state=!o?'free':o.confirmed?'occupied':'open';counts[state]++;
     cards.push('<button type="button" class="rtable '+state+'" data-rtable="'+n+'"><span class="rtable-name">Mesa '+n+'</span><span class="rtable-status"><i></i>'+(!o?'Libre':o.confirmed?'En atención':'Abierta')+'</span><strong>'+ (o?esc(o.draft.total):'')+'</strong><small>'+ (o?esc(o.waiter||'Sin mesero')+' · '+time(o):'')+'</small></button>')}
-   board.innerHTML='<div class="rboard-top"><div class="rfilters">'+siteSelect()+'<label>Salón<select id="rRoom">'+Object.keys(rooms).map(n=>'<option '+(room===n?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label></div><div class="rlegend"><span><i class="free"></i>Libres '+counts.free+'</span><span><i class="open"></i>Abiertas '+counts.open+'</span><span><i class="occupied"></i>En atención '+counts.occupied+'</span></div></div><div class="rtable-grid">'+cards.join('')+'</div>';
+   board.innerHTML='<div class="rboard-top"><div class="rboard-main"><div class="rfilters">'+siteSelect()+'<label>Salón<select id="rRoom">'+Object.keys(rooms).map(n=>'<option '+(room===n?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label></div></div><div class="rlegend"><span><i class="free"></i>Libres '+counts.free+'</span><span><i class="open"></i>Abiertas '+counts.open+'</span><span><i class="occupied"></i>En atención '+counts.occupied+'</span></div></div><div class="rtable-grid">'+cards.join('')+'</div>';
   }else{
    const orders=model.list().filter(o=>o.kind!=='table'&&o.site===site&&o.status!=='cancelled').slice().reverse();
    const next={pending:'Preparar',preparing:'Marcar listo',ready:'Entregar'};
-   board.innerHTML='<div class="rboard-top"><div class="rfilters">'+siteSelect()+'</div><button type="button" class="rprimary" data-rnew="1">+ Crear pedido</button></div><div class="rkanban">'+Object.entries(stages).map(([k,title])=>{let a=orders.filter(o=>o.status===k);return '<section class="rcolumn '+k+'"><h3>'+title+' <span>'+a.length+'</span></h3><div class="rcolumn-body">'+(a.length?a.map(o=>'<article class="rorder-card"><button type="button" class="rorder-open" data-rorder="'+esc(o.id)+'"><strong>'+esc(label(o))+' <span>'+esc(o.draft.total)+'</span></strong><small>'+esc(type(o))+' · '+time(o)+'</small><small>'+esc(o.draft.fields.customer||'Cliente varios')+'</small>'+(o.address?'<small>'+esc(o.address)+'</small>':'')+'<span class="rpayment '+(o.sale?'paid':'')+'">'+(o.sale?'Cobrado · '+esc(o.sale.no):!o.confirmed?'Sin confirmar':model.changed(o)?'Cambios sin confirmar':'Por cobrar')+'</span></button>'+(next[k]&&model.ready(o)?'<button type="button" class="radvance" data-radvance="'+esc(o.id)+'">'+next[k]+' →</button>':'')+'</article>').join(''):'<div class="rnone">Sin pedidos</div>')+'</div></section>'}).join('')+'</div>';
+   board.innerHTML='<div class="rboard-top"><div class="rboard-main"><div class="rfilters">'+siteSelect()+'</div></div><button type="button" class="rprimary" data-rnew="1">+ Crear pedido</button></div><div class="rkanban">'+Object.entries(stages).map(([k,title])=>{let a=orders.filter(o=>o.status===k);return '<section class="rcolumn '+k+'"><h3>'+title+' <span>'+a.length+'</span></h3><div class="rcolumn-body">'+(a.length?a.map(o=>'<article class="rorder-card"><button type="button" class="rorder-open" data-rorder="'+esc(o.id)+'"><strong>'+esc(label(o))+' <span>'+esc(o.draft.total)+'</span></strong><small>'+esc(type(o))+' · '+time(o)+'</small><small>'+esc(o.draft.fields.customer||'Cliente varios')+'</small>'+(o.address?'<small>'+esc(o.address)+'</small>':'')+'<span class="rpayment '+(o.sale?'paid':'')+'">'+(o.sale?'Cobrado · '+esc(o.sale.no):!o.confirmed?'Sin confirmar':model.changed(o)?'Cambios sin confirmar':'Por cobrar')+'</span></button>'+(next[k]&&model.ready(o)?'<button type="button" class="radvance" data-radvance="'+esc(o.id)+'">'+next[k]+' →</button>':'')+'</article>').join(''):'<div class="rnone">Sin pedidos</div>')+'</div></section>'}).join('')+'</div>';
   }
+  board.querySelector('.rboard-main').prepend(nav);
  }
  function openDialog(kind,n){
   const tableMode=kind==='table';const sellers=[...p('seller').options];
@@ -108,7 +115,7 @@ function restaurantController(){
   // Read-only paid order can be reviewed, but never charged a second time.
   let state={...structuredClone(o.draft),done:!!o.sale};
   if(!t){t=newTab(state);t.restaurantId=o.id;t.name=label(o)}else t.state={...t.state,done:!!o.sale};
-  activeTab=t.id;restoreState(t.state);select('pos')
+  activeTab=t.id;restoreState(t.state);select('orden')
  }
  function actions(){
   if(!bar||!enabled)return;
@@ -132,12 +139,13 @@ function restaurantController(){
  }
  function cancelOrder(){const o=activeOrder();if(!o||!confirm('¿Cancelar '+label(o)+'? No se registrará ninguna venta.'))return;if(model.cancel(o.id)){message();finishTab(o);toast('Orden cancelada')}}
  function finishTab(o){let t=tab();if(!t?.restaurantId)return;clearTimeout(timer);tabs=tabs.filter(x=>x!==t);let next=tabs.find(x=>!x.restaurantId)||newTab(emptyState());activeTab=next.id;restoreState(next.state);select(o.kind==='table'?'mesas':'pedidos')}
- function canPay(){let o=activeOrder();if(!o)return true;if(o.sale)return false;if(!o.confirmed||model.signature(capture())!==o.confirmed.signature){toast('Confirma la orden antes de cobrar');return false}return true}
+ function canPay(){let o=activeOrder();if(!o)return !on;if(o.sale)return false;if(!o.confirmed||model.signature(capture())!==o.confirmed.signature){toast('Confirma la orden antes de cobrar');return false}return true}
  function context(){let o=activeOrder();return o&&!o.sale?o.id:null}
  function record(){let o=activeOrder();if(!o)return;clearTimeout(timer);try{const s=OrdenFunds.read().sales.find(x=>x.restaurantOrderId===o.id);if(s){model.settle(o.id,s);message()}}catch{toast('Venta registrada; vuelve a abrir el pedido para sincronizarlo')}}
- function blockedEdit(){const o=activeOrder();return !!(o&&(o.sale||o.status==='delivered'))}
+ function blockedEdit(){const o=activeOrder();return on&&(!o||!!o.sale||o.status==='delivered')}
  function closeCurrent(t){if(!t?.restaurantId)return false;if(t.id===activeTab)saveNow();return true}
+ function returnBoard(t){const o=model?.get(t?.restaurantId);if(on&&o)select(o.kind==='table'?'mesas':'pedidos')}
  function afterSuccess(){const o=activeOrder();if(o?.sale){finishTab(o);return true}return false}
- return {mount,sync,suspend,select,saveNow,queueSave,actions,canPay,context,record,blockedEdit,closeCurrent,afterSuccess,activeOrder};
+ return {mount,sync,suspend,select,saveNow,queueSave,actions,canPay,context,record,blockedEdit,closeCurrent,afterSuccess,activeOrder,returnBoard,isOn:()=>on};
 }
 module.exports={restaurantModel,restaurantController};

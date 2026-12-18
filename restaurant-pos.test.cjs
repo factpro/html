@@ -41,3 +41,22 @@ assert.ok(script.includes("if(!items.length||!restaurant.canPay())"));assert.ok(
 assert.ok(sale.includes('restaurantOrderId:window.OrdenRestaurantSaleContext?.()||null'));
 assert.ok(script.includes("window.addEventListener('orden-restaurant-change'"));
 console.log('Restaurante POS: mesas únicas por sede/salón, estado y cambios confirmados, cobro único, pedidos y entrega, cancelación, persistencia y separación de empresa, POS compartido.');
+
+// Navigation: no standalone POS tab, no retail order while Restaurant app is enabled.
+assert.ok(!script.includes('data-rview="pos"'));
+assert.match(script,/view='mesas'/);
+assert.ok(script.includes("v==='orden'&&activeOrder()?'orden':v==='pedidos'?'pedidos':'mesas'"));
+assert.ok(script.includes("restoreState(t.state);select('orden')"));
+assert.ok(script.includes("board.querySelector('.rboard-main').prepend(nav)"));
+assert.ok(script.includes("p('pTabs').before(editorNav);p('pTitle').after(reviewNav)"));
+assert.ok(script.includes('tabs.filter(t=>!restaurant.isOn()||t.restaurantId)'));
+assert.ok(script.includes("if(restaurant.isOn()){restaurant.select('mesas');return}"));
+assert.ok(script.includes('if(!o)return !on'));
+assert.ok(script.includes("p('pNewTab').hidden=false"));
+assert.ok(script.includes("p('pNewTab').hidden=true"));
+const css=sale.match(/<style id="restaurantPOSStyle">([\s\S]*?)<\/style>/)[1];
+assert.ok(!css.includes('top:55px')&&!css.includes('inset:55px'));
+assert.ok(css.includes('#rBoard{position:fixed;inset:5px'));
+assert.ok(css.includes('min-height:44px'));
+assert.ok(css.includes('#pos.review #rReviewNav:not([hidden])'));
+console.log('Restaurante: Mesas como entrada, edición solo desde orden, selector integrado, retail oculto reversible y controles táctiles.');
