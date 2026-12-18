@@ -1,5 +1,5 @@
 # Navegación experimental V2
-Fecha: 2026-12-18 · Orden HTML V72.44.
+Fecha: 2026-12-18 · Orden HTML V72.45.
 
 ## Decisión
 Dos versiones intercambiables, solo de navegación. V1 es el diseño original y valor predeterminado. V2 separa la selección de aplicaciones del menú contextual; no es una nueva interfaz para formularios o listados.
@@ -36,3 +36,8 @@ Solo cambia la navegación: reutilizar `show()`, las protecciones, historial y m
 - 72 + 206 = 278 px, rail y contexto unidos; ancho de drawer hasta 278 px limitado al viewport. Etiquetas completas de una línea; filas de 39 px en escritorio y 44 px o más en drawer.
 - Los tres grupos originales de Aplicaciones, Soporte y Mis pagos se trasladan a `ordenAppRailFixed` bajo Más. Al desactivar V2 o quedar solo Gestión se devuelven al nav original, sin clonar ID, eventos o vistas. Soporte usa el mismo botón y manejador; Aplicaciones y Mis pagos mantienen las rutas. Sincronización de ruta y acceso global intactos; a baja altura el rail completo tiene scroll.
 - Build y 13 suites correctas, incluidas pruebas de traslado/restauración y acciones; Verificado en navegador de escritorio a 1363 × 936: ancho real 278 px, separación 0, etiquetas completas (incluidas Aplicaciones y Restaurante), accesos globales visibles contraído, rutas Aplicaciones/Mis pagos y restauración V1; Soporte conserva un único botón y responde a abrir/cerrar (sin confirmar carga del servicio externo). Revisión visual en tablet/móvil pendiente.
+
+### Identidad visual V72.45
+- Rail: Gestión azul, POS verde, Restaurante ámbar, Personal violeta, Almacenamiento gris azulado si está activo. Iconos con color propio, activo con fondo/borde tenue y sin línea interior lateral; Más y accesos generales neutros. Contexto en plomos suaves, con estado seleccionado legible y sin color por módulo.
+- Los mismos nodos de isotipo y versión se trasladan al inicio de `ordenAppRailBrand`. La palabra orden se sustituye por el nombre de la aplicación solo cuando se visualiza V2. Se conserva el botón original de contraer y se ocultan Volver y títulos repetidos de las apps; la selección Gestión sigue siendo el retorno. Al pasar a V1 o quedar solo Gestión se restablece la marca original.
+- Sin cambios de ancho, lógica, rutas o datos. Build y 13 suites correctas; Verificado en navegador de escritorio (1363 × 936): cuatro aplicaciones visibles con los colores previstos, selección sin sombra lateral, contexto gris, logo/versión en rail incluso contraído, cabecera y ausencia de Volver en Personal/Restaurante y drawer POS; V1 recupera la marca y posición originales. Revisión visual en tablet/móvil pendiente.

@@ -1,5 +1,11 @@
 # Historial de versiones — Orden HTML
 
+## V72.45 — 2026-12-18
+
+- Menú V2: acentos discretos azul Gestión, verde POS, ámbar Restaurante, violeta Personal y gris azulado Almacenamiento. Sin línea lateral en el rail; menú contextual neutro con plomos suaves.
+- Isotipo y versión al rail, nombre de la aplicación y control de contraer en cabecera contextual. Ocultar Volver y títulos repetidos solamente en V2. Restaurar marca y navegación V1 al cambiar preferencia. Mantener ancho y accesos globales.
+- Build y 13 suites correctas; Verificado en navegador de escritorio (1363 × 936): cuatro aplicaciones visibles con los colores previstos, selección sin sombra lateral, contexto gris, logo/versión en rail incluso contraído, cabecera y ausencia de Volver en Personal/Restaurante y drawer POS; V1 recupera la marca y posición originales. Revisión visual en tablet/móvil pendiente.
+
 ## V72.44 — 2026-12-18
 
 - Menú V2: ancho intermedio de 278 px (72 + 206), unido, etiquetas completas y filas más cómodas. Drawer adaptable con objetivos táctiles.
