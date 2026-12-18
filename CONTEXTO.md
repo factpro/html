@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-18
 Versión de partida verificada: V62
-Versión actual del build: V72.41
+Versión actual del build: V72.42
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.41: eee765036c4bf448ffa0348861c5fe4c74c7d716 (V72.40). Consultar main para el último commit.
+Base verificada para V72.42: 61688c491de7d00655c2f5ca818881b0da320821 (V72.41). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -183,3 +183,12 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Hasta 700 px útiles se muestran únicamente dos filas: Pedidos/Mesas y + Pedido, luego búsqueda y Opciones. El estado de consulta se lee junto al contador. En curso/Historial/Todas, Listado/Kanban, los cuatro filtros y Cocina quedan dentro de Opciones, plegadas por defecto. Listo cierra el panel; limpiar conserva búsqueda, alcance y vista. El indicador de filtros activos conserva el resumen. Hasta 360 px, Opciones es un icono con nombre accesible.
 - Se reutilizan y trasladan los controles originales al cambiar el ancho; se restauran los mismos nodos en su ubicación de escritorio, sin duplicar eventos ni estado. Sobre 700 px se mantiene la distribución y los filtros visibles. Las tarjetas y carriles móviles de V72.40 se conservan.
 - No cambia POS, Mesas, Caja, datos, permisos ni avisos. Build y doce suites correctos; incluida prueba de traslado/restauración de controles y de cierre de Opciones sin perder filtros. Pendiente comprobación visual en dispositivos físicos.
+
+
+## Menú de navegación V1/V2 — V72.42
+
+- Ajustes > Aplicaciones > Preferencias de interfaz (sección plegada) permite seleccionar Menú V1 (actual, por defecto) o Menú V2 (experimental). La preferencia es local del navegador, no cambia los datos, empresa, ruta ni activación de módulos; reversible sin recarga.
+- V2 muestra una barra estrecha de aplicaciones fijadas y el mismo menú contextual que ya existe. Gestión siempre fija; POS, Restaurante, Personal y Almacenamiento aparecen únicamente si están habilitados. Más permite buscar, fijar/desfijar (máximo cinco incluyendo Gestión) y abrir el catálogo. Si no hay aplicaciones independientes habilitadas, se usa una sola barra. No convertir extensiones (Firmas, Recordatorios, Análisis de ventas) ni futuras industrias sin implementar en aplicaciones visibles.
+- La barra contextual reutiliza los grupos y submenús originales de Gestión, Personal y Restaurante (verificados byte a byte contra V72.41). V2 agrega únicamente accesos de navegación a rutas existentes para POS y Almacenamiento; no crea otra venta, caja, pedido, módulo, ni cotizaciones inexistentes. El último acceso estable de cada aplicación se conserva en memoria durante la sesión, por empresa; no restaurar el editor de pedido ni la sesión de cocina al cambiar de aplicación. El cambio de aplicación usa el mismo show(), protecciones, historial y marco; Volver y Crear/Listado siguen funcionando.
+- En escritorio se utiliza el mecanismo existente de contraer/fijar, hover y salida del menú; contraído queda la barra de aplicaciones. En tablet/móvil se conservan breakpoints, botón de menú, velo, cierre y dock actuales; las dos barras se abren juntas cuando V2 está activo. POS conserva pantalla amplia y drawer, cocina mantiene su sesión exclusiva. V1 conserva su estructura, estilos y comportamiento.
+- Integración aislada en menu-navigation.cjs desde pos-build.cjs; documentación docs/menu-navegacion.md. Build correcto y 13 suites automatizadas correctas, incluida menu-navigation.test.cjs (preferencia, activación, selección, fijados, rutas, regreso, sintaxis del host y reglas responsive). Navegador Chromium local no disponible (wrapper sin binario); revisión visual externa y en dispositivos físicos pendiente.
