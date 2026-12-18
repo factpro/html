@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-18
 Versión de partida verificada: V62
-Versión actual del build: V72.43
+Versión actual del build: V72.44
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.43: b5d1a494a81ed2cf86ca45dc1eee853b42e87d1e (V72.42). Consultar main para el último commit.
+Base verificada para V72.44: 446942a4d2893b6687fb93534858488eb0fc140f (V72.43). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -199,3 +199,10 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Corrección visual solicitada: barra de aplicaciones y menú contextual unidos sin separación exterior ni doble borde redondeado; ancho de escritorio 50 + 188 = 238 px (antes 62 + 4 + 226 = 292). Panel oscuro continuo, divisor interno discreto, filas de 37 px, submenús de 30 px, iconos y marca proporcionados. La barra contraída sigue teniendo las cuatro esquinas redondeadas.
 - En tablet/móvil y POS: drawer unido de hasta 52 + 200 = 252 px, adaptable al ancho de pantalla, controles táctiles de al menos 44 px. El drawer V2 abre sus submenús normalmente aunque la preferencia de escritorio estuviera contraída. Restaurante se abrevia Rest. en la barra (nombre completo accesible y en Más); texto de versión del pie de barra corregido solo con V2. V1, preferencias, rutas, efectos, activación y operaciones conservados.
 - Build y 13 suites correctas, incluida comprobación de las reglas de unión y dimensiones, etiquetas accesibles, restauración del pie V1 y drawer expandido. Verificado en navegador de escritorio (1363 × 936): bloque de 238 px sin hueco, rail contraído de 50 px, hover/fijación, drawer POS de 252 px sin hueco, Restaurante activado en la demo con etiqueta en una línea y menú contextual intacto. Reglas tablet/móvil probadas automáticamente; revisión visual en esos tamaños pendiente.
+
+
+## Menú V2 — ancho equilibrado y accesos globales V72.44
+
+- Ajuste tras revisión: 64 px de barra de apps + 206 px contextual = 270 px, conservando la unión sin espacio y el divisor discreto. Filas contextuales de 39 px, texto de 13 px; iconos de apps de 20 px y etiquetas completas de una línea. Drawer de hasta 270 px con controles táctiles.
+- Aplicaciones, Soporte y Mis pagos pasan al pie de la barra de aplicaciones (debajo de Más) en V2, disponibles incluso contraída y en los distintos contextos. Se trasladan los tres nodos originales, sin clonar ni duplicar rutas/ID; la navegación sigue usando show() y el botón de Soporte conserva su manejador original. Al volver a V1 o quedar solo Gestión regresan a su lugar original; no cambian activaciones ni datos. Barra scrollable a alturas muy pequeñas.
+- Build y 13 suites correctas, incluida prueba de traslado/restauración de los mismos nodos, rutas globales, soporte sin duplicar manejador y tamaños. Revisión visual externa pendiente.

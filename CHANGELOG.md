@@ -1,5 +1,11 @@
 # Historial de versiones — Orden HTML
 
+## V72.44 — 2026-12-18
+
+- Menú V2: ancho intermedio de 270 px (64 + 206), unido, etiquetas completas y filas más cómodas. Drawer adaptable con objetivos táctiles.
+- Aplicaciones, Soporte y Mis pagos pasan al pie de la barra izquierda, mediante traslado de los controles originales; disponibles contraído y en las apps. V1 restaura ubicación original. Más conserva su selector.
+- Build y 13 suites correctas; revisión visual externa pendiente.
+
 ## V72.43 — 2026-12-18
 
 - Menú V2: un solo bloque oscuro con divisor fino, sin hueco ni doble redondeo. Ancho de escritorio 238 px frente a 292; iconos, filas y marca compactos. Restaurante abreviado sin salto de línea; nombre completo accesible.
