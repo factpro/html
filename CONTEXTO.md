@@ -1,6 +1,6 @@
 # Orden — continuidad del prototipo HTML
 
-Actualizado: 2026-12-18
+Actualizado: 2026-12-23
 Versión de partida verificada: V62
 Versión actual del build: V72.47
 Repositorio: factpro/html
@@ -226,3 +226,10 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Nueva tercera opción en Ajustes > Aplicaciones > Preferencias de interfaz. V3 reutiliza íntegramente la navegación, colores, tamaños, marca, fijados, accesos y controles de V2; solo elimina márgenes superior, inferior e izquierdo y esquinas exteriores para ocupar el alto completo desde el borde de la ventana. También se pega al borde al contraer y al abrir por hover; drawer móvil/tablet/POS sin redondeo exterior. Si solo está Gestión, respeta la barra única y aplica el mismo tratamiento de borde.
 - Preferencia local acepta v1/v2/v3, sin recarga ni cambio de ruta; V1 sigue por defecto y V2 conserva sus márgenes. V3 comparte los mismos fijados y estado de aplicaciones, no duplica los menús. Pie identifica Menú V3 y la versión global visible es V72.47.
 - Build y 13 suites correctas; prueba de las tres preferencias y restauración, estilo y rutas. Verificado en navegador de escritorio (1363 × 936): V3 sin márgenes (x=0, y=0, alto=936), V2 conserva márgenes de 8 px, y contraer/reabrir mediante hover sigue funcionando sin márgenes en V3. Revisión visual en tablet/móvil pendiente.
+
+
+## Personal — alcance incremental sin Asistencia (23/12/2026, propuesta)
+
+- Base verificada V72.47. Prioridad: Trabajadores y Remuneraciones; conservar módulos/rutas existentes, usar Planilla manual simplificada como preparación de obligación/pago. No reconstruir el HTML o crear un segundo módulo de caja. El acuerdo salarial con vigencia no es obligación pagada; separar periodicidad, jornada, base, neto y costo laboral. Sin Asistencia, novedades manuales por fecha/período verificadas (faltas, tardanzas, extras, permisos, bonos), confirmación de cero incidencias cuando corresponda y revisión antes de aprobar; nunca inventar marcas. La integración futura usa la misma fuente normalizada y evita solapamiento.
+- Egreso compartido desde Personal; una obligación aprobada, múltiples asignaciones/pagos cuando corresponda, saldos derivados, vencimientos y reversión auditada. Mapeo pendiente al ID del catálogo existente por concepto, sin códigos ficticios ni confundir con caja/banco. Propuesta de acceso inverso desde Nuevo egreso/Cuentas por pagar; no crear un registro suelto duplicado. Reportes distinguen devengado, pendiente, pago real y proyección. Quincena/semanal son calendario/pago a cuenta de la misma remuneración, no multiplican el bruto.
+- Especificación completa y criterios de aceptación en docs/personal-peru.md, sección 12. Actual Personal ya integra Manual/Asistencia, pagos, hrLinks y paneles parciales; quedan faltas/tardanzas manuales estructuradas, calendario, catálogo y reportes unificados. Activar después Asistencia, permisos/vacaciones, adelantos/préstamos y beneficios usando las mismas obligaciones. Documentación de análisis solamente: código, build y versión V72.47 intactos; no se ejecutaron pruebas de código.

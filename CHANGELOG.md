@@ -1,5 +1,10 @@
 # Historial de versiones — Orden HTML
 
+## 2026-12-23 — análisis Personal por etapas (documentación, HTML V72.47 sin cambios)
+
+- Revisión de la estructura actual de trabajadores y remuneraciones y del repositorio vigente. Propuesta: comenzar con maestros y preparación de pago manual reutilizando Planilla y Egreso; novedades manuales sin Asistencia, calendario/pagos a cuenta, mapeo a catálogo existente, saldos y reportes sin duplicar. Gradual activación de Asistencia, vacaciones/permisos, adelantos/préstamos y beneficios.
+- Se documentan brechas y criterios de aceptación en CONTEXTO.md y docs/personal-peru.md (sección 12). Propuesta pendiente de implementación; no se cambian fuentes funcionales, versión ni se ejecuta build/test.
+
 ## V72.47 — 2026-12-18
 
 - Menú V3 opcional: variante de V2 sin márgenes superior, inferior ni izquierdo, con esquinas rectas y altura completa, incluidas contracción, hover y drawer. Anchos, colores, accesos, rutas y comportamiento compartidos; V1 y V2 conservados.
