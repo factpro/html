@@ -3,7 +3,7 @@ const html=fs.readFileSync('dist/index.html','utf8');
 assert.match(html,/id="salesReportNav" data-view="analisis-ventas" title="Análisis de ventas" hidden/);
 assert.match(html,/if\(key==="analisis-ventas"&&!window\.OrdenSalesReport\?\.enabled\(\)\)key="marketplace";/);
 assert.match(html,/"analisis-ventas":\["Reportes","Análisis de ventas","V3"\]/);
-assert.ok(html.includes('V72.62'));
+assert.ok(html.includes('V72.63'));
 assert.ok(fs.readFileSync('dist/analisis-ventas.html','utf8').includes('location.replace("/#/analisis-ventas")'));
 const views=JSON.parse(html.match(/const views=(.*?);\n/)[1]);
 const market=views.marketplace;
@@ -29,8 +29,27 @@ const frameCode=html.match(/function frameKey\(k\)\{[^}]+\}/)[0];const fc={};vm.
 assert.equal(fc.frameKey('restaurante-pos'),'venta');assert.equal(fc.frameKey('restaurante-mesas'),'venta');assert.equal(fc.frameKey('restaurante-pedidos'),'restaurante-pedidos');assert.equal(fc.frameKey('restaurante-pedido-editar'),'venta');assert.equal(fc.frameKey('restaurante-caja'),'caja');assert.equal(fc.frameKey('pos'),'venta');assert.equal(fc.frameKey('caja'),'caja');
 const routeMetaCode=html.match(/const routeMeta=\{[^;]+\};/)[0];
 const routeCode=html.slice(html.indexOf('const personalRouteAliases='),html.indexOf('function syncRouteURL('));
-const routing={location:{hash:'#/restaurante/salas-y-mesas',pathname:'/'}};vm.runInNewContext(routeMetaCode+routeCode,routing);
+const posWorkspaceCode=html.slice(html.indexOf('const posTargets='),html.indexOf('const personalRouteAliases='));
+const routing={window:{},location:{hash:'#/restaurante/salas-y-mesas',pathname:'/'}};vm.runInNewContext(routeMetaCode+'let restoringRoute=false;'+posWorkspaceCode+routeCode,routing);
 assert.equal(routing.routeFromURL(),'restaurante-mesas');assert.equal(routing.routeURL('restaurante-pos'),'#/restaurante/punto-de-venta');assert.equal(routing.routeURL('rrhh-empleados'),'#/personal/trabajadores');
+// POS URLs resolve to exactly the canonical views, never another sales/bookkeeping frame.
+for(const [section,canonical] of Object.entries({documentos:'documentos',cobranza:'cobranza',nc:'nc',ingresos:'ingresos',egresos:'movimientos',movimientos:'movimientos',caja:'caja','caja-historial':'caja',clientes:'clientes','transferencias-lista':'transferencias-lista','ajustes-lista':'ajustes-lista',kardex:'kardex','reporte-ventas':'caja','analisis-ventas':'analisis-ventas'})){
+ routing.location.hash='#/pos/'+section;assert.equal(routing.routeFromURL(),'pos/'+section);
+ assert.equal(routing.posResolve(routing.routeFromURL()),canonical);assert.equal(routing.routeURL(canonical),'#/pos/'+section);
+ assert.equal(routing.window.OrdenPOSWorkspace.active(),true);assert.equal(views['pos/'+section],undefined);
+}
+routing.posResolve('pos/documentos');assert.equal(routing.posResolve('nc'),'nc');assert.equal(routing.routeURL('nc'),'#/pos/nc');
+routing.posResolve('pos/transferencias-lista');assert.equal(routing.posResolve('transferencias-crear'),'transferencias-crear');assert.equal(routing.window.OrdenPOSWorkspace.menuRoute(),'pos/transferencias-lista');
+routing.posResolve('pos/caja-historial');assert.equal(routing.routeURL('restaurante-cocina'),'#/restaurante/cocina');
+routing.window.OrdenPOSWorkspace.exit();assert.equal(routing.posResolve('documentos'),'documentos');assert.equal(routing.routeURL('documentos'),'#/documentos');
+routing.posResolve('pos/caja');vm.runInNewContext('restoringRoute=true',routing);assert.equal(routing.posResolve('documentos'),'documentos');assert.equal(routing.window.OrdenPOSWorkspace.active(),false);
+routing.location.hash='#/pos/inexistente';assert.equal(routing.routeFromURL(),'inicio');
+assert.ok(html.includes("posWorkspace&&!window.OrdenPOS?.enabled()"));
+assert.ok(html.includes("f.contentWindow.switchPage(posSection==='caja-historial'?'history':'current')"));
+assert.ok(html.includes("f.contentWindow.setFilter('out')"));
+assert.ok(views.venta.includes('id="pCashState"'));assert.equal((views.venta.match(/id="pricelist"/g)||[]).length,1);
+assert.ok(views.venta.includes("move(q('.purchase-sheet .sales-fields .field:has(>#pricelist)'),p('pFields'))"));
+
 assert.ok(views['config-apps'].includes('restaurantConfigDisable'));
 const h=html.slice(html.indexOf('window.OrdenSalesReport=(()=>'),html.indexOf('window.OrdenSalesReport.refresh();')+'window.OrdenSalesReport.refresh();'.length);
 const m=[...market.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(x=>x.includes('syncSalesReportDetail'));

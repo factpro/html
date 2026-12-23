@@ -14,7 +14,7 @@ const MAX_PINS=5;
 const defaultPins=['gestion','pos','restaurante','personal'];
 function appForRoute(route){
  const key=String(route||'');
- if(key==='pos')return 'pos';
+ if(key==='pos'||key.startsWith('pos/'))return 'pos';
  if(key==='restaurante'||key.startsWith('restaurante-'))return 'restaurante';
  if(key==='personal'||key.startsWith('rrhh-'))return 'personal';
  if(key==='almacenamiento')return 'almacenamiento';
@@ -37,7 +37,7 @@ function menuController(config){
  try{version=normalizeVersion(localStorage.getItem(menuKey));pins=normalizePins(JSON.parse(localStorage.getItem(pinKey)||JSON.stringify(initialPins)),apps,maxPins)}catch{}
  const svg=d=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
  const appEnabled=id=>id==='gestion'||Boolean(({pos:window.OrdenPOS,restaurante:window.OrdenRestaurant,personal:window.OrdenHRTool,almacenamiento:window.OrdenStorage})[id]?.enabled());
- const safeRoute=(key,id)=>typeof key==='string'&&appForRoute(key)===id&&Object.hasOwn(routeMeta,key)&&!['restaurante-pedido-editar','restaurante-cocina','rrhh-empleado-crear'].includes(key);
+ const safeRoute=(key,id)=>typeof key==='string'&&appForRoute(key)===id&&(Object.hasOwn(routeMeta,key)||window.OrdenPOSWorkspace?.valid(key))&&!['restaurante-pedido-editar','restaurante-cocina','rrhh-empleado-crear'].includes(key);
  const companyRoutes=()=>lastRoutes[String(active)]||(lastRoutes[String(active)]={});
  function closePanel(focus=false){
   panel.hidden=true;more.setAttribute('aria-expanded','false');
@@ -87,8 +87,9 @@ function menuController(config){
  function refresh(){
   visible=apps.filter(a=>appEnabled(a.id));
   isV2=version!=='v1'&&visible.length>1;
-  current=appForRoute(currentRoute);
+  current=window.OrdenPOSWorkspace?.active()?'pos':appForRoute(currentRoute);
   const blocked=window.OrdenKitchen?.active();
+  doc.querySelectorAll('[data-pos-report]').forEach(b=>b.hidden=!window.OrdenSalesReport?.enabled());
   body.classList.toggle('orden-menu-v2',isV2);
   body.classList.toggle('orden-menu-v3',version==='v3');
   body.dataset.ordenMenuVersion=version;
@@ -100,13 +101,15 @@ function menuController(config){
   if(signature!==next){signature=next;if(isV2&&!blocked){renderRail();if(!panel.hidden)renderPanel()}else closePanel()}
   if(!isV2||blocked)closePanel();
   doc.querySelectorAll('[data-menu-route]').forEach(b=>{
-   const on=b.dataset.menuRoute===currentRoute;
+   const on=b.dataset.menuRoute===(window.OrdenPOSWorkspace?.active()?window.OrdenPOSWorkspace.menuRoute():currentRoute);
    b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false');
   });
  }
  function onRoute(key){
+  if(window.OrdenPOSWorkspace?.active())key=window.OrdenPOSWorkspace.menuRoute();
   const id=appForRoute(key);
   if(safeRoute(key,id))companyRoutes()[id]=key;
+  if(id==='pos')doc.querySelectorAll('#ordenMenuPos details').forEach(g=>{g.open=Boolean(g.querySelector('[data-menu-route="'+key+'"]'))});
   closePanel();refresh();
  }
  function setVersion(value){
@@ -137,6 +140,7 @@ function menuController(config){
    return;
   }
   const saved=companyRoutes()[id],key=safeRoute(saved,id)?saved:a.entry;
+  if(id!=='pos')window.OrdenPOSWorkspace?.exit();
   show(key);
  }
  function openPanel(){
@@ -160,7 +164,8 @@ function menuController(config){
  more.addEventListener('click',openPanel);panelClose.addEventListener('click',()=>closePanel(true));
  search.addEventListener('input',renderPanel);
  doc.getElementById('ordenAppCatalog').addEventListener('click',()=>{closePanel();show('marketplace')});
- doc.querySelectorAll('[data-menu-route]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.menuRoute)));
+ doc.querySelectorAll('[data-menu-route]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.menuRoute==='inicio')window.OrdenPOSWorkspace?.exit();show(b.dataset.menuRoute)}));
+ doc.querySelectorAll('[data-pos-stock]').forEach(b=>b.addEventListener('click',()=>{show('pos');window.OrdenOpenStock?.()}));
  doc.addEventListener('pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!rail.contains(e.target))closePanel()});
  doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.stopImmediatePropagation();closePanel(true)}},true);
  window.addEventListener('resize',()=>{closePanel()});
@@ -173,7 +178,7 @@ function menuController(config){
   peekBlocked=false;clearTimeout(peekTimer);peekTimer=setTimeout(stopPeek,110);
  });
  new MutationObserver(()=>{if(smallNav.matches&&!body.classList.contains('navopen'))closePanel()}).observe(body,{attributes:true,attributeFilter:['class']});
- for(const target of ['posNav','restaurantNav','storageNav']){const node=doc.getElementById(target);if(node)new MutationObserver(refresh).observe(node,{attributes:true,attributeFilter:['hidden']})}
+ for(const target of ['posNav','restaurantNav','storageNav','salesReportNav']){const node=doc.getElementById(target);if(node)new MutationObserver(refresh).observe(node,{attributes:true,attributeFilter:['hidden']})}
  const hr=doc.querySelector('#navScroll [data-group="Personal"]');if(hr)new MutationObserver(refresh).observe(hr,{attributes:true,attributeFilter:['hidden']});
  new MutationObserver(refresh).observe(doc.getElementById('headerName'),{childList:true,subtree:true,characterData:true});
  window.addEventListener('storage',e=>{
@@ -229,9 +234,16 @@ body.orden-menu-v2 #ordenAppPanel:not([hidden]){display:flex;position:fixed;flex
 #ordenAppCatalog{border-top:1px solid #e9edf1;padding:10px 5px 2px;font-weight:600;text-align:left;color:#225b9d}
 #ordenAppPinStatus:not(:empty),.orden-app-empty{font-size:12px;color:#6b7280;margin:0}
 body.orden-menu-v2 #navScroll :is(#posNav,#restaurantNav,#storageNav,[data-group="Personal"]){display:none!important}
-body.orden-menu-v2[data-orden-menu-app="pos"] #ordenMenuPos,body.orden-menu-v2[data-orden-menu-app="almacenamiento"] #ordenMenuStorage{display:block}
-body.orden-menu-v2[data-orden-menu-app="pos"] #navScroll,body.orden-menu-v2[data-orden-menu-app="almacenamiento"] #navScroll{display:none!important}
-body.orden-menu-v2 #ordenMenuPos .navgroup,body.orden-menu-v2 #ordenMenuStorage .navgroup{margin:3px 0}
+body[data-orden-menu-app="pos"] #ordenMenuPos,body.orden-menu-v2[data-orden-menu-app="almacenamiento"] #ordenMenuStorage{display:block}
+body[data-orden-menu-app="pos"] #navScroll,body.orden-menu-v2[data-orden-menu-app="almacenamiento"] #navScroll{display:none!important}
+#ordenMenuPos .navgroup,body.orden-menu-v2 #ordenMenuStorage .navgroup{margin:3px 0}
+#ordenMenuPos .navgroup>button:not(.navdirect){min-height:40px}
+#ordenMenuPos .navgroup>button:not(.navdirect).on{color:#e5f3eb}
+#ordenMenuPos .navgroup .navdirect.on{--nav-accent:#84c4a6}
+#ordenMenuPos [data-pos-report][hidden]{display:none!important}
+body:not(.orden-menu-v2)[data-orden-menu-app="pos"] #ordenMenuPos .navgroup :is(summary,.navdirect){min-height:44px}
+#ordenMenuPos .navgroup>summary .navchev{margin-left:auto}
+
 /* Two adjacent surfaces form a single sidebar. No exterior gap or double rounding. */
 body.orden-menu-v2 .worknav{width:var(--orden-context-width);margin-left:0;padding:9px 6px;background:var(--orden-menu-surface);border-radius:0 14px 14px 0}
 body.orden-menu-v2 .worknav .navbrand{gap:6px;padding:5px 5px 9px;min-height:45px;justify-content:space-between;border-bottom:1px solid #2b2d31;margin-bottom:7px}
@@ -306,7 +318,19 @@ function patchMenuNavigation(s){
  swap('<aside class="worknav">',rail+'<aside class="worknav">');
  const routeButton=(route,name,d)=>'<div class="navgroup"><button type="button" class="navdirect" data-menu-route="'+route+'" title="'+name+'"><span class="navico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg></span><span class="navlabel">'+name+'</span></button></div>';
  const back=routeButton('inicio','Volver','M19 12H5m7-7-7 7 7 7');
- const pos='<div class="navscroll" id="ordenMenuPos">'+back+routeButton('pos','Punto de venta',APPS[1].icon)+routeButton('documentos','Listado de documentos','M5 3h10l4 4v14H5zM8 10h8M8 14h8')+routeButton('caja','Caja','M3 5h18v14H3zM3 9h18')+'</div>';
+ const sub=(route,name,extra='')=>'<button type="button" data-menu-route="pos/'+route+'" title="'+name+'" '+extra+'><span class="navsublabel">'+name+'</span></button>';
+ const group=(name,d,children)=>'<details class="navgroup"><summary><span class="navico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg></span><span class="navlabel">'+name+'</span><svg class="navchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>'+children+'</details>';
+ const pos='<div class="navscroll" id="ordenMenuPos">'+back
+  +routeButton('pos','Vender',APPS[1].icon)
+  +routeButton('pos/documentos','Documentos','M5 3h10l4 4v14H5zM8 10h8M8 14h8')
+  +routeButton('pos/cobranza','Cobros','M3 6h18v12H3zM8 12h8M12 9v6')
+  +routeButton('pos/nc','Devoluciones','M9 14l-5-5 5-5M4 9h11a5 5 0 0 1 0 10h-3')
+  +group('Movimientos','M7 7h14m-4-4 4 4-4 4M17 17H3m4-4-4 4 4 4',sub('ingresos','Ingresos')+sub('egresos','Egresos')+sub('movimientos','Todos los movimientos'))
+  +group('Caja','M3 5h18v14H3zM3 9h18',sub('caja','Caja actual')+sub('caja-historial','Historial de cajas'))
+  +routeButton('pos/clientes','Clientes','M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8M20 21v-2a4 4 0 0 0-3-4')
+  +group('Inventario','M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10','<button type="button" data-pos-stock title="Consultar productos y stock"><span class="navsublabel">Consultar productos</span></button>'+sub('transferencias-lista','Transferencias')+sub('ajustes-lista','Ajustes de stock')+sub('kardex','Kardex'))
+  +group('Reportes','M3 3v18h18M7 16v-5M12 16V7M17 16v-8',sub('reporte-ventas','Ventas del turno')+sub('analisis-ventas','Análisis de ventas','data-pos-report hidden'))
+  +'</div>';
  const storage='<div class="navscroll" id="ordenMenuStorage">'+back+routeButton('almacenamiento','Almacenamiento',APPS[4].icon)+routeButton('descarga-masiva','Descarga masiva','M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5')+'</div>';
  swap('<div class="navscroll" id="navScroll">',pos+storage+'<div class="navscroll" id="navScroll">');
  // Last stylesheet: scoped overrides must win over the legacy tablet/desktop and POS drawer selectors.
@@ -321,6 +345,44 @@ function patchMenuNavigation(s){
  views['config-apps']=page.replace('</main>',prefPanel+'</main>').replace('</body>',settingsScript+'</body>');
  s=s.replace(line,()=> 'const views='+JSON.stringify(views).replace(/</g,'\\u003c')+';');
  const init='('+menuController.toString()+')({apps:'+JSON.stringify(APPS)+',menuKey:'+JSON.stringify(MENU_KEY)+',pinKey:'+JSON.stringify(PIN_KEY)+',maxPins:'+MAX_PINS+',initialPins:'+JSON.stringify(defaultPins)+',appForRoute:('+appForRoute.toString()+'),normalizePins:('+normalizePins.toString()+')});';
+ // POS aliases keep the shared canonical routes and iframe state, including callbacks comparing currentRoute.
+ const posTargets={documentos:'documentos',cobranza:'cobranza',nc:'nc',ingresos:'ingresos',egresos:'movimientos',movimientos:'movimientos',caja:'caja','caja-historial':'caja',clientes:'clientes','transferencias-lista':'transferencias-lista','transferencias-crear':'transferencias-crear','ajustes-lista':'ajustes-lista','ajustes-crear':'ajustes-crear',kardex:'kardex','reporte-ventas':'caja','analisis-ventas':'analisis-ventas','guias-crear':'guias-crear','guias-lista':'guias-lista'};
+ const workspace=`const posTargets=${JSON.stringify(posTargets)};let posWorkspace=false,posSection='';
+ function posValid(key){return key==='pos'||(typeof key==='string'&&key.startsWith('pos/')&&Object.hasOwn(posTargets,key.slice(4)))}
+ function posMenuRoute(){if(!posWorkspace||!posSection)return 'pos';let section=posSection;if(section==='transferencias-crear')section='transferencias-lista';if(section==='ajustes-crear')section='ajustes-lista';if(section==='guias-crear'||section==='guias-lista')section='documentos';return 'pos/'+section}
+ function posExit(){posWorkspace=false;posSection=''}
+ function posResolve(key){
+  if(key==='pos'){posWorkspace=true;posSection='';return key}
+  if(posValid(key)){posWorkspace=true;posSection=key.slice(4);return posTargets[posSection]}
+  if(restoringRoute||!posWorkspace||!Object.hasOwn(posTargets,key)){posExit();return key}
+  if(posTargets[posSection]!==key)posSection=key;
+  return key
+ }
+ function posCashStatus(){const f=frames.caja;if(f?.dataset.ready!=='1')return 'Caja demo · Consultar';try{const w=f.contentDocument,status=w.getElementById('status')?.textContent?.trim();return status==='Abierta'?'Caja demo · Abierta':status==='Cerrada'?'Caja demo · Cerrada':'Caja demo · Consultar'}catch{return 'Caja demo · Consultar'}}
+ function posCashRefresh(){try{frames.venta?.contentWindow.OrdenPOSCashState?.(posCashStatus())}catch{}}
+ function posEnsureCash(){
+  let f=frames.caja;
+  if(!f){f=document.createElement('iframe');f.title='caja';f.hidden=true;frames.caja=f;f.addEventListener('load',()=>{f.dataset.ready='1';try{f.contentDocument.addEventListener('pointerdown',stopPeek)}catch{}});f.srcdoc=ordenDockFrameHtml('caja');document.getElementById('views').append(f)}
+  onReady(f,()=>{if(!f.posCashObserver){const status=f.contentDocument.getElementById('status');if(status){f.posCashObserver=new MutationObserver(posCashRefresh);f.posCashObserver.observe(status,{childList:true,characterData:true,subtree:true})}
+    f.contentDocument.addEventListener('click',e=>{const tab=e.target.closest('[data-page]');if(!tab||!posWorkspace||currentRoute!=='caja')return;const next=tab.dataset.page==='history'?'caja-historial':'caja';if(posSection!==next){posSection=next;syncRouteURL('caja');window.OrdenMenuNavigation?.onRoute('caja')}})
+   }posCashRefresh()})
+ }
+ window.OrdenPOSWorkspace={active:()=>posWorkspace,valid:posValid,menuRoute:posMenuRoute,exit:posExit,cashStatus:posCashStatus};
+ `;
+ swap('let restoringRoute=false;', 'let restoringRoute=false;'+workspace);
+ swap("return Object.hasOwn(routeMeta,key)?key:", "return (Object.hasOwn(routeMeta,key)||posValid(key))?key:");
+ swap("function routeURL(key){return '#/'+(", "function routeURL(key){if(posWorkspace&&posTargets[posSection]===key)return '#/pos/'+posSection;return '#/'+(");
+ swap("if(routeFromURL()!==currentRoute)restoreRoute()", "if(routeURL(currentRoute)!==location.hash)restoreRoute()");
+ swap("window.addEventListener('hashchange',restoreRoute);", "window.addEventListener('hashchange',()=>{if(routeURL(currentRoute)!==location.hash)restoreRoute()});");
+ swap("function show(key){key=window.OrdenKitchen?.route(key)||key;", "function show(key){key=window.OrdenKitchen?.route(key)||key;key=posResolve(key);if(posWorkspace&&!window.OrdenPOS?.enabled()){posExit();key='marketplace'}");
+ swap("const actual=frameKey(key);if(!views[actual])return;", "if(posWorkspace&&!Object.hasOwn(posTargets,key)&&key!=='pos')posExit();const actual=frameKey(key);if(!views[actual])return;");
+ swap("let m=routeMeta[key]||['Orden',key,''];syncNavGroup(m[0]);", "let m=routeMeta[key]||['Orden',key,''];if(posWorkspace&&key!=='pos')m=['Punto de venta',posSection==='egresos'?'Egresos':posSection==='caja-historial'?'Historial de cajas':posSection==='reporte-ventas'?'Ventas del turno':m[1],m[2]];syncNavGroup(m[0]);");
+ swap("if(actual==='movimientos')f.contentWindow.OrdenMovementView(key);", "if(actual==='movimientos'){const ok=f.contentWindow.OrdenMovementView(key);if(ok&&posWorkspace&&posSection==='egresos')f.contentWindow.setFilter('out')}if(actual==='caja'&&posWorkspace){f.contentWindow.switchPage(posSection==='caja-historial'?'history':'current');if(posSection==='reporte-ventas')f.contentWindow.showSales()}");
+ swap("syncFrameTitle(f,actual);f.contentWindow.dispatchEvent", "syncFrameTitle(f,actual);if(posWorkspace&&(key==='pos'||actual==='caja'))posEnsureCash();f.contentWindow.dispatchEvent");
+ swap("if(!enabled()&&currentRoute==='pos')show('marketplace')","if(!enabled()&&(currentRoute==='pos'||window.OrdenPOSWorkspace?.active()))show('marketplace')");
+ // Keep drawer behavior for contextual POS pages in every menu version.
+ swap("document.body.classList.toggle('orden-pos-route',['pos','restaurante-pos','restaurante-mesas','restaurante-pedido-editar'].includes(key));if(['pos','restaurante-pos','restaurante-mesas','restaurante-pedido-editar'].includes(key))", "document.body.classList.toggle('orden-pos-route',posWorkspace||['pos','restaurante-pos','restaurante-mesas','restaurante-pedido-editar'].includes(key));if(posWorkspace||['pos','restaurante-pos','restaurante-mesas','restaurante-pedido-editar'].includes(key))");
+ // Respect the existing report entitlement and retain the actual POS origin when entering shared views.
  // Hooks only: all navigation still passes through show() and the existing focus/drawer logic.
  swap('window.OrdenSyncMobileDock?.();let f=frames[actual];','window.OrdenSyncMobileDock?.();window.OrdenMenuNavigation?.onRoute(key);let f=frames[actual];');
  swap('restoreRoute();</script>','restoreRoute();</script><script id="ordenMenuNavigationInit">'+init+'window.OrdenMenuNavigation.onRoute(currentRoute);</script>');

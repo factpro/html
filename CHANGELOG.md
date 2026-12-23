@@ -1,5 +1,9 @@
 # Historial de versiones — Orden HTML
 
+## V72.63 — 2026-12-23
+
+- POS retail: menú operativo propio en V1/V2/V3, rutas contextuales a vistas existentes (ventas, documentos, cobros, NC, movimientos, caja, clientes, inventario/reportes); selector original de precios y acceso al estado demo de Caja. No se crea otro formulario, libro ni motor de precios/turnos. Conserva dos paneles, pestañas, navegación de Gestión y Restaurante. Build y 14 suites aprobadas; validación visual pendiente.
+
 ## V72.62 — 2026-12-23
 
 - Inicio móvil: período Hoy convertido en selector directo con icono de calendario, usando el input original y sus tres períodos; no duplicar controles. Captura histórica conserva fecha y bloqueo. Otros filtros y diseño intactos. Build y 14 suites aprobadas; revisión visual móvil pendiente.

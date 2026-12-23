@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-23
 Versión de partida verificada: V62
-Versión actual del build: V72.62
+Versión actual del build: V72.63
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.62: 693596ad316d10d58ce0a5649e50fbd582c1cb82 (V72.61). Consultar main para el último commit.
+Base verificada para V72.63: ead23fee96b754b7d691cdf8855a88e146749727 (V72.62). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -326,3 +326,11 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 
 - En lugar de «Hoy» como título estático, colocar el select nativo original de período en esa misma fila, con icono de calendario, borde neutro y tamaño táctil. Hoy por defecto; Últimos 7 días y Este mes seleccionables. Filtros del saludo mantiene local, moneda y fuente; el período se controla en un único lugar, sin duplicar inputs. La selección recalcula con el controlador anterior. Captura histórica muestra su fecha correcta y continúa bloqueada.
 - El prototipo solo dispone de tres períodos predefinidos: no agregar calendario de fechas arbitrarias ni inventar registros diarios. Mantener carrusel y colores, accesos directos, fondo negro, fuente Demo y escritorio/tablet sin cambios. Build y 14 suites aprobadas, verificación móvil física pendiente.
+
+
+## Punto de venta — menú operativo V72.63
+
+- Menú propio y ocultable en V1/V2/V3, conservando el diseño, el POS de dos paneles, las pestañas, el catálogo y el flujo de cobro. Vender, Documentos, Cobros, Devoluciones, Movimientos (Ingresos/Egresos/Todos), Caja (actual/historial), Clientes, Inventario (consulta de productos mediante el panel de stock, transferencias, ajustes, Kardex) y Reportes (ventas del turno demo y análisis solo si está habilitado).
+- Las URLs `/#/pos/<sección>` resuelven a las vistas/marcos canónicos de Gestión y mantienen el contexto del POS. Ingresos y Egresos reutilizan Movimientos; devolución llama a NC, Caja actual/historial al mismo marco. No crear duplicados de datos, formularios ni libro de caja. V1 conserva Volver; en V2/V3 Gestión permite salir del espacio. Desactivar POS protege también las subrutas. Restaurante y demás aplicaciones conservan sus accesos.
+- Se traslada el selector original de lista de precios al panel de venta retail, sin inventar precios mayoristas ni modificar cálculos. Botón de estado del turno de Caja reutiliza la sesión de demostración y abre su vista; no vincula aún los movimientos a turnos reales, no bloquea ventas ni representa integración bancaria. Consulta de stock usa el panel ya existente, no un maestro CRUD de productos nuevo.
+- Build y 14 suites automatizadas correctos: navegación canónica y contextual, historial/guardas, selección de vistas y reutilización del selector sin duplicarlo. Revisión visual y funcional en tamaños reales pendiente: no hay binario Chromium local.
