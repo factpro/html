@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-23
 Versión de partida verificada: V62
-Versión actual del build: V72.52
+Versión actual del build: V72.53
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.52: 24f28964901723514e686a1c095847d824956f9d (V72.51). Consultar main para el último commit.
+Base verificada para V72.53: 414d6f4592bc4e48a05e716ddaa93794bff880ef (V72.52). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -264,3 +264,8 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Pagos > General / Planillas / Honorarios (RH). General abre por defecto; Planillas conserva el listado y botones, sin simulador permanente. Nueva planilla y Preparar pago desde Remuneraciones abren el cálculo preliminar existente con selección de período, trabajador y fuente; volver o generar retorna al listado. No crear un motor ni un módulo de egresos nuevos.
 - Gerencia: separar costo registrado, estimación operativa no sumable, saldo de obligaciones del período a la fecha de consulta, saldo acumulado y egresos efectivos del mes (por fecha de movimiento, sin duplicar lotes). Desglosar aportes patronales y AFP/ONP/quinta como retenciones, honorarios y beneficios. Mantener reportes y catálogo de cuentas existentes; no convertir el neto pagado en costo. Clasificación contable, provisiones integrales, retenciones RH a entidad y conciliación pendientes; no presentar el prototipo como contabilidad certificada.
 - Espacios, dimensiones y responsive común de modales Personal, incluyendo RH. Pruebas automáticas de escenarios financieros (cruce de meses, lote, reversión, retención y empresa) y UI, sin cambios de tasas o fórmulas.
+
+### V72.53 — Nuevo registro de planilla en modal
+
+- Pagos > Planillas > + Planilla y Preparar pago desde Remuneraciones abren el diálogo nativo compartido (amplio y responsive), con listado de fondo, selección de trabajador/todos, período y fuente, validaciones y resumen preliminar. El footer contiene Cancelar y Generar borrador. Al volver de formularios auxiliares se conserva la preparación; Cerrar/Escape cancela sin crear obligación. Generar usa el flujo original y reemplaza el modal con el detalle del borrador. Se mantiene el motor, Egresos, reportes y Honorarios sin cambios.
+- Pruebas de ruta, cancelación, selección, retorno y generación en almacenamiento de prueba; CSS de una columna en móvil y cuerpo desplazable del diálogo compartido. Validación física de iPad pendiente.

@@ -266,3 +266,22 @@ button.p-m-cell:hover{transform:none;box-shadow:0 0 0 2px #b8cdfb}
 .p-payment-tabs .seg{overflow-x:auto}
 @media(max-width:850px){.p-pay-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.p-pay-overview-grid{grid-template-columns:1fr}}
 @media(max-width:450px){.p-pay-kpis .p-stat{padding:10px}.p-pay-kpis .p-stat b{font-size:18px}.p-pay-kpis .p-stat small{font-size:11px}}
+
+/* V72.53 — new planilla uses the common wide dialog, with a fixed action footer. */
+@media screen {
+ dialog#modal .p-run-inputs{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.8fr);gap:14px 18px;margin-bottom:14px}
+ dialog#modal .p-run-field{display:flex;flex-direction:column;gap:7px;min-width:0}
+ dialog#modal .p-run-field label{font-weight:600;font-size:12px;color:#475569}
+ dialog#modal .p-run-field>select,dialog#modal .p-run-field input{width:100%;min-width:0;min-height:42px}
+ dialog#modal .p-run-field .p-monthcontrols{width:100%;display:flex;gap:5px;min-width:0}
+ dialog#modal .p-run-field .p-monthcontrols input{flex:1;min-width:0}
+ dialog#modal .p-run-field .p-monthcontrols button{flex:none;min-height:42px}
+ dialog#modal .p-run-validation{margin-bottom:14px}
+ dialog#modal .p-run-validation .p-top{flex-wrap:wrap}
+ dialog#modal .p-run-validation .p-actions{flex-wrap:wrap}
+ dialog#modal .p-run-layout{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:14px}
+ dialog#modal .p-run-layout>.p-card{min-width:0}
+ dialog#modal .p-run-layout .p-scroll{max-width:100%;overflow:auto}
+ @media(max-width:900px){dialog#modal .p-run-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}dialog#modal .p-run-layout{grid-template-columns:1fr}}
+ @media(max-width:620px){dialog#modal .p-run-inputs{grid-template-columns:1fr;gap:12px}}
+}

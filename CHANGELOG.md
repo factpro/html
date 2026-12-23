@@ -1,5 +1,10 @@
 # Historial de versiones — Orden HTML
 
+## V72.53 — 2026-12-23
+
+- Personal > Pagos > Planillas: + Planilla abre un modal amplio como Honorarios, con selección de período/trabajador/fuente, validaciones, resumen y footer Cancelar / Generar borrador. Mantiene listado detrás, entrada desde Remuneraciones y retorno desde formularios auxiliares; usa el motor y detalle existentes. Cerrar/Escape no crea planilla.
+- Build y 13 suites de pruebas; se verifica la ruta, la selección, el retorno y la generación con datos de prueba. No cambia ninguna regla financiera ni se agrega otro módulo.
+
 ## V72.52 — 2026-12-23
 
 - Personal > Pagos: General con mes de análisis, costo registrado, estimación separada, obligaciones y egresos efectivos; desglose de salud, aportes, retenciones AFP/ONP, beneficios y honorarios. Planillas presenta listado sin cálculo preliminar permanente; Nueva planilla y Preparar pago reutilizan el cálculo existente. Más separación y adaptación en formularios compartidos, incluido RH.

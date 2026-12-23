@@ -120,7 +120,8 @@ function pmAlertRows(lines,m,source,runId=''){
  return lines.map(l=>{const e=emp(l.employee),x=l.calc?.motor;if(!x)return '<div>Recalcula el borrador con el motor vigente.</div>';if(!x.issues.length&&!x.warnings.length)return '';const a="'"+esc(l.employee)+"','"+m+"'";let actions='';if(x.issues.some(t=>/AFP|pensionario|salud|SIS/.test(t)))actions+='<button onclick="editEmployee(\''+esc(l.employee)+'\')">Editar ficha</button>';if(x.issues.some(t=>/marcaciones/.test(t)))actions+='<button onclick="pmReviewAttendance('+a+')">Revisar asistencia</button>';if(x.issues.some(t=>/parámetros|AFP:/.test(t)))actions+='<button onclick="pmParameters(\''+m+'\')">Tablas legales</button>';if(pmDemoChanges(e,m,source))actions+='<button class="primary" onclick="pmFixDemo('+a+',\''+esc(runId)+'\')">Preparar ejemplo</button>';return '<div style="margin:7px 0"><b>'+esc(l.name)+'</b> · '+esc([...x.issues,...x.warnings].join('; '))+(actions?'<div class="p-actions" style="margin-top:6px">'+actions+'</div>':'')+'</div>'}).join('');
 }
 const pmPrevPreview=pPreviewBox;
-pPreviewBox=function(){const h=pmPrevPreview(),ls=pRunCandidates(),alerts=pmAlertRows(ls,pMonth,pSource);let q=PM.params(pMonth,state.payParameters||{});return '<div class="p-card" style="margin-bottom:10px"><div class="p-top"><div><h2>Parámetros y validaciones · '+esc(pMonth)+'</h2><p>RMV '+(q.rmv?money(q.rmv):'Por verificar')+' · UIT '+(q.uit?money(q.uit):'Por confirmar')+'</p></div><div class="p-actions"><button onclick="pmNoveltyForm()">Novedades</button><button onclick="pmParameters()">Tablas legales</button><button onclick="go(\'rrhh-formulas\')">Fórmulas</button></div></div>'+(alerts?'<div class="p-note">'+alerts+'</div>':'')+'</div>'+h};
+pPreviewBox=function(ls=pRunCandidates()){const alerts=pmAlertRows(ls,pMonth,pSource);let q=PM.params(pMonth,state.payParameters||{});const validation='<div class="p-card p-run-validation"><div class="p-top"><div><h2>Parámetros y validaciones</h2><p>RMV '+(q.rmv?money(q.rmv):'Por verificar')+' · UIT '+(q.uit?money(q.uit):'Por confirmar')+'</p></div><div class="p-actions"><button onclick="pmNoveltyForm()">Novedades</button><button onclick="pmParameters()">Tablas legales</button><button onclick="go(\'rrhh-formulas\')">Fórmulas</button></div></div>'+(alerts?'<div class="p-note">'+alerts+'</div>':'')+'</div>';return pmPrevPreview(ls,validation)};
+
 // One editor, one motor. Monthly overrides are explicit and never alter approved snapshots or the worker master.
 const pmInputFields=[['pension','Sistema pensionario',['Por definir','ONP','AFP','No aplica']],['afp','AFP',[['','Seleccionar AFP'],'Habitat','Integra','Prima','Profuturo']],['afpMode','Tipo de comisión',[['','Seleccionar modalidad'],'Flujo','Saldo']],['health','Salud',['Por definir','EsSalud','EPS','SIS']],['family','Asignación familiar acreditada',['NO','SI']],['familySpecial','Derecho especial conservado',['NO','SI']],['night','Jornada íntegramente nocturna',['NO','SI']]];
 const pmInputMoney=[['fixed','Otros remunerativos fijos (S/mes)'],['sis','Cuota SIS confirmada'],['life','Costo Vida Ley'],['sctr','Costo SCTR']];
@@ -341,10 +342,26 @@ function pHonorVoid(id){state=api.read();let h=pHonorRecords().find(a=>a.id===id
 function pHonorVoidSave(id){const reason=String(fv().note||'').trim();state=api.read();let h=pHonorRecords().find(a=>a.id===id);if(!reason||!h||h.status==='Anulado'||pCashSum('honorarios',id,h.provider)>0)return err('Indica el motivo y revisa los pagos vinculados.');h.status='Anulado';h.voidReason=reason;persist();closeModal();render();toast('Recibo anulado.')}
 function pHonorPayForm(id){state=api.read();let h=pHonorRecords().find(a=>a.id===id),balance=h&&PR.honorBalance(pLedger(),pCo(),h);if(!h||h.status==='Anulado'||balance<=0)return;modal('Pagar honorarios · '+h.receipt,'<form id="form" onsubmit="event.preventDefault();pHonorPay(\''+id+'\')">'+pKv('Prestador',esc(h.name))+pKv('Saldo pendiente',money(balance))+'<div class="fields">'+field('Importe a pagar (S/)','amount',balance,'number','w12','required min="0.01" step="0.01" max="'+balance+'"')+'</div><div id="error" class="error"></div></form>','<button onclick="pHonorDetail(\''+id+'\')">Volver</button><button class="primary" type="submit" form="form">Continuar a egreso</button>')}
 function pHonorPay(id){let v=fv();state=api.read();let h=pHonorRecords().find(a=>a.id===id),amount=round(v.amount);if(!h||h.status==='Anulado'||!(amount>0)||amount>PR.honorBalance(pLedger(),pCo(),h))return err('Importe fuera del saldo pendiente.');pOpenCash('out',[pLink('honorarios',h.id,h.provider,amount,'Honorarios · '+h.name,h.receipt,h.service)],()=>pHonorDetail(id))}
+// V72.53 — use the common dialog, keep the list mounted, and return from auxiliary forms.
+function pOpenPrepareRun(){
+ const lines=pRunCandidates(),blocked=!lines.length||lines.some(l=>net(l)<0);
+ modal('Nueva planilla',pPreviewBox(lines),'<button onclick="closeModal()">Cancelar</button><button class="primary" onclick="pGenerateRun()" '+(blocked?'disabled':'')+'>Generar borrador</button>',true);
+ $('modal').classList.add('p-run-prepare');pLayoutModal();
+}
+const pCloseBeforePrepare=closeModal,pGoBeforePrepare=go;
+closeModal=function(){
+ if(pPrepareRun&&pPaymentTab==='planillas'){
+  if($('mt').textContent==='Nueva planilla'){pPrepareRun=false;return pCloseBeforePrepare();}
+  state=api.read();pOpenPrepareRun();return;
+ }
+ return pCloseBeforePrepare();
+};
+$('modal').addEventListener('cancel',ev=>{if(pPrepareRun&&pPaymentTab==='planillas'){ev.preventDefault();closeModal()}});
+go=function(route){if(pPrepareRun){pPrepareRun=false;if($('modal').open)pCloseBeforePrepare()}pGoBeforePrepare(route)};
 payroll=function(){
  if(pPaymentTab==='resumen')pPaymentOverview();
  else if(pPaymentTab==='honorarios')pHonorPage();
- else if(pPrepareRun){app.innerHTML='<div class="p-card p-top"><h2>Preparar nueva planilla</h2><button onclick="pPrepareRun=false;render()">Volver al listado</button></div>'+pPreviewBox();}
  else {pmRefreshDrafts();pSyncCash();originalPayrollList();}
  app.insertAdjacentHTML('afterbegin',pPaymentTabs());
+ if(pPaymentTab==='planillas'&&pPrepareRun)pOpenPrepareRun();
 };
