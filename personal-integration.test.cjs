@@ -119,3 +119,26 @@ assert.equal(g.receiptRetention,160);assert.equal(g.drafts,1);
 assert.equal(R.paymentOverview(st,led,c,'2027-01').cashOut,135);
 assert.equal(R.paymentOverview(st,led,c,'2027-01').costTotal,0);
 console.log('V72.52 General: costos, AFP/ONP, salud, RH, saldos, fecha efectiva, lote único, anulación y empresa correctos.');
+
+// V72.56: inverse pending-payment search comes from approved obligations, not a second ledger.
+const searchState={...st,honorarios:st.honorarios.map((h,i)=>({...h,receipt:'E001-'+(100+i),due:h.due<h.date?h.date:h.due}))};
+const candidates=R.paymentCandidates(searchState,led,c,'out');
+assert.ok(!candidates.some(x=>x.id==='draft'||x.id==='void'||x.id==='h2'||x.id==='h3'));
+assert.equal(candidates.find(x=>x.kind==='payroll'&&x.employee==='b').cents,40000);
+assert.equal(candidates.find(x=>x.kind==='payroll'&&x.employee==='c').period,'2026-11');
+assert.equal(candidates.find(x=>x.kind==='honorarios'&&x.id==='h1').cents,184000);
+assert.equal(candidates.find(x=>x.kind==='authority'&&x.employee==='b'&&x.detail==='AFP Fondo').cents,7000);
+assert.equal(R.paymentDefaultConcept('payroll',['Gastos administrativos','Planilla','Otros egresos']),'Planilla');
+assert.equal(R.paymentDefaultConcept('honorarios',['Planilla','Otros egresos']),'');
+const candidate=candidates.find(x=>x.kind==='payroll'&&x.employee==='b');
+assert.equal(R.validate(searchState,led,c,[{...candidate,cents:10000,catalogConcept:'Planilla'}],'out','2026-12-23'),10000);
+const after={movements:[...led.movements,{id:'partial-new',type:'out',hrCompany:c,status:'active',hrLinks:[{...candidate,cents:10000,catalogConcept:'Planilla'}]}]};
+assert.equal(R.paymentCandidates(searchState,after,c).find(x=>x.key===candidate.key).cents,30000);
+after.movements.at(-1).status='void';
+assert.equal(R.paymentCandidates(searchState,after,c).find(x=>x.key===candidate.key).cents,40000);
+assert.equal(R.paymentCandidates(searchState,after,999).find(x=>x.key===candidate.key).cents,50000);
+assert.match(v.movimientos,/personalPaySection/);assert.match(v.movimientos,/personalPayPeriod/);assert.match(v.movimientos,/personalPayConcept/);
+assert.match(v.movimientos,/personal-modal-only\.account-modal-only.*#personalMode/);
+assert.match(v.movimientos,/registrationType:'personal'/);
+assert.match(v.movimientos,/m\.hrLinks\|\|\[\].*catalogConcept/);
+console.log('V72.56: búsqueda inversa, períodos, pendientes, RH/Planilla, concepto existente, pago parcial, anulación y empresa verificados.');

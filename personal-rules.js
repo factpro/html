@@ -93,6 +93,25 @@
   const outstanding=money(obligations.reduce((a,x)=>a+x.balance,0)),legacy=money(lines.reduce((a,x)=>a+legacyPaid(x.line),0));
   return {month,costTotal:money(base.wageCost+base.benefitCost+base.honorCost),costRows,obligations,outstanding,allOutstanding:money(base.due.reduce((a,x)=>a+x.balance,0)),cashOut:base.outgoing,cashIn:base.incoming,movements,legacy,receiptRetention:money(receipts.reduce((a,h)=>a+h.retained,0)),drafts:(s.runs||[]).filter(r=>r.month===month&&r.status==='Borrador').length};
  }
+ // Inverse access from Egresos: derive candidates only from eligible source obligations and the existing ledger.
+ const paymentKey=x=>JSON.stringify([x.kind,x.id,x.employee]);
+ function paymentCandidates(s,ledger,c,type='out'){
+  const result=[],person=id=>{const e=(s.employees||[]).find(a=>a.id===id);return e?[e.first,e.last].filter(Boolean).join(' ')||id:id};
+  const add=(x,balance)=>{let cents=cent(balance);if(Number.isSafeInteger(cents)&&cents>0)result.push({...x,searchDoc:(s.employees||[]).find(a=>a.id===x.employee)?.doc||x.employee,cents,key:paymentKey(x)})};
+  if(type==='out'){
+   for(const r of (s.runs||[]).filter(r=>['Aprobada','Pagada','Pago parcial'].includes(r.status)))for(const l of r.lines||[]){const name=l.name||person(l.employee);add({kind:'payroll',id:r.id,employee:l.employee,recipient:name,label:'Planilla · '+name,ref:'PL '+r.month,period:r.month,detail:'Neto de planilla',group:'payroll',category:'Planilla'},lineNet(l)-paid(ledger,c,r,l))}
+   for(const h of (s.honorarios||[]).filter(h=>h.status!=='Anulado')){try{honorValidate(s,h)}catch{continue}add({kind:'honorarios',id:h.id,employee:h.provider,recipient:h.name,label:'Honorarios · '+h.name,ref:h.receipt,period:h.date.slice(0,7),detail:h.service||'',group:'honorarios',category:'Honorarios (RH)'},honorBalance(ledger,c,h))}
+   for(const a of authorityRows(s,ledger,c)){add({kind:'authority',id:a.id,employee:a.employee,recipient:a.name||person(a.employee),label:a.label+' · '+(a.name||person(a.employee)),ref:a.month,period:a.month,detail:a.label,group:'authority:'+a.label,category:'Aportes y retenciones'},a.balance)}
+   for(const b of (s.benefits||[]).filter(b=>b.rule&&['Aprobado','Pago parcial','Pagado'].includes(b.status))){const name=person(b.employee);add({kind:'benefit',id:b.id,employee:b.employee,recipient:name,label:b.type+' · '+name,ref:b.type+' '+(b.period||b.date),period:(b.date||'').slice(0,7),detail:b.type,group:'benefit:'+b.type,category:'Beneficios'},b.amount-totalEntries(ledger,c,'benefit',b.id))}
+  }
+  // Disbursements/recoveries can continue from their original source, not from payroll search.
+  for(const l of (s.loans||[]).filter(l=>l.status!=='Cancelado')){
+   const name=person(l.employee),kind=type==='in'?'recovery':'disbursement',funded=loanFunded(s,ledger,c,l);
+   if(type==='in'?funded:l.rule&&!funded)add({kind,id:l.id,employee:l.employee,recipient:name,label:(type==='in'?'Devolución ':'')+l.type+' · '+name,ref:'PR '+l.id.slice(0,8),period:(l.date||'').slice(0,7),detail:l.type,group:kind+':'+l.id,category:l.type,sourceOnly:true},type==='in'?loanBalance(s,ledger,c,l):l.amount)
+  }
+  return result.sort((a,b)=>b.period.localeCompare(a.period)||a.recipient.localeCompare(b.recipient));
+ }
+ function paymentDefaultConcept(kind,catalog){const wanted=kind==='payroll'?['Sueldo','Sueldos','Remuneraciones','Planilla']:kind==='honorarios'?['Honorarios','Honorarios (RH)']:[];return wanted.map(n=>catalog.find(x=>String(x).toLowerCase()===n.toLowerCase())).find(Boolean)||''}
  function validate(s,ledger,c,links,type,date){
   if(!Array.isArray(links)||!links.length||!date||!['in','out'].includes(type))throw Error('Movimiento incompleto.');
   const keys=new Set();let total=0;
@@ -110,5 +129,5 @@
   }return total
  }
  function canVoid(s,m){for(const x of m.hrLinks||[]){if(x.kind==='disbursement'&&loanApplied(s,x.id)>0)return false;}return true}
- return {R,cent,money,leaves,approved,days,shift,endMonth,intersect,benefit,vacationEstimate,vacationTrunca,indemnification,fifthAnnual,entries,totalEntries,lineNet,legacyPaid,paid,loanApplied,loanBalance,loanFunded,due,validate,canVoid,authorityRows,financeSummary,honorNet,honorPaid,honorBalance,honorStatus,honorReceiptKey,honorValidate,paymentOverview};
+ return {R,cent,money,leaves,approved,days,shift,endMonth,intersect,benefit,vacationEstimate,vacationTrunca,indemnification,fifthAnnual,entries,totalEntries,lineNet,legacyPaid,paid,loanApplied,loanBalance,loanFunded,due,validate,canVoid,authorityRows,financeSummary,paymentCandidates,paymentKey,paymentDefaultConcept,honorNet,honorPaid,honorBalance,honorStatus,honorReceiptKey,honorValidate,paymentOverview};
 });

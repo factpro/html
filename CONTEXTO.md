@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-23
 Versión de partida verificada: V62
-Versión actual del build: V72.55
+Versión actual del build: V72.56
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.55: a497e0a0be138000f6b0456688d8fed12505c4be (V72.54). Consultar main para el último commit.
+Base verificada para V72.56: 57b57db584123672885b73cb968b3e3039676cdf (V72.55). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -282,3 +282,11 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Al agregar una incidencia manual, no borrar los totales ni el detalle calculado mientras se introduce fecha, tipo, minutos o sustento. Vista preliminar distinta de guardar: una fecha pendiente no se aplica; una incidencia con fecha válida se calcula aun sin sustento y se marca provisional; una inválida se omite con alerta. El guardado sigue exigiendo fechas completas, sustento y validación estricta. Si un importe temporalmente vacío impide calcular, mantener el último resultado claramente señalado como desactualizado.
 - Valor día/hora de referencia y descuento estimado por fila, leídos del motor existente, no un campo editable ni una segunda fórmula. Vigencia salarial por fecha; total c108 aplica límites y redondeo conjunto. DSO continúa como ajuste separado revisado, no se automatiza en esta versión. No cambiar tasas ni importes de cálculo previos; conservar las fuentes Manual/Asistencia y el bloqueo de períodos aprobados.
 - Mejor distribución de fecha/tipo/minutos/descuento en el modal, sin columnas estrechas. Build, 13 suites y regresiones de importes, fecha vacía, sustento, inválidas y cambios de vigencia. iPad físico pendiente.
+
+
+### V72.56 — Pago al personal desde Egresos y Personal
+
+- Un único Nuevo egreso compartido. «Pago al personal» es un tipo de registro real en la primera sección, no Origen ni Pago de documentos. Desde Personal se selecciona la opción y se precargan obligaciones; desde Movimientos > Nuevo egreso se puede elegirla y buscar pendientes por tipo, período (incluye todos), trabajador/prestador, DNI/RUC, referencia. Se muestran solo obligaciones aprobadas de planilla, RH válidos no anulados, aportes/retenciones y beneficios aprobados con saldo. Adelantos/préstamos conservan su entrada específica. Una selección por familia y, en aportes/beneficios, mismo concepto; pagar total/parcial, excepto desembolso íntegro. Selección conserva los importes entre filtros, y el total usa el importe efectivamente ingresado.
+- Concepto del catálogo actual (concepts[out] en Movimientos): «Planilla» por defecto para sueldo; si no hay un concepto específico, se exige seleccionar entre los existentes (RH no tiene un concepto propio en el catálogo demo). Guardar el nombre elegido en movement.concept y hrLinks[].catalogConcept, conservando tipo original/obligación, período, beneficiario, monto y cuenta/caja separada. No se inventan códigos ni cuentas; aún no hay identificadores reales de clasificación ni mapeo por empresa/centro de costo. La búsqueda de egresos registrados incluye etiqueta, trabajador/prestador, período, referencia y tipo original. El detalle conserva asignaciones; reversión y reportes usan los mismos hrLinks/ledger, no duplicar devengo ni pago.
+- Modal compartido adaptado en Personal: ocultar contacto irrelevante, cantidades/precio/descuento genéricos; selección, saldo e importe a pagar en su propia tabla del mismo formulario. Corregir CSS de tipo seleccionado en overlay, alto acotado al visualViewport y pie/encabezado visibles con scroll interno. Mantener método, fecha, referencia bancaria, adjuntos y observaciones. Sin transferencia real.
+- Build y 13 suites, incluidos saldos, períodos, tipo, catálogo, anulación y empresa. Validación física iPad pendiente.

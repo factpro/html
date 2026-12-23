@@ -1,5 +1,9 @@
 # Historial de versiones — Orden HTML
 
+## V72.56 — 2026-12-23
+
+- Egresos: tipo «Pago al personal» en el modal compartido, precarga desde Personal y búsqueda inversa de obligaciones por tipo/período/trabajador/RH; saldo, selección e importe parcial. Concepto del catálogo existente (Planilla por defecto para sueldo), sin duplicar movimientos; clasificación y referencia en el mismo ledger. Corrección de selección en overlay y layout de tablet/móvil, encabezado y pie visibles. Pruebas de búsqueda, saldos, clasificación, anulación y ámbito de empresa; iPad físico pendiente.
+
 ## V72.55 — 2026-12-23
 
 - Personal: al añadir una incidencia, conservar cálculo y totales, mostrar valor día/hora y descuento por fecha; distinguir vista preliminar de guardado con sustento obligatorio. Fecha y minutos incompletos/incorrectos no se aplican sin aviso. Diseño adaptable con inputs separados. Motor conserva sus fórmulas y DSO como ajuste revisado. Build y 13 suites con regresiones específicas. iPad físico pendiente.
