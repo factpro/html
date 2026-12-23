@@ -1,7 +1,30 @@
 const fs=require('node:fs'),vm=require('node:vm');
+// Layout viewport and visual viewport can differ on iPadOS (browser bars, zoom, keyboard).
+function visibleRect(w){
+ const v=w.visualViewport,d=w.document.documentElement;
+ const width=Math.max(1,Math.min(w.innerWidth,d.clientWidth||w.innerWidth));
+ const height=Math.max(1,Math.min(w.innerHeight,d.clientHeight||w.innerHeight));
+ const left=Math.max(0,Math.min(width-1,v?.offsetLeft||0)),top=Math.max(0,Math.min(height-1,v?.offsetTop||0));
+ return {left,top,width:Math.max(1,Math.min(width-left,v?.width||width)),height:Math.max(1,Math.min(height-top,v?.height||height))};
+}
+function personalDialogBounds(local,outer,frame){
+ let left=local.left,top=local.top,right=left+local.width,bottom=top+local.height;
+ if(outer&&frame){
+  left=Math.max(left,outer.left-frame.left);top=Math.max(top,outer.top-frame.top);
+  right=Math.min(right,outer.left+outer.width-frame.left);bottom=Math.min(bottom,outer.top+outer.height-frame.top);
+ }
+ const w=Math.max(1,right-left),h=Math.max(1,bottom-top);
+ const gx=w<600?0:Math.min(12,Math.floor(w/4)),gy=w<600?0:Math.min(12,Math.floor(h/4));
+ const width=Math.min(1000,w-2*gx),height=Math.min(820,h-2*gy);
+ return {left:left+(w-width)/2,top:top+(h-height)/2,width,height};
+}
 module.exports=function(s){
  const rules=fs.readFileSync(__dirname+'/personal-rules.js','utf8');
- const host=rules+`
+ const host=rules+'\n'+visibleRect.toString()+`
+ let personalOverlayFrame=null;
+ function resizePersonalOverlay(){const f=personalOverlayFrame;if(!f)return;const r=visibleRect(window);for(const k of ['left','top','width','height']){const value=r[k]+'px';if(f.style[k]!==value)f.style[k]=value}}
+ function startPersonalOverlay(f){personalOverlayFrame=f;f.style.inset='auto';f.style.margin='0';resizePersonalOverlay()}
+ window.addEventListener('resize',resizePersonalOverlay);window.visualViewport?.addEventListener('resize',resizePersonalOverlay);window.visualViewport?.addEventListener('scroll',resizePersonalOverlay);
  window.OrdenHRFinance={
   read(){try{return JSON.parse(window.OrdenDemoStore.get('orden-funds-demo-v4')||'{}')}catch{return {}}},
   pending(type,company){if(company!==window.OrdenHR.company())throw Error('Cambió la empresa activa.');return PersonalRules.paymentCandidates(window.OrdenHR.read(),this.read(),company,type)},
@@ -18,10 +41,16 @@ module.exports=function(s){
  const branch="mode?f.contentWindow.OrdenOpenDashboardMovement(type,mode):f.contentWindow.OrdenOpenSelectedAccounts(type,items)";
  if(s.split(branch).length!==2)throw Error('Personal finanzas: ancla overlay');
  s=s.replace(branch,"mode==='personal'?f.contentWindow.OrdenOpenPersonalMovement(type,items):mode?f.contentWindow.OrdenOpenDashboardMovement(type,mode):f.contentWindow.OrdenOpenSelectedAccounts(type,items)");
+ // Fix the full-screen linked Personal iframe itself, not just its inner dialog.
+ const overlayStyle="f.style.cssText='position:fixed;inset:0;width:100vw;height:100dvh;z-index:99999;border:0;background:transparent;';f.hidden=false;";
+ if(s.split(overlayStyle).length!==2)throw Error('Personal finanzas: ancla tamaño overlay');
+ s=s.replace(overlayStyle,overlayStyle.replace('f.hidden=false;', "if(mode==='personal')startPersonalOverlay(f);f.hidden=false;"));
+ s=s.replace("accountOverlay=null;f.style.cssText=f.dataset.previousStyle", "accountOverlay=null;if(personalOverlayFrame===f)personalOverlayFrame=null;f.style.cssText=f.dataset.previousStyle");
+
  // On closing shared modal, notify Personal to refresh its payment detail (and refresh list).
  s=s.replace("if(saved)origin?.contentWindow.toast?.(currentRoute==='pagos'?'Egreso registrado. Saldo actualizado.':'Ingreso registrado. Saldo actualizado.')","if(currentRoute.startsWith('rrhh-'))origin?.contentWindow.pAfterMovement?.(saved);else if(saved)origin?.contentWindow.toast?.(currentRoute==='pagos'?'Egreso registrado. Saldo actualizado.':'Ingreso registrado. Saldo actualizado.')");
  const line=s.split('\n').find(x=>x.startsWith('const views=')),v=JSON.parse(line.slice(12,line.lastIndexOf('};')+1));let h=v.movimientos;
- const code=String.raw`
+ const code=visibleRect.toString()+'\n'+personalDialogBounds.toString()+String.raw`
  let personalPayContext=null;
  const personalSyncFunds=syncFunds;
  syncFunds=function(){personalSyncFunds();movements=movements.filter(m=>!m.hrLinks||m.hrCompany===parent.OrdenHR?.company());const raw=OrdenFunds.read();for(let m of movements)if(m.hrLinks){m.status=raw.movements.find(x=>x.id===m.id)?.status||'active';m.mode='personal'}renderList()};
@@ -102,7 +131,7 @@ module.exports=function(s){
   options($('personalPayPeriod'),[...new Set(personalPayContext.items.map(x=>x.period).filter(Boolean))].sort().reverse(),'Todos los períodos');
   $('personalPayKind').value='';$('personalPaySearch').value='';$('personalPayPeriod').value='';
   $('personalPayNote').textContent=locked?'Verifica los importes y el concepto. El pago actualizará el saldo de las obligaciones vinculadas.':'Selecciona obligaciones del mismo tipo y constancia de pago. Puedes pagar un importe parcial.';
-  personalConceptReset();personalRender();clearError();$('modalbody').scrollTop=0;personalLayout();
+  personalConceptReset();personalRender();clearError();$('modalbody').scrollTop=0;personalLayout();schedulePersonalLayout();
  }
  personMode.onclick=()=>{if(type!=='out'||personalPayContext)return;if(rows.length&&!confirm('¿Cambiar el tipo de registro? Se quitarán las líneas actuales.'))return;try{personalActivate(type)}catch(e){error(e.message)}};
  $('personalPayRows').addEventListener('change',e=>{
@@ -143,9 +172,20 @@ module.exports=function(s){
   }catch(e){error(e.message)}
  };
  modal.addEventListener('close',()=>{if(!personalPayContext)return;clearPersonalForm();$('save').disabled=false;});
- function personalLayout(){if(!personalPayContext||!modal.open)return;const height=Math.min(window.innerHeight,window.visualViewport?.height||window.innerHeight);if(height>0)modal.style.setProperty('--personal-modal-height',height+'px')}
- window.addEventListener('resize',personalLayout);window.visualViewport?.addEventListener('resize',personalLayout);
- const personalStyle=document.createElement('style');personalStyle.textContent='body #modal #personalMode[hidden]{display:none!important}body.personal-modal-only #modal[open]{position:fixed;inset:12px;margin:auto;width:min(1000px,calc(100% - 24px));height:min(820px,calc(var(--personal-modal-height,100dvh) - 24px));max-height:calc(var(--personal-modal-height,100dvh) - 24px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;animation:none}body.personal-modal-only #modal>.modalhead,body.personal-modal-only #modal>.modalfoot{min-width:0;position:relative}body.personal-modal-only #modal>.modalbody{min-height:0;overflow:auto;overscroll-behavior:contain}body.personal-modal-only.account-modal-only:not(.dashboard-modal-only) .modegrid .mode:not(#personalMode){display:none!important}body.personal-modal-only.account-modal-only .modegrid #personalMode{display:flex!important;cursor:default}body.personal-source-only .modegrid{grid-template-columns:1fr!important}body.personal-modal-only #personalPaySection{min-width:0}.personal-pay-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr);gap:12px}.personal-pay-filters .field,.personal-catalog{min-width:0}.personal-pay-filters input,.personal-pay-filters select,.personal-catalog select{width:100%;min-width:0;min-height:40px}.personal-pay-tools{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.personal-pay-scroll{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:9px}.personal-pay-table{width:100%;table-layout:fixed;border-collapse:collapse}.personal-pay-table th{position:sticky;top:0;background:#f7f8fa;color:#64748b;font-size:11px;padding:10px 6px;text-align:left;z-index:1}.personal-pay-table th:first-child{width:40px}.personal-pay-table th:nth-child(3),.personal-pay-table th:nth-child(4){width:25%}.personal-pay-table td{padding:9px 7px;border-top:1px solid #edf0f4;vertical-align:middle;overflow-wrap:anywhere}.personal-pay-table td small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.personal-pay-table input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--accent);margin:0}.personal-pay-table input[type=number]{width:100%;min-width:0;padding:8px;min-height:38px;text-align:right}.personal-pay-table input:disabled{opacity:.65}.personal-pay-balance{text-align:right;white-space:nowrap}.personal-pay-chosen{background:#f8fafc}.personal-pay-caption{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 0;color:var(--muted);font-size:12px}.personal-pay-caption strong{color:var(--ink)}.personal-catalog{margin-top:10px}.personal-source-only .personal-check-col{display:none}.personal-source-only .personal-pay-table th:nth-child(2){width:50%}@media(max-width:700px){.personal-pay-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.personal-pay-filters .field:last-child{grid-column:1/-1}.personal-pay-table th:nth-child(3),.personal-pay-table th:nth-child(4){width:27%}.personal-pay-table td{padding:8px 5px}}@media(max-width:599px){body.personal-modal-only #modal[open]{inset:0;width:100%;height:var(--personal-modal-height,100dvh);max-height:var(--personal-modal-height,100dvh);margin:0}.personal-pay-scroll{max-height:330px}.personal-pay-table,.personal-pay-table tbody{display:block}.personal-pay-table thead{display:none}.personal-pay-table tr{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(0,1fr);gap:8px;padding:10px;border-top:1px solid var(--line)}.personal-pay-table td{border:0;padding:0}.personal-pay-name{grid-column:2/-1}.personal-pay-balance{grid-column:2;text-align:left;white-space:normal}.personal-pay-amount{grid-column:3}.personal-pay-table td[data-label]:before{content:attr(data-label);display:block;color:var(--muted);font-size:11px;margin-bottom:4px}.personal-pay-table td.empty{grid-column:1/-1}.personal-source-only .personal-pay-table tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.personal-source-only .personal-pay-name{grid-column:1/-1}.personal-source-only .personal-pay-balance{grid-column:1}.personal-source-only .personal-pay-amount{grid-column:2}}';document.head.append(personalStyle);
+ function personalLayout(){
+  if(!personalPayContext||!modal.open)return;
+  let outer=null,frame=null;
+  try{if(window.frameElement){outer=visibleRect(parent);frame=window.frameElement.getBoundingClientRect()}}catch{}
+  const rect=personalDialogBounds(visibleRect(window),outer,frame);
+  for(const k of ['top','left','width','height'])modal.style.setProperty('--personal-modal-'+k,rect[k]+'px');
+  modal.scrollTop=0;
+ }
+ let personalLayoutRAF=0;
+ function schedulePersonalLayout(){if(!personalPayContext||!modal.open||personalLayoutRAF)return;personalLayoutRAF=requestAnimationFrame(()=>{personalLayoutRAF=0;personalLayout()})}
+ window.addEventListener('resize',schedulePersonalLayout);window.visualViewport?.addEventListener('resize',schedulePersonalLayout);window.visualViewport?.addEventListener('scroll',schedulePersonalLayout);
+ try{if(parent!==window){parent.addEventListener('resize',schedulePersonalLayout);parent.visualViewport?.addEventListener('resize',schedulePersonalLayout);parent.visualViewport?.addEventListener('scroll',schedulePersonalLayout);if(window.frameElement)new ResizeObserver(schedulePersonalLayout).observe(window.frameElement)}}catch{}
+
+ const personalStyle=document.createElement('style');personalStyle.textContent='body #modal #personalMode[hidden]{display:none!important}body.personal-modal-only #modal[open]{position:fixed;inset:auto;top:var(--personal-modal-top,12px);left:var(--personal-modal-left,12px);margin:0;width:var(--personal-modal-width,calc(100% - 24px));height:var(--personal-modal-height,calc(100vh - 24px));max-width:none;max-height:none;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;overflow:clip;animation:none;transform:none}body.personal-modal-only #modal>.modalhead,body.personal-modal-only #modal>.modalfoot{min-width:0;position:relative;flex:none}body.personal-modal-only #modal>.modalhead .close{flex-shrink:0}body.personal-modal-only #modal>.modalbody{min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}body.personal-modal-only.account-modal-only:not(.dashboard-modal-only) .modegrid .mode:not(#personalMode){display:none!important}body.personal-modal-only.account-modal-only .modegrid #personalMode{display:flex!important;cursor:default}body.personal-source-only .modegrid{grid-template-columns:1fr!important}body.personal-modal-only #personalPaySection{min-width:0}@media(max-height:540px){body.personal-modal-only #modal>.modalhead,body.personal-modal-only #modal>.modalfoot{padding-block:8px}body.personal-modal-only #modal>.modalhead h2{font-size:18px}body.personal-modal-only #modal>.modalfoot .totalbox{padding-block:5px}}.personal-pay-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr);gap:12px}.personal-pay-filters .field,.personal-catalog{min-width:0}.personal-pay-filters input,.personal-pay-filters select,.personal-catalog select{width:100%;min-width:0;min-height:40px}.personal-pay-tools{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.personal-pay-scroll{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:9px}.personal-pay-table{width:100%;table-layout:fixed;border-collapse:collapse}.personal-pay-table th{position:sticky;top:0;background:#f7f8fa;color:#64748b;font-size:11px;padding:10px 6px;text-align:left;z-index:1}.personal-pay-table th:first-child{width:40px}.personal-pay-table th:nth-child(3),.personal-pay-table th:nth-child(4){width:25%}.personal-pay-table td{padding:9px 7px;border-top:1px solid #edf0f4;vertical-align:middle;overflow-wrap:anywhere}.personal-pay-table td small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.personal-pay-table input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--accent);margin:0}.personal-pay-table input[type=number]{width:100%;min-width:0;padding:8px;min-height:38px;text-align:right}.personal-pay-table input:disabled{opacity:.65}.personal-pay-balance{text-align:right;white-space:nowrap}.personal-pay-chosen{background:#f8fafc}.personal-pay-caption{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 0;color:var(--muted);font-size:12px}.personal-pay-caption strong{color:var(--ink)}.personal-catalog{margin-top:10px}.personal-source-only .personal-check-col{display:none}.personal-source-only .personal-pay-table th:nth-child(2){width:50%}@media(max-width:700px){.personal-pay-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.personal-pay-filters .field:last-child{grid-column:1/-1}.personal-pay-table th:nth-child(3),.personal-pay-table th:nth-child(4){width:27%}.personal-pay-table td{padding:8px 5px}}@media(max-width:599px){body.personal-modal-only #modal[open]{border-radius:0}.personal-pay-scroll{max-height:330px}.personal-pay-table,.personal-pay-table tbody{display:block}.personal-pay-table thead{display:none}.personal-pay-table tr{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(0,1fr);gap:8px;padding:10px;border-top:1px solid var(--line)}.personal-pay-table td{border:0;padding:0}.personal-pay-name{grid-column:2/-1}.personal-pay-balance{grid-column:2;text-align:left;white-space:normal}.personal-pay-amount{grid-column:3}.personal-pay-table td[data-label]:before{content:attr(data-label);display:block;color:var(--muted);font-size:11px;margin-bottom:4px}.personal-pay-table td.empty{grid-column:1/-1}.personal-source-only .personal-pay-table tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.personal-source-only .personal-pay-name{grid-column:1/-1}.personal-source-only .personal-pay-balance{grid-column:1}.personal-source-only .personal-pay-amount{grid-column:2}}';document.head.append(personalStyle);
  syncFunds();
  `;
  new vm.Script(code);
@@ -156,3 +196,6 @@ module.exports=function(s){
  // Existing route aliases share the same movements iframe. Other rendered views remain unchanged.
  return s.replace(line,()=> 'const views='+JSON.stringify(v).replace(/</g,'\\u003c')+';');
 }
+
+module.exports.visibleRect=visibleRect;
+module.exports.personalDialogBounds=personalDialogBounds;

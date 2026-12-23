@@ -1,5 +1,9 @@
 # Historial de versiones — Orden HTML
 
+## V72.57 — 2026-12-23
+
+- Corrección de cabecera cortada en Egreso de Personal/iPad: medir viewport visible del padre y del iframe, posicionar sin margen automático, actualizar ante barras/teclado/rotación y mantener cuerpo desplazable. Misma lógica de pagos. Build y 13 suites aprobadas, iPad físico pendiente.
+
 ## V72.56 — 2026-12-23
 
 - Egresos: tipo «Pago al personal» en el modal compartido, precarga desde Personal y búsqueda inversa de obligaciones por tipo/período/trabajador/RH; saldo, selección e importe parcial. Concepto del catálogo existente (Planilla por defecto para sueldo), sin duplicar movimientos; clasificación y referencia en el mismo ledger. Corrección de selección en overlay y layout de tablet/móvil, encabezado y pie visibles. Pruebas de búsqueda, saldos, clasificación, anulación y ámbito de empresa; iPad físico pendiente.

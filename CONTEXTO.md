@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-23
 Versión de partida verificada: V62
-Versión actual del build: V72.56
+Versión actual del build: V72.57
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.56: 57b57db584123672885b73cb968b3e3039676cdf (V72.55). Consultar main para el último commit.
+Base verificada para V72.57: bb66869c2df1187874ee7940a601f243d558fc03 (V72.56). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -290,3 +290,8 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Concepto del catálogo actual (concepts[out] en Movimientos): «Planilla» por defecto para sueldo; si no hay un concepto específico, se exige seleccionar entre los existentes (RH no tiene un concepto propio en el catálogo demo). Guardar el nombre elegido en movement.concept y hrLinks[].catalogConcept, conservando tipo original/obligación, período, beneficiario, monto y cuenta/caja separada. No se inventan códigos ni cuentas; aún no hay identificadores reales de clasificación ni mapeo por empresa/centro de costo. La búsqueda de egresos registrados incluye etiqueta, trabajador/prestador, período, referencia y tipo original. El detalle conserva asignaciones; reversión y reportes usan los mismos hrLinks/ledger, no duplicar devengo ni pago.
 - Modal compartido adaptado en Personal: ocultar contacto irrelevante, cantidades/precio/descuento genéricos; selección, saldo e importe a pagar en su propia tabla del mismo formulario. Corregir CSS de tipo seleccionado en overlay, alto acotado al visualViewport y pie/encabezado visibles con scroll interno. Mantener método, fecha, referencia bancaria, adjuntos y observaciones. Sin transferencia real.
 - Build y 13 suites, incluidos saldos, períodos, tipo, catálogo, anulación y empresa. Validación física iPad pendiente.
+
+### V72.57 — Egreso de Personal: cabecera recortada en iPad
+
+- Reporte físico: cabecera del Egreso vinculado cortada por arriba, aunque ya se muestra el tipo correcto. Ajuste exclusivamente de geometría del iframe compartido al abrir desde Personal y del diálogo de Personal (incluye entrada desde Movimientos). Usar rectángulo del visualViewport padre, ajustar iframe al área visible; intersectar viewport interno y rect del iframe, ubicar diálogo con top/left y dimensiones explícitas, margen cero (sin autocentrado nativo ni depender de 100dvh dentro del iframe). Escuchar resize/scroll del viewport y resize del iframe, mantener encabezado y pie fijos, solo cuerpo desplazable. Restaurar el iframe al cerrar. No modificar cálculos, conceptos, saldos, ledger ni otros tipos de egreso.
+- Build y 13 suites; pruebas de geometría con alturas y offsets de tablet, teclado/móvil, escritorio y restauración. Safari/iPad físico pendiente de comprobación.

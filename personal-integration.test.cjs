@@ -142,3 +142,17 @@ assert.match(v.movimientos,/personal-modal-only\.account-modal-only.*#personalMo
 assert.match(v.movimientos,/registrationType:'personal'/);
 assert.match(v.movimientos,/m\.hrLinks\|\|\[\].*catalogConcept/);
 console.log('V72.56: búsqueda inversa, períodos, pendientes, RH/Planilla, concepto existente, pago parcial, anulación y empresa verificados.');
+// V72.57: iPad overlay and dialog use visible viewport intersections, not automatic top-layer centering.
+const {visibleRect,personalDialogBounds}=require('./personal-finance.cjs');
+const mockViewport=(w,h,v)=>({innerWidth:w,innerHeight:h,document:{documentElement:{clientWidth:w,clientHeight:h}},visualViewport:v});
+const ipad=visibleRect(mockViewport(1194,834,{width:1194,height:690,offsetTop:55,offsetLeft:0}));
+assert.deepEqual(ipad,{left:0,top:55,width:1194,height:690});
+assert.deepEqual(personalDialogBounds({left:0,top:0,width:1194,height:834},ipad,{left:0,top:0}),{left:97,top:67,width:1000,height:666});
+assert.deepEqual(personalDialogBounds({left:0,top:0,width:1194,height:690},ipad,{left:0,top:55}),{left:97,top:12,width:1000,height:666});
+assert.deepEqual(personalDialogBounds({left:0,top:0,width:390,height:660},{left:0,top:100,width:390,height:320},{left:0,top:0}),{left:0,top:100,width:390,height:320});
+assert.deepEqual(personalDialogBounds({left:0,top:0,width:1440,height:1000}),{left:220,top:90,width:1000,height:820});
+assert.match(v.movimientos,/top:var\(--personal-modal-top,12px\);left:var\(--personal-modal-left,12px\);margin:0/);
+assert.match(v.movimientos,/parent\.visualViewport\?\.addEventListener\('scroll',schedulePersonalLayout\)/);
+assert.match(built,/if\(mode==='personal'\)startPersonalOverlay\(f\)/);
+assert.match(built,/if\(personalOverlayFrame===f\)personalOverlayFrame=null/);
+console.log('V72.57: área visible, offset, barras/teclado, iframe recortado, escritorio y restauración de overlay verificados.');

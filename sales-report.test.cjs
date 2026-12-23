@@ -3,7 +3,7 @@ const html=fs.readFileSync('dist/index.html','utf8');
 assert.match(html,/id="salesReportNav" data-view="analisis-ventas" title="Análisis de ventas" hidden/);
 assert.match(html,/if\(key==="analisis-ventas"&&!window\.OrdenSalesReport\?\.enabled\(\)\)key="marketplace";/);
 assert.match(html,/"analisis-ventas":\["Reportes","Análisis de ventas","V3"\]/);
-assert.ok(html.includes('V72.56'));
+assert.ok(html.includes('V72.57'));
 assert.ok(fs.readFileSync('dist/analisis-ventas.html','utf8').includes('location.replace("/#/analisis-ventas")'));
 const views=JSON.parse(html.match(/const views=(.*?);\n/)[1]);
 const market=views.marketplace;
