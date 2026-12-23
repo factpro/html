@@ -235,3 +235,34 @@ button.p-m-cell:hover{transform:none;box-shadow:0 0 0 2px #b8cdfb}
 }
 
 .p-payment-tabs{display:flex;align-items:center;gap:8px;padding:0;margin:0 0 2px;min-width:0}.p-payment-tabs .seg{max-width:100%;display:flex}.p-payment-tabs button{white-space:nowrap;min-height:38px}.p-payment-tabs .on{background:#fff;color:#2563eb;font-weight:700}@media(max-width:520px){.p-payment-tabs .seg{width:100%}.p-payment-tabs .seg>button{flex:1}}
+
+/* V72.52 — consistent Personal field gutters and management reporting. */
+@media screen {
+ dialog#modal>.modalbody{padding:18px}
+ dialog#modal .fields{gap:15px 18px;align-items:start}
+ dialog#modal .field{gap:7px;min-width:0;max-width:100%}
+ dialog#modal .field b{display:block;line-height:1.35;overflow-wrap:anywhere}
+ dialog#modal .field>input:not([type=checkbox]),dialog#modal .field>select,dialog#modal .field>textarea,dialog#modal .field>button{min-width:0;min-height:42px;width:100%;box-sizing:border-box}
+ dialog#modal .fields+.fields{margin-top:15px}
+ dialog#modal .stack{gap:14px}
+ dialog#modal .fields .w12{grid-column:1/-1}
+ dialog#modal .p-honor-form .p-total{margin-top:18px}
+ dialog#modal .p-honor-form .p-inline{align-items:flex-start;flex-wrap:nowrap;line-height:1.45}
+ dialog#modal .p-honor-form .p-inline input{flex:none;margin-top:2px}
+ @media(max-width:900px){dialog#modal .fields{gap:14px 15px}dialog#modal .field,dialog#modal .field.w4,dialog#modal .field.w6{grid-column:span 6}dialog#modal .field.w12{grid-column:1/-1}}
+ @media(max-width:620px){dialog#modal>.modalbody{padding:12px}dialog#modal .fields{gap:13px}dialog#modal .field,dialog#modal .field.w4,dialog#modal .field.w6,dialog#modal .field.w12{grid-column:1/-1}}
+ @media(max-width:1366px) and (pointer:coarse){dialog#modal input:not([type=checkbox]),dialog#modal select,dialog#modal textarea{font-size:16px}}
+}
+.p-pay-period{padding:10px 14px}.p-pay-period h2{margin:0}
+.p-pay-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.p-pay-kpis .p-stat b{overflow-wrap:anywhere}
+.p-pay-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.p-pay-overview-grid .p-card{min-width:0}
+.p-pay-overview-grid .p-note{margin:4px 0 10px}
+.p-pay-overview-grid button{margin-top:8px}
+.p-pay-obligations .tablewrap,.p-pay-movements .tablewrap{margin-top:12px;overflow-x:auto;max-width:100%}
+.p-pay-obligations table,.p-pay-movements table{min-width:650px}
+.p-pay-movements td .sub{white-space:normal;max-width:420px;overflow-wrap:anywhere}
+.p-payment-tabs .seg{overflow-x:auto}
+@media(max-width:850px){.p-pay-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.p-pay-overview-grid{grid-template-columns:1fr}}
+@media(max-width:450px){.p-pay-kpis .p-stat{padding:10px}.p-pay-kpis .p-stat b{font-size:18px}.p-pay-kpis .p-stat small{font-size:11px}}

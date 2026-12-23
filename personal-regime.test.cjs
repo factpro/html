@@ -93,3 +93,18 @@ run("pPaymentTab='honorarios';pHonorPage()");assert.match(node('app').innerHTML,
 run(`fv=()=>({amount:500});pHonorPay(${hid})`);
 assert.equal(passed.type,'out');assert.equal(passed.items[0].kind,'honorarios');assert.equal(passed.items[0].cents,50000);assert.equal(passed.items[0].ref,'E001-777');
 console.log('V72.50: flujo UI de recibo independiente y enlace al Egreso existente comprobados.');
+
+// The existing planilla calculation is reached only on explicit preparation.
+run("pOverviewMonth='2026-12';pPaymentTab='resumen';payroll()");
+assert.match(node('app').innerHTML,/Costo registrado/);
+assert.match(node('app').innerHTML,/Obligaciones del período/);
+assert.match(node('app').innerHTML,/Egresos realizados en el mes/);
+assert.doesNotMatch(node('app').innerHTML,/Resumen preliminar/);
+run("pPaymentTab='planillas';pPrepareRun=false;payroll()");
+assert.doesNotMatch(node('app').innerHTML,/Resumen preliminar/);
+assert.match(node('app').innerHTML,/newRun\(\)/);
+run("pPrepareRun=true;pMonth='2026-12';pSource='Manual';payroll()");
+assert.match(node('app').innerHTML,/Preparar nueva planilla/);
+assert.match(node('app').innerHTML,/Resumen preliminar/);
+assert.match(views['rrhh-nomina'],/dialog#modal \.fields\{gap:15px 18px/);
+console.log('V72.52 UI: General independiente, listado sin simulador y cálculo solo al preparar; espacios de formularios compartidos.');

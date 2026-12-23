@@ -47,7 +47,7 @@
  function loanFunded(s,ledger,c,l){return totalEntries(ledger,c,'disbursement',l.id)>=l.amount||loanApplied(s,l.id)>0}
  function due(s,ledger,c,l,m){if(!loanFunded(s,ledger,c,l)||l.status==='Cancelado'||l.firstMonth>m||l.date>endMonth(m))return 0;const funded=entries(ledger,c,'disbursement',l.id)[0];if(funded&&funded.date>endMonth(m))return 0;return money(Math.min(loanBalance(s,ledger,c,l),l.type==='Adelanto'?l.amount:l.installment))}
  function authorityRows(s,ledger,c,runId){
-  return (s.runs||[]).filter(r=>(!runId||r.id===runId)&&['Aprobada','Pagada','Pago parcial'].includes(r.status)).flatMap(r=>(r.lines||[]).flatMap(l=>(l.items||[]).filter(a=>a.type==='Aporte empleador'||['c101','c102','c103','c104','c105','pe-judicial'].includes(a.id)).map(a=>{let id=r.id+':'+a.id,amount=money(a.amount),paid=totalEntries(ledger,c,'authority',id,l.employee);return {id,run:r.id,month:r.month,employee:l.employee,name:l.name,label:a.name,amount,paid,balance:Math.max(0,money(amount-paid))}})));
+  return (s.runs||[]).filter(r=>(!runId||r.id===runId)&&['Aprobada','Pagada','Pago parcial'].includes(r.status)).flatMap(r=>(r.lines||[]).flatMap(l=>(l.items||[]).filter(a=>a.type==='Aporte empleador'||['c101','c102','c103','c104','c105','pe-judicial'].includes(a.id)).map(a=>{let id=r.id+':'+a.id,amount=money(a.amount),paid=totalEntries(ledger,c,'authority',id,l.employee);return {id,run:r.id,month:r.month,employee:l.employee,name:l.name,label:a.name,concept:a.id,type:a.type,amount,paid,balance:Math.max(0,money(amount-paid))}})));
  }
  // Honorarios: a receipt obligation, never a payroll line. Integer-cent balances derive from the same Egreso ledger.
  function honorNet(h){return money(h.gross-h.retained)}
@@ -63,6 +63,35 @@
   const receipts=(s.honorarios||[]).filter(h=>h.status!=='Anulado');
   let due=approved.flatMap(r=>r.lines.map(l=>({kind:'Planilla',label:l.name,period:r.month,id:r.id,employee:l.employee,balance:Math.max(0,money(lineNet(l)-paid(ledger,c,r,l)))}))).concat(benefits.map(b=>({kind:'Beneficio',label:b.type,period:b.period,id:b.id,employee:b.employee,balance:Math.max(0,money(b.amount-totalEntries(ledger,c,'benefit',b.id)))})),authorityRows(s,ledger,c).map(a=>({...a,kind:'Retención / aporte',period:a.month})),receipts.map(h=>({kind:'Honorarios',label:h.name+' · '+h.receipt,period:h.due,id:h.id,employee:h.provider,balance:honorBalance(ledger,c,h)}))).filter(x=>x.balance>0);
   return {cash,due,honorCost:money(receipts.filter(h=>h.date>=from&&h.date<=to).reduce((a,h)=>a+h.gross,0)),incoming:money(cash.filter(x=>x.type==='in').reduce((a,x)=>a+x.amount,0)),outgoing:money(cash.filter(x=>x.type==='out').reduce((a,x)=>a+x.amount,0)),wageCost:money(wages.reduce((a,l)=>a+(l.calc?.motor?.cost??(l.base+l.income+l.employer-(l.items||[]).filter(x=>x.id==='c108').reduce((a,x)=>a+x.amount,0))),0)),benefitCost:money(benefits.filter(b=>b.date>=from&&b.date<=to).reduce((a,b)=>a+Math.max(0,(b.calc?.gross??b.amount)-(b.calc?.previous||0)),0))};
+ }
+ // Period reporting: obligational balances are as of the current ledger, while cash is filtered by actual payment date.
+ // Do not count employee retentions as an additional expense; no estimated amounts enter booked totals.
+ function paymentOverview(s,ledger,c,month){
+  const from=month+'-01',to=endMonth(month),base=financeSummary(s,ledger,c,from,to);
+  const runs=(s.runs||[]).filter(r=>r.month===month&&['Aprobada','Pagada','Pago parcial'].includes(r.status));
+  const lines=runs.flatMap(r=>(r.lines||[]).map(l=>({run:r,line:l})));
+  const receipts=(s.honorarios||[]).filter(h=>h.status!=='Anulado'&&h.date>=from&&h.date<=to);
+  const benefits=(s.benefits||[]).filter(b=>b.rule&&['Aprobado','Pago parcial','Pagado'].includes(b.status)&&b.date>=from&&b.date<=to);
+  const pensionGroup=a=>['c101','c102','c103'].includes(a.concept)?'AFP':a.concept==='c104'?'ONP':a.concept==='c105'?'Impuesto de quinta categoría':a.label;
+  const grouped=new Map();
+  function add(label,category,amount,applied){
+   const key=category+'|'+label,row=grouped.get(key)||{label,category,amount:0,paid:0,balance:0};
+   row.amount=money(row.amount+amount);row.paid=money(row.paid+applied);row.balance=money(row.balance+Math.max(0,money(amount-applied)));grouped.set(key,row);
+  }
+  lines.forEach(({run,line})=>add('Neto de planillas','Trabajadores',lineNet(line),paid(ledger,c,run,line)));
+  receipts.forEach(h=>add('Neto de honorarios','Prestadores',honorNet(h),honorPaid(ledger,c,h)));
+  benefits.forEach(b=>add(b.type,'Beneficios',money(b.amount),totalEntries(ledger,c,'benefit',b.id)));
+  authorityRows(s,ledger,c).filter(a=>a.month===month).forEach(a=>add(pensionGroup(a),a.type==='Aporte empleador'?'Aportes de empresa':'Retenciones del trabajador',a.amount,a.paid));
+  const obligations=[...grouped.values()],employer=money(lines.reduce((a,x)=>a+toNum(x.line.employer),0)),remuneration=money(base.wageCost-employer);
+  const costRows=[{label:'Remuneraciones y conceptos laborales',amount:remuneration},...obligations.filter(a=>a.category==='Aportes de empresa').map(a=>({label:a.label,amount:a.amount}))];
+  const identified=money(costRows.slice(1).reduce((a,x)=>a+x.amount,0)),unclassified=money(employer-identified);
+  if(unclassified)costRows.push({label:'Otros aportes del empleador sin desglose',amount:unclassified});
+  costRows.push({label:'Beneficios registrados por separado',amount:base.benefitCost},{label:'Recibos por honorarios registrados',amount:base.honorCost});
+  const movementMap=new Map();
+  base.cash.filter(a=>a.type==='out').forEach(a=>{let r=movementMap.get(a.movementId)||{id:a.movementId,date:a.date,labels:[],kinds:[],amount:0};if(!r.labels.includes(a.label))r.labels.push(a.label);if(!r.kinds.includes(a.kind))r.kinds.push(a.kind);r.amount=money(r.amount+a.amount);movementMap.set(a.movementId,r)});
+  const movements=[...movementMap.values()].sort((a,b)=>b.date.localeCompare(a.date));
+  const outstanding=money(obligations.reduce((a,x)=>a+x.balance,0)),legacy=money(lines.reduce((a,x)=>a+legacyPaid(x.line),0));
+  return {month,costTotal:money(base.wageCost+base.benefitCost+base.honorCost),costRows,obligations,outstanding,allOutstanding:money(base.due.reduce((a,x)=>a+x.balance,0)),cashOut:base.outgoing,cashIn:base.incoming,movements,legacy,receiptRetention:money(receipts.reduce((a,h)=>a+h.retained,0)),drafts:(s.runs||[]).filter(r=>r.month===month&&r.status==='Borrador').length};
  }
  function validate(s,ledger,c,links,type,date){
   if(!Array.isArray(links)||!links.length||!date||!['in','out'].includes(type))throw Error('Movimiento incompleto.');
@@ -81,5 +110,5 @@
   }return total
  }
  function canVoid(s,m){for(const x of m.hrLinks||[]){if(x.kind==='disbursement'&&loanApplied(s,x.id)>0)return false;}return true}
- return {R,cent,money,leaves,approved,days,shift,endMonth,intersect,benefit,vacationEstimate,vacationTrunca,indemnification,fifthAnnual,entries,totalEntries,lineNet,legacyPaid,paid,loanApplied,loanBalance,loanFunded,due,validate,canVoid,authorityRows,financeSummary,honorNet,honorPaid,honorBalance,honorStatus,honorReceiptKey,honorValidate};
+ return {R,cent,money,leaves,approved,days,shift,endMonth,intersect,benefit,vacationEstimate,vacationTrunca,indemnification,fifthAnnual,entries,totalEntries,lineNet,legacyPaid,paid,loanApplied,loanBalance,loanFunded,due,validate,canVoid,authorityRows,financeSummary,honorNet,honorPaid,honorBalance,honorStatus,honorReceiptKey,honorValidate,paymentOverview};
 });

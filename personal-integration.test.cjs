@@ -88,3 +88,34 @@ assert.match(personalNav,/data-view="rrhh-empleados"[\s\S]*?data-view="rrhh-remu
 assert.ok(built.includes('"rrhh-nomina":"personal/pagos"'));assert.ok(built.includes("if(key==='personal/planillas')key='rrhh-nomina'"));
 assert.ok(v['rrhh-nomina'].includes('Honorarios (RH)')&&v['rrhh-nomina'].includes("pLink('honorarios'"));
 console.log('Pagos al personal: orden, compatibilidad de ruta, recibo independiente, parcial, reversión, duplicidad y reportes comprobados.');
+
+// General: cost in recognition period, cash by movement date and current outstanding.
+// Example amounts are illustrative; these are not statutory tax rates.
+const worker=(id,base,deduct,employer,items)=>({employee:id,name:id,base,income:0,deduct,employer,items,legacyPaid:0});
+const st={runs:[{id:'dec',month:'2026-12',status:'Aprobada',lines:[worker('a',1500,195,135,[{id:'c104',name:'ONP',type:'Descuento',amount:195},{id:'c201',name:'EsSalud',type:'Aporte empleador',amount:135}]),worker('b',1000,100,90,[{id:'c101',name:'AFP Fondo',type:'Descuento',amount:70},{id:'c102',name:'AFP Seguro',type:'Descuento',amount:20},{id:'c103',name:'AFP Comisión',type:'Descuento',amount:10},{id:'c201',name:'EsSalud',type:'Aporte empleador',amount:90}])]}, {id:'draft',month:'2026-12',status:'Borrador',lines:[worker('z',9900,0,0,[])]},{id:'void',month:'2026-12',status:'Anulada',lines:[worker('z',9900,0,0,[])]},{id:'nov',month:'2026-11',status:'Aprobada',lines:[worker('c',500,0,0,[])]}],benefits:[{id:'b1',employee:'a',type:'CTS',date:'2026-12-20',period:'2026-12',rule:'test',status:'Aprobado',amount:100}],honorarios:[{...rh,id:'h1'},{...rh,id:'h2',status:'Anulado'},{...rh,id:'h3',date:'2026-11-01',gross:300,retained:0}],loans:[]};
+const movement=(id,date,hrLinks,more={})=>({id,date,type:'out',hrCompany:c,status:'active',hrLinks,...more});
+const led={movements:[
+ movement('batch','2026-12-20',[link('payroll','dec','a',130500),link('payroll','dec','b',50000)]),
+ movement('prev','2026-12-02',[link('honorarios','h3',rh.provider,30000)]),
+ movement('health','2027-01-02',[link('authority','dec:c201','a',13500)]),
+ movement('advance','2026-12-10',[link('disbursement','loan','a',10000)]),
+ movement('unlinked','2026-12-20',[]),
+ movement('void','2026-12-20',[link('payroll','dec','b',40000)],{status:'void'}),
+ movement('other','2026-12-20',[link('payroll','dec','b',40000)],{hrCompany:999})
+]};
+const g=R.paymentOverview(st,led,c,'2026-12');
+assert.equal(g.costTotal,4825); // 2500 + 225 + 100 + 2000
+assert.equal(g.costRows.reduce((sum,r)=>sum+r.amount,0),g.costTotal);
+assert.equal(g.costRows.find(r=>r.label==='EsSalud').amount,225);
+assert.ok(!g.costRows.some(r=>['AFP','ONP'].includes(r.label)));
+assert.equal(g.obligations.find(r=>r.label==='AFP').amount,100);
+assert.equal(g.obligations.find(r=>r.label==='ONP').amount,195);
+assert.equal(g.obligations.find(r=>r.label==='EsSalud').balance,90);
+assert.equal(g.cashOut,2205);assert.equal(g.movements.length,3);
+assert.equal(g.movements.find(r=>r.id==='batch').amount,1805);
+assert.equal(g.outstanding,2725); // net planilla 400 + RH 1840 + retenciones 295 + salud 90 + CTS 100
+assert.equal(g.allOutstanding,g.outstanding+500);
+assert.equal(g.receiptRetention,160);assert.equal(g.drafts,1);
+assert.equal(R.paymentOverview(st,led,c,'2027-01').cashOut,135);
+assert.equal(R.paymentOverview(st,led,c,'2027-01').costTotal,0);
+console.log('V72.52 General: costos, AFP/ONP, salud, RH, saldos, fecha efectiva, lote único, anulación y empresa correctos.');

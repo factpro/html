@@ -91,6 +91,8 @@ module.exports=function patchPersonal(s){
    h=h.replace("p.lines.filter(l=>l.reviewed).length+' / '+p.lines.length+' revisados'","p.lines.filter(l=>l.calc?.motor&&!l.calc.motor.issues.length&&(!l.calc.motor.warnings.length||l.reviewed)).length+' / '+p.lines.length+' validados'");
    h=h.replace('Revisa cada trabajador antes de aprobar. Los cálculos son preliminares; las incidencias especiales y las tasas AFP/quinta requieren confirmación.','Los importes se validan automáticamente. Revisa únicamente las incidencias y los datos pendientes antes de aprobar.');
    h=h.replaceAll("p.status!=='Borrador'&&p.month","!['Borrador','Anulada'].includes(p.status)&&p.month").replace("approved=state.runs.filter(p=>p.status!=='Borrador')","approved=state.runs.filter(p=>!['Borrador','Anulada'].includes(p.status))");
+   // The list shows accumulated payroll only; period-specific figures live in Pagos > General.
+   h=h.replace("'Neto pendiente aprobado','wallet'","'Neto aprobado · todos los períodos','wallet'").replace("'Pagos registrados en Personal','check'","'Abonos · todos los períodos','check'").replace("'Ingresos + aportes empleador','users'","'Costo aprobado · todos los períodos','users'").replace("['Todos','Borrador','Aprobada','Pagada'],'Buscar período…'","['Todos','Borrador','Aprobada','Pagada','Anulada'],'Buscar período…'");
    h=h.replace('</head>','<style id="personalUI">'+css+'</style></head>');
    const last=h.lastIndexOf('\nrender();');
    if(last<0)throw Error('Personal: render no encontrado '+k);

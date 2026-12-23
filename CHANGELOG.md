@@ -1,5 +1,10 @@
 # Historial de versiones — Orden HTML
 
+## V72.52 — 2026-12-23
+
+- Personal > Pagos: General con mes de análisis, costo registrado, estimación separada, obligaciones y egresos efectivos; desglose de salud, aportes, retenciones AFP/ONP, beneficios y honorarios. Planillas presenta listado sin cálculo preliminar permanente; Nueva planilla y Preparar pago reutilizan el cálculo existente. Más separación y adaptación en formularios compartidos, incluido RH.
+- Reporte enlazado a los movimientos existentes sin duplicar lotes; distingue fecha del devengo registrado y fecha de pago. No altera tasas ni motor. Pendientes: provisiones integrales, clasificación contable/centro de costo, retención RH a entidad, validación física iPad.
+
 ## V72.51 — 2026-12-23
 
 - Ajuste final de Pagos al personal: selector RH solo para prestadores persona con RUC, no proveedores empresa; alineación y validación del alta, deduplicación de correlativos con ceros de relleno. Build y 13 suites correctas.

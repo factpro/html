@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-23
 Versión de partida verificada: V62
-Versión actual del build: V72.51
+Versión actual del build: V72.52
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.51: 8f69722b3508b0a208e4281b9dba7a40ee5d3771 (V72.50). Consultar main para el último commit.
+Base verificada para V72.52: 24f28964901723514e686a1c095847d824956f9d (V72.51). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -258,3 +258,9 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 ## Personal — V72.51 (23/12/2026)
 
 - Ajuste visual y validación RH: se excluyen los proveedores marcados como empresa; el selector muestra personas con RUC (compatibilidad con identificaciones antiguas sin tipo de persona que empiezan por 10), conserva modal compartido de alta de proveedor y mejora alineación del selector/botón. Duplicidad de recibo normalizada para correlativos con ceros iniciales. Build y 13 suites correctas; no cambia ninguna regla tributaria ni el flujo de planilla.
+
+### V72.52 — General de pagos y costo empresarial
+
+- Pagos > General / Planillas / Honorarios (RH). General abre por defecto; Planillas conserva el listado y botones, sin simulador permanente. Nueva planilla y Preparar pago desde Remuneraciones abren el cálculo preliminar existente con selección de período, trabajador y fuente; volver o generar retorna al listado. No crear un motor ni un módulo de egresos nuevos.
+- Gerencia: separar costo registrado, estimación operativa no sumable, saldo de obligaciones del período a la fecha de consulta, saldo acumulado y egresos efectivos del mes (por fecha de movimiento, sin duplicar lotes). Desglosar aportes patronales y AFP/ONP/quinta como retenciones, honorarios y beneficios. Mantener reportes y catálogo de cuentas existentes; no convertir el neto pagado en costo. Clasificación contable, provisiones integrales, retenciones RH a entidad y conciliación pendientes; no presentar el prototipo como contabilidad certificada.
+- Espacios, dimensiones y responsive común de modales Personal, incluyendo RH. Pruebas automáticas de escenarios financieros (cruce de meses, lote, reversión, retención y empresa) y UI, sin cambios de tasas o fórmulas.
