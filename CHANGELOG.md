@@ -1,5 +1,9 @@
 # Historial de versiones — Orden HTML
 
+## V72.60 — 2026-12-23
+
+- Gestión > Inicio móvil: Filtros junto al saludo (incluye período), sin menú Acciones; cuatro accesos directos compactos con iconos y acentos; restaurar carrusel horizontal de indicadores con colores y dimensiones anteriores. Fondo negro, gráfico, escritorio/tablet y funciones conservados. Build y 14 suites correctas; revisión visual física pendiente.
+
 ## V72.59 — 2026-12-23
 
 - Gestión > Inicio solamente en móvil (hasta 599 px): negro original, saludo compacto, menú Acciones, período visible y Filtros plegables, KPIs 2+2+1 sin carrusel, selector de series y eje del gráfico legible. Mismos controles y cálculos, restauración exacta al ampliar ventana. 14 suites aprobadas; teléfono físico pendiente.

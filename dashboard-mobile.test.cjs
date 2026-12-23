@@ -3,9 +3,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const {mobileDashboard,patchDashboardMobile}=require('./dashboard-mobile.cjs');
 const built=fs.readFileSync('dist/index.html','utf8');
 const line=built.split('\n').find(x=>x.startsWith('const views=')),view=JSON.parse(line.slice(12,line.lastIndexOf('};')+1)).inicio;
-assert.ok(view.includes('ordenDashboardMobileV7259'));
-assert.match(view,/@media\(max-width:599px\)/);assert.match(view,/\.dash-mobile \.metrics\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-assert.match(view,/background:#131416/);assert.match(view,/grid-column:1\/-1;display:grid/);
+assert.ok(view.includes('ordenDashboardMobileV7260'));
+assert.match(view,/@media\(max-width:599px\)/);assert.match(view,/\.dash-mobile \.heroactions\{[^}]*grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+assert.match(view,/background:#131416/);assert.match(view,/\.metrics\{display:flex;overflow:auto;[^}]*scroll-snap-type:x mandatory/);
+assert.match(view,/\.metric \.mi\{background:var\(--tint\);color:var\(--accent\)/);
+assert.doesNotMatch(view,/dashMobileActions|dash-mobile \.metric(?:\s|[.:{])/);
 for(const id of ['period','branch','currency','mode','metrics','chart','tasks','products','payments','customers'])assert.equal((view.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
 for(const s of view.matchAll(/<script(?:\s[^>]*?)?>([\s\S]*?)<\/script>/g))new vm.Script(s[1]);
 // Confirm patch touches only inicio and leaves original calculation / routing scripts in place.
@@ -33,7 +35,7 @@ class El{
 const main=new El(),hero=new El(),actions=new El(),filters=new El(),mode=new El('button'),period=new El('select'),branch=new El('select'),currency=new El('select'),seg=new El(),greeting=new El('h1'),month=new El('option'),chart=new El('svg'),chartWrap=new El(),chartHead=new El(),modeWrap=new El();
 main.append(hero,filters,modeWrap,chartHead,chartWrap);hero.append(greeting,actions);filters.append(period,branch,currency);modeWrap.append(mode);chartHead.append(seg);chartWrap.append(chart);
 hero.selectors.h1=greeting; period.selectors['option[value="month"]']=month;month.textContent='Este mes de ejemplo';greeting.textContent='¡Buenos días! 👋';
-period.value='today';branch.value='store';branch.selectedOptions=[{textContent:'Tienda'}];currency.value='USD';
+period.value='today';period.selectedOptions=[{textContent:'Hoy'}];branch.value='store';branch.selectedOptions=[{textContent:'Tienda'}];currency.value='USD';
 const ids={mode,period,branch,currency,chart};const selected={'main.main':main,'.hero':hero,'.heroactions':actions,'.summaryhead .filters':filters,'.chartpanel .seg':seg};
 const doc=new El(); doc.querySelector=k=>selected[k];doc.getElementById=k=>ids[k];doc.createElement=k=>new El(k);doc.createComment=()=>new El('comment');
 const window=new El();let updates=0;const mq={matches:true,addEventListener:(e,f)=>mq.change=f};const ctx={document:doc,window,matchMedia:q=>{assert.equal(q,'(max-width:599px)');return mq},drawChart:()=>updates++,chartMode:'both',data:{sales:[5],buys:[2]}};
@@ -41,7 +43,7 @@ for(const k of ['sales','buys','both']){const el=new El('button');el.addEventLis
 vm.runInNewContext('('+mobileDashboard.toString()+')();',ctx);
 const find=(node,id)=>node.id===id?node:node.children.map(x=>find(x,id)).find(Boolean);
 assert.ok(main.classes.has('dash-mobile'));assert.equal(greeting.textContent,'¡Buenos días!');assert.equal(month.textContent,'Mes de ejemplo');assert.equal(period.value,'today');
-assert.ok(find(main,'dashMobileActions').contains(actions));const f=find(main,'dashMobileFilters');assert.ok(f.contains(branch)&&f.contains(currency)&&f.contains(mode));assert.equal(f.children[0].attrs['aria-label'],'Filtros: Tienda, USD');
+assert.equal(actions.parent,hero);assert.ok(!find(main,'dashMobileActions'));const f=find(main,'dashMobileFilters');assert.equal(f.parent,hero);assert.ok(f.contains(period)&&f.contains(branch)&&f.contains(currency)&&f.contains(mode));assert.equal(f.children[0].attrs['aria-label'],'Filtros: Hoy, Tienda, USD');period.selectedOptions=[{textContent:'Últimos 7 días'}];period.dispatch('change');assert.equal(f.children[0].attrs['aria-label'],'Filtros: Últimos 7 días, Tienda, USD');
 assert.equal(seg.hidden,true);const picker=find(main,'dashChartView');picker.value='buys';picker.dispatch('change');assert.equal(ctx.chartMode,'buys');
 ctx.data.buys=[0];ctx.drawChart();assert.ok(Object.hasOwn(chart.attrs,'data-dash-empty'));
 ctx.data.buys=[1];ctx.drawChart();assert.ok(!Object.hasOwn(chart.attrs,'data-dash-empty'));
