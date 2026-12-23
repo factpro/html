@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-23
 Versión de partida verificada: V62
-Versión actual del build: V72.57
+Versión actual del build: V72.58
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.57: bb66869c2df1187874ee7940a601f243d558fc03 (V72.56). Consultar main para el último commit.
+Base verificada para V72.58: 1f0dd69c6dea5f59a19bcda9abf28de5924512c3 (V72.57). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -295,3 +295,7 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 
 - Reporte físico: cabecera del Egreso vinculado cortada por arriba, aunque ya se muestra el tipo correcto. Ajuste exclusivamente de geometría del iframe compartido al abrir desde Personal y del diálogo de Personal (incluye entrada desde Movimientos). Usar rectángulo del visualViewport padre, ajustar iframe al área visible; intersectar viewport interno y rect del iframe, ubicar diálogo con top/left y dimensiones explícitas, margen cero (sin autocentrado nativo ni depender de 100dvh dentro del iframe). Escuchar resize/scroll del viewport y resize del iframe, mantener encabezado y pie fijos, solo cuerpo desplazable. Restaurar el iframe al cerrar. No modificar cálculos, conceptos, saldos, ledger ni otros tipos de egreso.
 - Build y 13 suites; pruebas de geometría con alturas y offsets de tablet, teclado/móvil, escritorio y restauración. Safari/iPad físico pendiente de comprobación.
+
+### V72.58 — Fondo global del Egreso vinculado
+
+- Smoke test V72.57 encontró el título completo pero la franja de oscurecimiento del diálogo de Personal anterior cubría los primeros 234 px del Egreso cuando el iframe Movimientos se monta después del iframe RRHH. El fondo global ahora prioriza el iframe vinculado en primer plano mientras está activo; al cerrar vuelve al origen. Sin cambios de lógica financiera, geometría ni otros módulos. Build y 13 suites, iPad físico pendiente.

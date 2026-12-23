@@ -1,5 +1,9 @@
 # Historial de versiones — Orden HTML
 
+## V72.58 — 2026-12-23
+
+- Egreso vinculado de Personal: el fondo global sigue al iframe frontal en vez del diálogo anterior, evitando que las bandas tapen el encabezado o los laterales. Se conserva corrección de geometría V72.57; build y 13 suites.
+
 ## V72.57 — 2026-12-23
 
 - Corrección de cabecera cortada en Egreso de Personal/iPad: medir viewport visible del padre y del iframe, posicionar sin margen automático, actualizar ante barras/teclado/rotación y mantener cuerpo desplazable. Misma lógica de pagos. Build y 13 suites aprobadas, iPad físico pendiente.

@@ -47,6 +47,10 @@ module.exports=function(s){
  s=s.replace(overlayStyle,overlayStyle.replace('f.hidden=false;', "if(mode==='personal')startPersonalOverlay(f);f.hidden=false;"));
  s=s.replace("accountOverlay=null;f.style.cssText=f.dataset.previousStyle", "accountOverlay=null;if(personalOverlayFrame===f)personalOverlayFrame=null;f.style.cssText=f.dataset.previousStyle");
 
+ // The host backdrop must track the linked, foreground iframe, not the RRHH dialog behind it.
+ const shadeFrame="const f=fs.find(x=>!x.hidden&&x.getBoundingClientRect().width>0);const c=f&&modalStyle(f);";
+ if(s.split(shadeFrame).length!==2)throw Error('Personal finanzas: ancla fondo global');
+ s=s.replace(shadeFrame,"const f=fs.find(x=>x===personalOverlayFrame&&!x.hidden&&x.getBoundingClientRect().width>0)||fs.find(x=>!x.hidden&&x.getBoundingClientRect().width>0);const c=f&&modalStyle(f);");
  // On closing shared modal, notify Personal to refresh its payment detail (and refresh list).
  s=s.replace("if(saved)origin?.contentWindow.toast?.(currentRoute==='pagos'?'Egreso registrado. Saldo actualizado.':'Ingreso registrado. Saldo actualizado.')","if(currentRoute.startsWith('rrhh-'))origin?.contentWindow.pAfterMovement?.(saved);else if(saved)origin?.contentWindow.toast?.(currentRoute==='pagos'?'Egreso registrado. Saldo actualizado.':'Ingreso registrado. Saldo actualizado.')");
  const line=s.split('\n').find(x=>x.startsWith('const views=')),v=JSON.parse(line.slice(12,line.lastIndexOf('};')+1));let h=v.movimientos;

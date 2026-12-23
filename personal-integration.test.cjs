@@ -156,3 +156,7 @@ assert.match(v.movimientos,/parent\.visualViewport\?\.addEventListener\('scroll'
 assert.match(built,/if\(mode==='personal'\)startPersonalOverlay\(f\)/);
 assert.match(built,/if\(personalOverlayFrame===f\)personalOverlayFrame=null/);
 console.log('V72.57: área visible, offset, barras/teclado, iframe recortado, escritorio y restauración de overlay verificados.');
+
+// Prefer the topmost linked Personal iframe for the global backdrop; no bands over the modal.
+assert.match(built,/const f=fs\.find\(x=>x===personalOverlayFrame&&!x\.hidden&&x\.getBoundingClientRect\(\)\.width>0\)\|\|fs\.find/);
+console.log('V72.58: fondo global sigue el iframe vinculado en primer plano.');
