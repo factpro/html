@@ -1,5 +1,9 @@
 # Historial de versiones — Orden HTML
 
+## V72.62 — 2026-12-23
+
+- Inicio móvil: período Hoy convertido en selector directo con icono de calendario, usando el input original y sus tres períodos; no duplicar controles. Captura histórica conserva fecha y bloqueo. Otros filtros y diseño intactos. Build y 14 suites aprobadas; revisión visual móvil pendiente.
+
 ## V72.61 — 2026-12-23
 
 - Inicio de Gestión móvil: Hoy por defecto; reemplazar «Resumen del negocio» por período activo compacto, conservar etiqueta Demo y fecha de captura histórica correcta. Contexto adicional únicamente si se aplica local/moneda no predeterminados. Saldos actuales, carrusel, accesos y escritorio/tablet intactos. Build y 14 suites aprobadas; revisión visual móvil pendiente.

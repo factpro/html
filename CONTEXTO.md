@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-23
 Versión de partida verificada: V62
-Versión actual del build: V72.61
+Versión actual del build: V72.62
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.61: d5eae4c94023eee8eb8461e4091d04e366905647 (V72.60). Consultar main para el último commit.
+Base verificada para V72.62: 693596ad316d10d58ce0a5649e50fbd582c1cb82 (V72.61). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -320,3 +320,9 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Sustituir en móvil el encabezado «Resumen del negocio» y su subtítulo por el período activo (Hoy / Últimos 7 días / Este mes), en una línea compacta. Mostrar el contexto de establecimiento/moneda solo si no son los valores predeterminados. Mantener una etiqueta discreta Demo para las cifras ficticias. Si se consulta la captura histórica, mostrar su fecha real (01/12/2026), no Hoy. El cliente final con datos reales no necesita la etiqueta Demo.
 - Al cargar Inicio por primera vez en móvil, seleccionar Hoy en el filtro y recalcular usando el controlador existente; no cambiar la selección por redimensionamiento. Los saldos de cuentas por cobrar/pagar y bancos/cajas continúan siendo saldos actuales (no flujos del período), con sus subtítulos originales. No alterar los datos ficticios, las fórmulas, el carrusel original, los cuatro accesos, Filtros, ni el gráfico compacto. Escritorio/tablet conservan selección inicial mensual y diseño.
 - Build y 14 suites aprobadas; verificar fecha de captura, período inicial y cambios, contexto no predeterminado, selección preservada tras ampliar/reducir. Revisión visual móvil física pendiente.
+
+
+### V72.62 — Inicio móvil: período como input directo
+
+- En lugar de «Hoy» como título estático, colocar el select nativo original de período en esa misma fila, con icono de calendario, borde neutro y tamaño táctil. Hoy por defecto; Últimos 7 días y Este mes seleccionables. Filtros del saludo mantiene local, moneda y fuente; el período se controla en un único lugar, sin duplicar inputs. La selección recalcula con el controlador anterior. Captura histórica muestra su fecha correcta y continúa bloqueada.
+- El prototipo solo dispone de tres períodos predefinidos: no agregar calendario de fechas arbitrarias ni inventar registros diarios. Mantener carrusel y colores, accesos directos, fondo negro, fuente Demo y escritorio/tablet sin cambios. Build y 14 suites aprobadas, verificación móvil física pendiente.

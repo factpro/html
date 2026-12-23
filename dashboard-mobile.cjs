@@ -9,16 +9,16 @@ function mobileDashboard(){
  const glyph=path=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';
  const pin=node=>{const marker=document.createComment('dashboard-original-position');node.before(marker);return marker};
  const pins=[period,branch,currency,mode].map(pin);
- const originalGreeting=greeting.textContent,monthOption=period.querySelector('option[value="month"]'),originalMonth=monthOption.textContent;
+ const originalGreeting=greeting.textContent,monthOption=period.querySelector('option[value="month"]'),originalMonth=monthOption.textContent,todayOption=period.querySelector('option[value="today"]'),originalToday=todayOption.textContent;
  const disclosure=(id,label,svg)=>{const d=make('details','dash-disclosure');d.id=id;d.hidden=true;const s=make('summary','dash-trigger');s.innerHTML=svg+'<span>'+label+'</span>';const p=make('div','dash-popover');d.append(s,p);return {d,s,p}};
  const f=disclosure('dashMobileFilters','Filtros',glyph('M4 7h16M7 12h10M10 17h4M8 5v4m8 1v4m-4 1v4'));hero.append(f.d);
  const filterContext=make('div','dash-filter-context');filterContext.hidden=true;filterContext.setAttribute('aria-live','polite');filters.append(filterContext);
- const periodTitle=make('h2','dash-active-period');periodTitle.id='dashActivePeriod';
+ const periodTitle=make('label','dash-active-period');periodTitle.id='dashActivePeriod';periodTitle.htmlFor='period';
+ periodTitle.innerHTML=glyph('M5 5h14v15H5zM8 3v4m8-4v4M5 10h14');
  const activeScope=make('span','dash-active-scope');activeScope.id='dashActiveScope';
  const sourceTag=make('span','dash-source-tag');sourceTag.id='dashSourceTag';
  filterContext.append(periodTitle,activeScope,sourceTag);
  const field=(label,id)=>{const l=make('label','dash-field');l.htmlFor=id;const span=make('span');span.textContent=label;l.append(span);f.p.append(l);return l};
- const periodField=field('Período','period');
  const localField=field('Establecimiento','branch'),currencyField=field('Moneda','currency');
  const sourceField=make('div','dash-source');f.p.append(sourceField);
  const chartPicker=make('select','dash-chart-choice');chartPicker.hidden=true;chartPicker.id='dashChartView';chartPicker.setAttribute('aria-label','Series del gráfico');chartPicker.innerHTML='<option value="both">Ventas y compras</option><option value="sales">Ventas</option><option value="buys">Compras</option>';seg.after(chartPicker);
@@ -35,7 +35,8 @@ function mobileDashboard(){
   const loc=branch.selectedOptions[0]?.textContent||'Todos los locales';
   // A captured historical day must never be described as today's live data.
   const date=demo?({today:'Hoy',week:'Últimos 7 días',month:'Este mes'}[period.value]||period.selectedOptions[0]?.textContent):sourceLabel.textContent.replace(/^Captura real · /,'');
-  periodTitle.textContent=date;
+  // The original selector is visible as the compact date/period input. Keep the historical capture's actual date.
+  todayOption.textContent=mq.matches&&!demo?date:originalToday;
   activeScope.textContent=[branch.value!=='all'?loc:'',currency.value!=='PEN'?currency.value:''].filter(Boolean).join(' · ');
   activeScope.hidden=!activeScope.textContent;
   sourceTag.textContent=demo?'Demo':'Captura';
@@ -55,11 +56,11 @@ function mobileDashboard(){
   closeMenus();const mobile=mq.matches;
   main.classList.toggle('dash-mobile',mobile);
   if(mobile){
-   periodField.append(period);localField.append(branch);currencyField.append(currency);sourceField.append(mode);
-   greeting.textContent=originalGreeting.replace(/\s*👋\s*/u,'');monthOption.textContent='Mes de ejemplo';
+   periodTitle.append(period);localField.append(branch);currencyField.append(currency);sourceField.append(mode);
+   greeting.textContent=originalGreeting.replace(/\s*👋\s*/u,'');monthOption.textContent='Este mes';
   }else{
    [period,branch,currency,mode].forEach((el,i)=>pins[i].after(el));
-   greeting.textContent=originalGreeting;monthOption.textContent=originalMonth;
+   greeting.textContent=originalGreeting;monthOption.textContent=originalMonth;todayOption.textContent=originalToday;
   }
   for(const el of [f.d,filterContext,chartPicker])el.hidden=!mobile;
   seg.hidden=mobile;
@@ -100,8 +101,13 @@ const css=String.raw`
  .dash-mobile .summaryhead{display:block;position:relative;background:#131416;color:#fff;padding:4px 14px 8px;margin:0;border:0}
  .dash-mobile .summaryhead>div:first-child{display:none}
  .dash-mobile .summaryhead .filters{display:block;margin:0}
- .dash-mobile .dash-filter-context{display:flex;align-items:baseline;gap:7px;min-width:0;flex-wrap:wrap}
- .dash-mobile .dash-active-period{font-size:15px;line-height:1.3;font-weight:700;margin:0;color:#f4f4f5}
+ .dash-mobile .dash-filter-context{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap}
+ .dash-mobile .dash-active-period{display:flex;align-items:center;gap:6px;min-width:0;min-height:40px;padding:0 0 0 9px;border:1px solid #383a3e;border-radius:9px;background:#202124;color:#f4f4f5}
+ .dash-mobile .dash-active-period svg{width:16px;height:16px;flex:none;color:#c8cbd1}
+ .dash-mobile .dash-active-period select{min-height:38px;min-width:0;max-width:100%;font-size:13px;font-weight:600;color:#f4f4f5!important;border:0!important;box-shadow:none;background:transparent!important;border-radius:8px;padding:6px 8px 6px 0;color-scheme:dark}
+ .dash-mobile .dash-active-period select:focus-visible{outline:2px solid #fff;outline-offset:1px}
+ .dash-mobile .dash-active-period select:disabled{opacity:1;color:#c8cbd1!important;cursor:default}
+
  .dash-mobile .dash-active-scope{font-size:11px;line-height:1.35;color:#b2b5bb}
  .dash-mobile .dash-active-scope[hidden]{display:none!important}
  .dash-mobile .dash-source-tag{margin-left:auto;font-size:10px;line-height:1.4;color:#a7a9b0}
@@ -144,7 +150,7 @@ function patchDashboardMobile(s){
  h=h.replace("let out='';for(let i=0;i<=4;i++)","$('chart').setAttribute('viewBox','0 0 '+W+' '+H);let out='';for(let i=0;i<=4;i++)");
  h=h.replace('let cx=L+step*(i+.5);out+=','let cx=L+step*(i+.5);if(!matchMedia("(max-width:599px)").matches||i%Math.max(1,Math.ceil(labels.length/6))===0)out+=');
  const code='('+mobileDashboard.toString()+')();';new vm.Script(code);
- h=h.replace('</head>','<style id="ordenDashboardMobileV7261">'+css+'</style></head>').replace('</body>','<script>'+code+'</script></body>');
+ h=h.replace('</head>','<style id="ordenDashboardMobileV7262">'+css+'</style></head>').replace('</body>','<script>'+code+'</script></body>');
  views.inicio=h;return s.replace(line,()=> 'const views='+JSON.stringify(views).replace(/</g,'\\u003c')+';');
 }
 module.exports={patchDashboardMobile,mobileDashboard};
