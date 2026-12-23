@@ -1,5 +1,10 @@
 # Historial de versiones — Orden HTML
 
+## V72.54 — 2026-12-23
+
+- Personal: nueva planilla y borrador masivos con tabla compacta, validación por excepción, filtro y búsqueda; detalle por trabajador con conceptos calculados, ajustes mensuales, incidencias manuales fechadas y parámetros avanzados plegados. Mantiene el motor y los egresos existentes.
+- No sumar Manual con Asistencia ni incidencias coincidentes con vacaciones/permisos; se conserva el histórico aprobado y se identifica a trabajadores sin contrato o remuneración. Pruebas de cálculo, fuentes, duplicados, vacaciones, revisión y generación. Pendiente verificar en iPad físico.
+
 ## V72.53 — 2026-12-23
 
 - Personal > Pagos > Planillas: + Planilla abre un modal amplio como Honorarios, con selección de período/trabajador/fuente, validaciones, resumen y footer Cancelar / Generar borrador. Mantiene listado detrás, entrada desde Remuneraciones y retorno desde formularios auxiliares; usa el motor y detalle existentes. Cerrar/Escape no crea planilla.

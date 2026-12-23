@@ -42,7 +42,7 @@ const ordinary={...sample,date:month+'-16',note:'Registro manual',punches:[]},ed
 const fixture={employees:[demo,real],comps:[{id:'r1',employee:demo.id,start:'2026-04-01',amount:1500,pension:'AFP'}],payProfiles:[],runs:[],marksPE:[sample,ordinary,edited,photo]};
 let opened='',saved=0,confirmed=true;
 const ctx=vm.createContext({state:fixture,PM:M,pmApproved:r=>r.status==='Aprobada',pLocked:()=>false,pComplete:x=>!!(x.entry&&x.out&&x.status==='Presente'),mins:t=>+t.slice(0,2)*60 + +t.slice(3),pmProfile:(e,d)=>({...fixture.payProfiles.filter(p=>p.employee===e.id&&p.start<=d).at(-1),pension:'AFP'}),pmProfiles:()=>fixture.payProfiles,pmEffectiveProfile:(e,m)=>({...fixture.payProfiles.filter(p=>p.employee===e.id&&p.start<=M.dateEnd(m)).at(-1),pension:'AFP'}),api:{read:()=>fixture},pSource:'Asistencia',emp:id=>fixture.employees.find(e=>e.id===id),name:e=>e.last,confirm:()=>confirmed,toast:()=>{},pMarkCalc:()=>({ordinary:8,worked:8,late:0,early:0,shortage:0}),uid:()=> 'new-comp',payrollCalc:e=>({employee:e.id,name:e.last,base:1500,items:[],calc:{motor:{issues:[],warnings:[]}}}),persist:()=>saved++,render:()=>{},runDetail:id=>opened=id,esc:s=>String(s)});
-vm.runInContext(ui.slice(ui.indexOf('function pmDemoWorker('),ui.indexOf('const pmPrevPreview=')),ctx);
+vm.runInContext(ui.slice(ui.indexOf('function pmDemoWorker('),ui.indexOf('const pmInputFields=')),ctx);
 const plan=ctx.pmDemoChanges(demo,month,'Asistencia');assert.equal(plan.afp,'Habitat');assert.equal(plan.afpMode,'Flujo');assert.equal(plan.marks.length,1);assert.equal(ctx.pmDemoChanges(real,month,'Asistencia'),null);assert.equal(ctx.pmDemoChanges({...demo,doc:'12345678'},month,'Asistencia'),null);
 assert.equal(ctx.pmDemoChanges(demo,'2027-01','Asistencia'),null);assert.equal(ctx.pmDemoChanges(demo,month,'Manual').marks.length,0);
 const draft={id:'d1',month,source:'Asistencia',status:'Borrador',lines:[{employee:demo.id},{employee:real.id}]};fixture.runs.push(draft);const h=ctx.pmAlertRows([{employee:demo.id,name:demo.last,calc:{motor:{issues:['AFP: falta administradora','Hay marcaciones pendientes de revisión'],warnings:[]}}}],month,'Asistencia','d1');assert.ok(h.includes('Preparar ejemplo')&&h.includes('Revisar asistencia')&&h.includes('Editar ficha'));
@@ -79,3 +79,23 @@ assert.ok(v['rrhh-nomina'].includes('pmLinePreview()')&&v['rrhh-nomina'].include
 console.log('V72.28: base editable, AFP 4 administradoras, saldo/flujo, tope, horas, comisiones, actualización automática y planillas aprobadas congeladas.');
 
 console.log('Aprobación integral: líneas válidas sin revisión manual duplicada.');
+
+// Dated manual inputs use the existing calculation once. No synthetic marks are persisted.
+vm.runInContext(`
+ state=api.read();state.runs=[];state.payInputs=[];state.payNovelties=[];
+ let e54=emp('demo1'),m54='2026-12',base54=payrollCalc(e54,m54,'Manual');
+ let date54=pDates(m54).find(d=>pPlanned(e54,d)&&!pLeave(e54,d));
+ let inc54={employee:e54.id,month:m54,profile:{},manualIncidents:[{date:date54,kind:'Falta',minutes:0}]};
+ let manual54=payrollCalc(e54,m54,'Manual',{input:inc54});
+ let as54=payrollCalc(e54,m54,'Asistencia',{input:inc54}),asBase54=payrollCalc(e54,m54,'Asistencia');
+`,c);
+assert.equal(vm.runInContext("manual54.calc.motor.absence-base54.calc.motor.absence",c),1);
+assert.ok(vm.runInContext("manual54.deduct>base54.deduct",c));
+assert.equal(vm.runInContext("as54.calc.motor.absence",c),vm.runInContext("asBase54.calc.motor.absence",c));
+assert.ok(vm.runInContext("as54.calc.motor.warnings.some(t=>t.includes('no se aplican'))",c));
+assert.throws(()=>vm.runInContext("pmManualFacts(e54,m54,{manualIncidents:[inc54.manualIncidents[0],inc54.manualIncidents[0]]},m54+'-01',PM.dateEnd(m54),true)",c),/duplicada/);
+vm.runInContext("state.benefits.push({id:'leave54',employee:e54.id,type:'Vacaciones',status:'Programado',date:date54,endDate:date54});let overlap54=payrollCalc(e54,m54,'Manual',{input:inc54});",c);
+assert.equal(vm.runInContext("overlap54.calc.motor.absence",c),0);
+assert.ok(vm.runInContext("overlap54.calc.motor.issues.some(t=>t.includes('coincide con vacaciones'))",c));
+assert.throws(()=>vm.runInContext("pmManualFacts(e54,m54,inc54,m54+'-01',PM.dateEnd(m54),true)",c),/vacaciones o permiso/);
+console.log('V72.54: incidencias manuales fechadas, no duplicidad por fuente, vacaciones, y duplicado de fecha verificados.');

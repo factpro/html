@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-23
 Versión de partida verificada: V62
-Versión actual del build: V72.53
+Versión actual del build: V72.54
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.53: 414d6f4592bc4e48a05e716ddaa93794bff880ef (V72.52). Consultar main para el último commit.
+Base verificada para V72.54: 1606d958fb4712c3b360e3f7307e79d600ecab71 (V72.53). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -269,3 +269,9 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 
 - Pagos > Planillas > + Planilla y Preparar pago desde Remuneraciones abren el diálogo nativo compartido (amplio y responsive), con listado de fondo, selección de trabajador/todos, período y fuente, validaciones y resumen preliminar. El footer contiene Cancelar y Generar borrador. Al volver de formularios auxiliares se conserva la preparación; Cerrar/Escape cancela sin crear obligación. Generar usa el flujo original y reemplaza el modal con el detalle del borrador. Se mantiene el motor, Egresos, reportes y Honorarios sin cambios.
 - Pruebas de ruta, cancelación, selección, retorno y generación en almacenamiento de prueba; CSS de una columna en móvil y cuerpo desplazable del diálogo compartido. Validación física de iPad pendiente.
+
+### V72.54 — Planilla masiva y revisión por excepción
+
+- Nueva planilla y borrador: tabla única con bruto, descuentos, neto y validación calculada por trabajador; búsqueda, filtro Por revisar/Validados, resumen y detalle por fila. Los importes incompletos son provisionales. No se obliga a revisar líneas limpias; una observación exige sustento/revisión según el motor y bloquea aprobación si faltan datos. En preparación no se omite a un trabajador vigente sin contrato o remuneración: se informa y bloquea generación completa. Un período aprobado abre su snapshot, no recalcula historia.
+- En el mismo editor mensual se ven y ajustan bonos, comisiones, horas extra, incidencias fechadas (falta o minutos), detalle AFP/ONP, aportes y demás conceptos. Ajustes explícitamente guardados se almacenan en payInputs/payNovelties, no generan egresos ni cambian sueldo contractual. Revisión de advertencias en preparación se conserva al generar solo si coincide exactamente cálculo/fuente/período. Parámetros avanzados plegados, alertas solo en detalle.
+- Las incidencias manuales se validan por fecha/jornada/contrato, requieren sustento, y alimentan el mismo cálculo existente sin almacenar marcaciones ficticias. En modo Asistencia se ignoran las entradas manuales de incidencia y HE; se advierte si quedaron guardadas. Vacaciones/permiso coincidente impide sumar la incidencia manual y exige corregir. Los demás módulos y fórmulas existentes se mantienen; las reglas fiscales no fueron revalidadas en esta entrega.

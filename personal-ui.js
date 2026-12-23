@@ -287,24 +287,24 @@ payrollCalc=function(e,m,source='Asistencia'){
  setConcept(l,'c107',due.filter(x=>x.type==='Préstamo').reduce((s,x)=>s+x.amount,0));
  return recalcTotals(l)
 };
-function pRunCandidates(){return state.employees.filter(e=>!pPayrollWorker||e.id===pPayrollWorker).map(e=>payrollCalc(e,pMonth,pSource)).filter(Boolean)}
-function pPreviewBox(lines=pRunCandidates(),validation=''){
- let base=lines.reduce((a,l)=>a+l.base,0),income=lines.reduce((a,l)=>a+l.income,0),ded=lines.reduce((a,l)=>a+l.deduct,0),neto=lines.reduce((a,l)=>a+net(l),0),extra=lines.reduce((a,l)=>a+(l.items.find(x=>x.id==='c002')?.amount||0),0);
- return '<div class="p-run-inputs"><div class="p-run-field"><label>Trabajador</label>'+pWorkerSelect(pPayrollWorker,'pPayrollWorker=this.value;render()',true)+'</div><div class="p-run-field"><label>Período</label>'+pMonthControl()+'</div><div class="p-run-field"><label>Fuente de cálculo</label><select aria-label="Fuente de cálculo" onchange="pSource=this.value;render()"><option '+(pSource==='Asistencia'?'selected':'')+'>Asistencia</option><option '+(pSource==='Manual'?'selected':'')+'>Manual</option></select></div></div>'+validation+'<div class="p-calendar-layout p-run-layout"><div class="p-card"><h2>Trabajadores del período</h2><div class="p-scroll"><table class="p-gridtable" style="min-width:530px"><thead><tr><th>Trabajador</th><th>Base</th><th>Extras</th><th>Descuentos</th><th>Neto</th></tr></thead><tbody>'+lines.map(l=>'<tr><td>'+esc(l.name)+'<small class="sub">'+esc(l.calc.regime)+' · '+esc(l.calc.pension)+'</small></td><td>'+money(l.base)+'</td><td>'+money(l.income)+'</td><td>'+money(l.deduct)+'</td><td><b>'+money(net(l))+'</b></td></tr>').join('')+(!lines.length?'<tr><td colspan="5">No hay remuneraciones vigentes para el período.</td></tr>':'')+'</tbody></table></div><div class="p-actions" style="margin-top:13px"><button onclick="pGoAttendance()">Ver asistencia</button><button onclick="go(\'rrhh-remuneraciones\')">Modificar sueldo</button></div></div><div class="p-card"><h2>Resumen preliminar</h2>'+pKv('Sueldo base',money(base))+pKv('Horas extra',money(extra))+pKv('Otros ingresos',money(income-extra))+pKv('Descuentos pensionarios',money(lines.reduce((a,l)=>a+l.items.filter(x=>['c101','c102','c103','c104'].includes(x.id)).reduce((b,x)=>b+x.amount,0),0)))+pKv('Faltas y tardanzas',money(lines.reduce((a,l)=>a+(l.items.find(x=>x.id==='c108')?.amount||0),0)))+pKv('Adelantos y préstamos',money(lines.reduce((a,l)=>a+l.items.filter(x=>['c106','c107'].includes(x.id)).reduce((b,x)=>b+x.amount,0),0)))+pKv('Total descuentos',money(ded))+'<div class="p-total"><span>Neto estimado</span><b>'+money(neto)+'</b></div><p class="p-note">Propuesta mensual. Confirma las bases, cobertura de salud, AFP, quinta categoría y licencias antes de aprobar. Una marca faltante no equivale a una falta.</p></div></div>'
-}
+function pPeriodWorkers(m=pMonth){const end=PR.endMonth(m),start=m+'-01';return state.employees.filter(e=>e.join<=end&&(!e.exit||e.exit>=start)&&!(e.status==='Cesado'&&!e.exit))}
+function pRunCandidates(){return pPeriodWorkers().filter(e=>!pPayrollWorker||e.id===pPayrollWorker).map(e=>payrollCalc(e,pMonth,pSource)).filter(Boolean).map(l=>pmApplyPrepareReview(l,pMonth,pSource))}
+function pPreviewBox(lines=pRunCandidates()){return pmCompactPreview(lines)}
+
 const originalPayrollList=payroll;
 payroll=function(){if(pPayrollWorker&&!emp(pPayrollWorker)){pPayrollWorker='';pInitialPayroll=false;}if(pPayrollWorker===''){let e=activeEmps().find(x=>x.personalDemo);if(e&&!pInitialPayroll){pPayrollWorker=e.id;}}pInitialPayroll=true;originalPayrollList();app.innerHTML=pPreviewBox()+app.innerHTML;}
 let pInitialPayroll=true;
 function pGenerateRun(){
+ state=api.read();const existingApproved=state.runs.find(p=>p.month===pMonth&&!['Borrador','Anulada'].includes(p.status));const candidates=existingApproved?[]:pRunCandidates();if(!existingApproved&&(pPrepareRows(candidates).some(r=>!r.line)||!candidates.length))return toast('Completa la remuneración y contrato de los trabajadores seleccionados.');
  let existing=state.runs.find(p=>p.month===pMonth&&p.status!=='Anulada');if(existing){
    if(existing.status!=='Borrador'){pPrepareRun=false;render();runDetail(existing.id);return toast('El período ya está aprobado.')}
-   if(!confirm('Ya existe una planilla en borrador. ¿Actualizar los trabajadores seleccionados y reemplazar sus ajustes manuales?'))return;
-   let lines=pRunCandidates();if(lines.some(l=>net(l)<0)||!lines.length)return toast('Revisa los importes de los trabajadores.');
+   if(!confirm('Ya existe una planilla en borrador. ¿Actualizar los trabajadores seleccionados con los datos y novedades vigentes?'))return;
+   let lines=candidates;if(lines.some(l=>net(l)<0)||!lines.length)return toast('Revisa los importes de los trabajadores.');
    if(pPayrollWorker){let other=existing.lines.filter(l=>l.employee!==pPayrollWorker);if(other.length&&(existing.source||'Asistencia')!==pSource)return toast('La planilla existente usa otra fuente. Selecciona la misma fuente o recalcula todos los trabajadores.');lines=[...other,...lines];}Object.assign(existing,{source:pSource,lines,label:'Mensual'});persist();pPrepareRun=false;render();runDetail(existing.id);return;
  }
- let lines=pRunCandidates();if(!lines.length||lines.some(l=>net(l)<0))return toast('Revisa los trabajadores e importes.');let p={id:uid(),month:pMonth,label:'Mensual',source:pSource,status:'Borrador',lines};state.runs.unshift(p);persist();pPrepareRun=false;render();runDetail(p.id);
+ let lines=candidates;if(!lines.length||lines.some(l=>net(l)<0))return toast('Revisa los trabajadores e importes.');let p={id:uid(),month:pMonth,label:'Mensual',source:pSource,status:'Borrador',lines};state.runs.unshift(p);persist();pPrepareRun=false;render();runDetail(p.id);
 }
-newRun=function(){pPaymentTab='planillas';pPrepareRun=true;pMonth=today().slice(0,7);pPayrollWorker='';pSource='Manual';render();}
+newRun=function(){pmPrepareReviews.clear();pPaymentTab='planillas';pPrepareRun=true;pMonth=today().slice(0,7);pPayrollWorker='';pSource='Manual';render();}
 const pExistingRunDetail=runDetail;
 runDetail=function(id){pExistingRunDetail(id);let p=state.runs.find(x=>x.id===id);if(!p||p.status!=='Borrador')return;let b=[...$('mf').querySelectorAll('button')].find(x=>x.textContent==='Actualizar desde asistencia');if(b){b.textContent='Recalcular borrador';b.onclick=()=>{if(!confirm('¿Recalcular la planilla con los datos vigentes? Se reemplazarán los ajustes manuales del borrador.'))return;p.lines=p.lines.map(l=>payrollCalc(emp(l.employee),p.month,p.source||'Asistencia')||l);persist();render();runDetail(id)}}}
 approveRun=function(id){
