@@ -321,3 +321,18 @@ button.p-m-cell:hover{transform:none;box-shadow:0 0 0 2px #b8cdfb}
  dialog#modal .p-line-layout>div{min-width:0}
  @media(max-width:950px){dialog#modal .p-line-layout{grid-template-columns:1fr}}
 }
+
+/* V72.55: dated incidence inputs stay in the editor with a read-only motor amount. */
+@media screen {
+ dialog#modal .p-inc-row{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px;padding:12px;border:1px solid #e2e8f0;border-radius:9px;margin-top:10px}
+ dialog#modal .p-inc-row>.field{grid-column:auto;min-width:0;margin:0}
+ dialog#modal .p-inc-row .field[hidden]{display:none!important}
+ dialog#modal .p-inc-row input[type=date]{min-inline-size:0;max-width:100%}
+ dialog#modal .p-inc-row button{justify-self:end;align-self:end;min-height:36px}
+ dialog#modal .p-inc-amount{align-self:end;min-height:42px;padding:7px 9px;background:#f1f6fc;border-radius:7px;overflow-wrap:anywhere}
+ dialog#modal .p-inc-amount span,dialog#modal .p-inc-rates span{display:block;font-size:12px;color:#64748b}
+ dialog#modal .p-inc-amount b,dialog#modal .p-inc-rates b{display:block;color:#1d3555;font-size:14px;margin-top:3px}
+ dialog#modal .p-inc-rates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:#f8fafc;border-radius:8px;padding:10px;margin:10px 0}
+ dialog#modal .p-preview-status{margin:10px 0 0;padding:9px 12px;color:#92400e;background:#fffbeb;border-radius:8px;font-size:12px;line-height:1.4}
+ @media(max-width:420px){dialog#modal .p-inc-row{grid-template-columns:1fr}dialog#modal .p-inc-row button{justify-self:end}}
+}

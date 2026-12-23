@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-23
 Versión de partida verificada: V62
-Versión actual del build: V72.54
+Versión actual del build: V72.55
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.54: 1606d958fb4712c3b360e3f7307e79d600ecab71 (V72.53). Consultar main para el último commit.
+Base verificada para V72.55: a497e0a0be138000f6b0456688d8fed12505c4be (V72.54). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -275,3 +275,10 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Nueva planilla y borrador: tabla única con bruto, descuentos, neto y validación calculada por trabajador; búsqueda, filtro Por revisar/Validados, resumen y detalle por fila. Los importes incompletos son provisionales. No se obliga a revisar líneas limpias; una observación exige sustento/revisión según el motor y bloquea aprobación si faltan datos. En preparación no se omite a un trabajador vigente sin contrato o remuneración: se informa y bloquea generación completa. Un período aprobado abre su snapshot, no recalcula historia.
 - En el mismo editor mensual se ven y ajustan bonos, comisiones, horas extra, incidencias fechadas (falta o minutos), detalle AFP/ONP, aportes y demás conceptos. Ajustes explícitamente guardados se almacenan en payInputs/payNovelties, no generan egresos ni cambian sueldo contractual. Revisión de advertencias en preparación se conserva al generar solo si coincide exactamente cálculo/fuente/período. Parámetros avanzados plegados, alertas solo en detalle.
 - Las incidencias manuales se validan por fecha/jornada/contrato, requieren sustento, y alimentan el mismo cálculo existente sin almacenar marcaciones ficticias. En modo Asistencia se ignoran las entradas manuales de incidencia y HE; se advierte si quedaron guardadas. Vacaciones/permiso coincidente impide sumar la incidencia manual y exige corregir. Los demás módulos y fórmulas existentes se mantienen; las reglas fiscales no fueron revalidadas en esta entrega.
+
+
+### V72.55 — Incidencias y cálculo visible
+
+- Al agregar una incidencia manual, no borrar los totales ni el detalle calculado mientras se introduce fecha, tipo, minutos o sustento. Vista preliminar distinta de guardar: una fecha pendiente no se aplica; una incidencia con fecha válida se calcula aun sin sustento y se marca provisional; una inválida se omite con alerta. El guardado sigue exigiendo fechas completas, sustento y validación estricta. Si un importe temporalmente vacío impide calcular, mantener el último resultado claramente señalado como desactualizado.
+- Valor día/hora de referencia y descuento estimado por fila, leídos del motor existente, no un campo editable ni una segunda fórmula. Vigencia salarial por fecha; total c108 aplica límites y redondeo conjunto. DSO continúa como ajuste separado revisado, no se automatiza en esta versión. No cambiar tasas ni importes de cálculo previos; conservar las fuentes Manual/Asistencia y el bloqueo de períodos aprobados.
+- Mejor distribución de fecha/tipo/minutos/descuento en el modal, sin columnas estrechas. Build, 13 suites y regresiones de importes, fecha vacía, sustento, inválidas y cambios de vigencia. iPad físico pendiente.

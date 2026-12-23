@@ -77,15 +77,15 @@
   const fullSalary=n(i.salary),days=n(i.days),salary=money(i.base??fullSalary*days/30),fixed=money(n(profile.fixed)*days/30);
   const family=profile.family==='SI'&&(i.regime==='General'||profile.familySpecial==='SI')?money(n(p.rmv)*p.family):0;
   if(profile.family==='SI'&&!family)warnings.push('Asignación familiar en régimen especial: validar derecho conservado o acuerdo');
-  const hours=n(i.hours)||8,rate=(fullSalary+n(profile.fixed)+family)/30/hours,marks=i.marks||[];
-  let missingMinutes=0,absence=0,he25=0,he35=0,holiday=0,unpaid=n(i.unpaidDays),attendanceDed=0,extraValue=0,afp=null;const salaryAt=d=>typeof i.salaryAt==='function'?n(i.salaryAt(d)):fullSalary,rateAt=d=>(salaryAt(d)+n(profile.fixed)+family)/30/hours;
+  const hours=n(i.hours)||8,rate=(fullSalary+n(profile.fixed)+family)/30/hours,marks=i.marks||[],attendanceDetails=[];
+  let missingMinutes=0,absence=0,he25=0,he35=0,holiday=0,unpaid=n(i.unpaidDays),attendanceDed=0,extraValue=0,afp=null;const salaryAt=d=>typeof i.salaryAt==='function'?n(i.salaryAt(d)):fullSalary,dayAt=d=>(salaryAt(d)+n(profile.fixed))/30,rateAt=d=>(salaryAt(d)+n(profile.fixed)+family)/30/hours;
   for(const m of marks){
-   if(m.status==='Falta'){absence++;attendanceDed+=(salaryAt(m.date)+n(profile.fixed))/30;continue}
+   if(m.status==='Falta'){absence++;const amount=dayAt(m.date);attendanceDed+=amount;attendanceDetails.push({date:m.date,kind:'Falta',amount:money(amount),rate:money(amount)});continue}
    if(m.status!=='Presente')continue;
    const special=m.workKind==='Feriado sin sustitución'||m.workKind==='Descanso sin sustitución';
    if(special){holiday+=Math.min(hours,n(m.worked??m.ordinary))*rateAt(m.date)*2;if(n(m.worked)>hours)warnings.push('Revisar sobretiempo en feriado/descanso');continue}
    if(m.workKind==='Descanso compensado'||m.workKind==='Feriado compensado')continue;
-   const missing=Math.max(0,n(m.shortage??(n(m.late)+n(m.early)+n(m.breakOver))),n(m.late)+n(m.early)+n(m.breakOver));missingMinutes+=missing;attendanceDed+=rateAt(m.date)*missing/60;let h25=Math.min(2,n(m.ot)),h35=Math.max(0,n(m.ot)-2);he25+=h25;he35+=h35;extraValue+=rateAt(m.date)*(h25*1.25+h35*1.35)
+   const missing=Math.max(0,n(m.shortage??(n(m.late)+n(m.early)+n(m.breakOver))),n(m.late)+n(m.early)+n(m.breakOver));missingMinutes+=missing;const amount=rateAt(m.date)*missing/60;attendanceDed+=amount;if(missing)attendanceDetails.push({date:m.date,kind:'Minutos',minutes:missing,amount:money(amount),rate:money(rateAt(m.date))});let h25=Math.min(2,n(m.ot)),h35=Math.max(0,n(m.ot)-2);he25+=h25;he35+=h35;extraValue+=rateAt(m.date)*(h25*1.25+h35*1.35)
   }
   const nov=i.novelties||{};if(i.manualHours){he25=n(i.manualHours.h25);he35=n(i.manualHours.h35);extraValue=rate*(he25*(1+p.he25)+he35*(1+p.he35))}const extra=money(i.extraAmount??extraValue);const unpaidValue=Array.isArray(i.unpaidDates)?i.unpaidDates.reduce((a,d)=>a+(salaryAt(d)+n(profile.fixed))/30,0):(fullSalary+n(profile.fixed))/30*unpaid;
   const absenceDed=money(Math.min(salary+fixed,attendanceDed+unpaidValue));
@@ -121,7 +121,7 @@
   if(tax){add('c105','Renta de quinta categoría','Descuento',tax.withholding,tax.projected);if(tax.refund>0)warnings.push('Posible devolución de quinta: revisar regularización antes de pagar')}
   if(nov.subsidy)warnings.push('Subsidio: revisar sustento y tratamiento tributario/pensionario');
   const deduction=lines.filter(x=>x.type==='Descuento').reduce((a,x)=>a+x.amount,0),income=lines.filter(x=>x.type==='Ingreso').reduce((a,x)=>a+x.amount,0),employer=lines.filter(x=>x.type==='Aporte empleador').reduce((a,x)=>a+x.amount,0);
-  return {base:salary,lines,income:money(income),deduct:money(deduction),employer:money(employer),net:money(salary+income-deduction),cost:money(salary+income-absenceDed-n(nov.dso)+employer),rate:money(rate),he25,he35,absence,missingMinutes,unpaid,taxable5,remunerative,pensionBase,healthBase,tax,afp,issues,warnings,params:p};
+  return {base:salary,lines,income:money(income),deduct:money(deduction),employer:money(employer),net:money(salary+income-deduction),cost:money(salary+income-absenceDed-n(nov.dso)+employer),rate:money(rate),dayRate:money((fullSalary+n(profile.fixed))/30),attendanceDetails,he25,he35,absence,missingMinutes,unpaid,taxable5,remunerative,pensionBase,healthBase,tax,afp,issues,warnings,params:p};
  }
  return {R,params,periodSalary,afpRates,monthDays,salarySegments,calendarDays,dateEnd,annualTax,fifth,regularAverage,cts,gratification,vacation,severance,honorarios,payroll,money};
 });

@@ -1,5 +1,9 @@
 # Historial de versiones — Orden HTML
 
+## V72.55 — 2026-12-23
+
+- Personal: al añadir una incidencia, conservar cálculo y totales, mostrar valor día/hora y descuento por fecha; distinguir vista preliminar de guardado con sustento obligatorio. Fecha y minutos incompletos/incorrectos no se aplican sin aviso. Diseño adaptable con inputs separados. Motor conserva sus fórmulas y DSO como ajuste revisado. Build y 13 suites con regresiones específicas. iPad físico pendiente.
+
 ## V72.54 — 2026-12-23
 
 - Personal: nueva planilla y borrador masivos con tabla compacta, validación por excepción, filtro y búsqueda; detalle por trabajador con conceptos calculados, ajustes mensuales, incidencias manuales fechadas y parámetros avanzados plegados. Mantiene el motor y los egresos existentes.

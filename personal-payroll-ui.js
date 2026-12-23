@@ -158,23 +158,30 @@ function pmLineData(r,l){
  return {r,l,e,m,source,master,input,profile,nov,reference};
 }
 function pmNumber(label,k,value,w='w4'){return field(label,k,value,'number',w,'min="0" step="0.01" required')}
-function pmLineRead(d,v){
- const input={employee:d.e.id,month:d.m,profile:{}},nov={...d.nov,employee:d.e.id,month:d.m,note:String(v.note||'').trim()};
+function pmLineRead(d,v,strict=true){
+ const pending=[],input={employee:d.e.id,month:d.m,profile:{}},nov={...d.nov,employee:d.e.id,month:d.m,note:String(v.note||'').trim()};
  const number=k=>{const x=v[k];if(x==null||x===''||!Number.isFinite(+x)||+x<0)throw Error('Completa los importes con valores válidos.');return PM.money(+x)};
  const base=number('base');if(base!==d.reference.base)input.base=base;
  for(const [key,,vals] of pmInputFields){const a=v['pi_'+key];if(!vals.some(x=>(Array.isArray(x)?x[0]:x)===a))throw Error('Selecciona una opción válida.');if(a!==d.master[key])input.profile[key]=a}
  for(const [key] of pmInputMoney){const a=number('pi_'+key);if(a!==Number(d.master[key]||0))input.profile[key]=a}
  for(const [key] of pmNovelFields)nov[key]=number('pn_'+key);
  if(d.source==='Manual'){
-  input.manual25=number('manual25');input.manual35=number('manual35');input.manualIncidents=Object.keys(v).filter(k=>k.startsWith('inc_date_')).map(k=>{const i=k.slice(9),date=v[k],kind=v['inc_kind_'+i];return {date,kind,minutes:kind==='Falta'?0:Number(v['inc_minutes_'+i])}}).filter(a=>a.date||a.minutes);
-  if(input.manualIncidents.length){if(!nov.note)throw Error('Indica el sustento de las incidencias manuales.');let begin=d.e.join>d.m+'-01'?d.e.join:d.m+'-01',finish=d.e.exit&&d.e.exit<PM.dateEnd(d.m)?d.e.exit:PM.dateEnd(d.m),ct=state.contracts.filter(x=>x.employee===d.e.id&&x.start<=finish&&(!x.end||x.end>=begin)).sort((a,b)=>b.start.localeCompare(a.start))[0];if(ct?.start>begin)begin=ct.start;if(ct?.end&&ct.end<finish)finish=ct.end;pmManualFacts(d.e,d.m,input,begin,finish,true);}
+  input.manual25=number('manual25');input.manual35=number('manual35');
+  const incidents=Object.keys(v).filter(k=>k.startsWith('inc_date_')).map(k=>{const i=k.slice(9),date=v[k],kind=v['inc_kind_'+i];return {date,kind,minutes:kind==='Falta'?0:Number(v['inc_minutes_'+i])}});
+  if(incidents.some(a=>!a.date)){const msg='Selecciona la fecha de cada incidencia o quita la fila vacía.';if(strict)throw Error(msg);pending.push(msg)}
+  input.manualIncidents=incidents.filter(a=>a.date);
+  if(input.manualIncidents.length){
+   if(!nov.note){const msg='Indica el sustento de las incidencias antes de guardar.';if(strict)throw Error(msg);pending.push(msg)}
+   if(strict){let begin=d.e.join>d.m+'-01'?d.e.join:d.m+'-01',finish=d.e.exit&&d.e.exit<PM.dateEnd(d.m)?d.e.exit:PM.dateEnd(d.m),ct=state.contracts.filter(x=>x.employee===d.e.id&&x.start<=finish&&(!x.end||x.end>=begin)).sort((a,b)=>b.start.localeCompare(a.start))[0];if(ct?.start>begin)begin=ct.start;if(ct?.end&&ct.end<finish)finish=ct.end;pmManualFacts(d.e,d.m,input,begin,finish,true);}
+  }
  }else{input.manual25=d.input.manual25||0;input.manual35=d.input.manual35||0;input.manualIncidents=d.input.manualIncidents||[]}
- return {input,nov};
+ return {input,nov,pending};
 }
 let pmEditor=null,pmIncIndex=0;
 function pmIncidentRow(a={}){
  const i=pmIncIndex++,date=a.date||'',kind=a.kind||'Falta',minutes=a.minutes||0;
- return '<div class="p-inc-row">'+field('Fecha','inc_date_'+i,date,'date','w4')+sel('Incidencia','inc_kind_'+i,[['Falta','Falta día completo'],['Minutos','Tardanza / retiro (minutos)']],kind,'w4')+field('Minutos','inc_minutes_'+i,minutes,'number','w4','min="0" step="1"')+'<button type="button" title="Quitar incidencia" onclick="this.parentElement.remove();document.getElementById(\'form\').elements.reviewed.checked=false;pmLinePreview()">Quitar</button></div>';
+ const bounds=pmEditor?'min="'+esc(pmEditor.m+'-01')+'" max="'+esc(PM.dateEnd(pmEditor.m))+'"':'';
+ return '<div class="p-inc-row">'+field('Fecha','inc_date_'+i,date,'date','w4',bounds)+sel('Incidencia','inc_kind_'+i,[['Falta','Falta día completo'],['Minutos','Tardanza / retiro (minutos)']],kind,'w4')+field('Minutos','inc_minutes_'+i,minutes,'number','w4','min="0" step="1"')+'<div class="p-inc-amount"><span>Descuento estimado</span><b id="pmIncAmount_'+i+'">—</b></div><button type="button" title="Quitar incidencia" onclick="this.parentElement.remove();document.getElementById(\'form\').elements.reviewed.checked=false;pmLinePreview()">Quitar</button></div>';
 }
 function pmAddIncident(){ $('pmIncidents').insertAdjacentHTML('beforeend',pmIncidentRow());$('form').elements.reviewed.checked=false;pmLinePreview() }
 function pmPrepareEdit(id){
@@ -193,11 +200,11 @@ function pmOpenLineEditor(d){
  const section=(title,body)=>'<section class="p-card p-line-section"><h2>'+title+'</h2>'+body+'</section>';
  const selectField=([k,title,opts])=>sel(title,'pi_'+k,opts,p[k]||'','w4');
  const common=section('Novedades del período','<div class="fields">'+pmNovelFields.slice(0,2).map(([k,t])=>pmNumber(t,'pn_'+k,d.nov[k]||0,'w6')).join('')+(source==='Manual'?pmNumber('Horas extra autorizadas · 25%','manual25',d.input.manual25||0,'w6')+pmNumber('Horas extra autorizadas · 35%','manual35',d.input.manual35||0,'w6'):'')+'</div>'+
- (source==='Manual'?'<div class="p-inc-top"><b>Faltas y minutos no trabajados</b><button type="button" onclick="pmAddIncident()">+ Incidencia</button></div><div id="pmIncidents">'+(d.input.manualIncidents||[]).map(pmIncidentRow).join('')+'</div><p class="p-note">Solo fechas laborables del período. No registres permisos o vacaciones aquí.</p>':'<p class="p-note">Horas extra, faltas y tardanzas provienen únicamente de Asistencia aprobada.</p>')+
+ (source==='Manual'?'<div class="p-inc-top"><b>Faltas y minutos no trabajados</b><button type="button" onclick="pmAddIncident()">+ Incidencia</button></div><div id="pmIncidents">'+(d.input.manualIncidents||[]).map(pmIncidentRow).join('')+'</div><p class="p-note">El descuento se calcula automáticamente según la fecha y la jornada. No registres permisos o vacaciones aquí. El total aplica el redondeo y los límites del motor; descanso semanal (DSO) se revisa por separado.</p>':'<p class="p-note">Horas extra, faltas y tardanzas provienen únicamente de Asistencia aprobada.</p>')+
  '<details class="p-line-advanced" '+(pmNovelFields.slice(2).some(([k])=>Number(d.nov[k]||0)>0)?'open':'')+'><summary>Otros ingresos, descuentos y ajustes</summary><div class="fields">'+pmNovelFields.slice(2).map(([k,t])=>pmNumber(t,'pn_'+k,d.nov[k]||0,'w6')).join('')+'</div></details><div class="fields">'+area('Observación / sustento','note',d.nov.note||l.note||'')+'</div>');
  const advanced='<details class="p-card p-line-advanced" '+(current.calc?.motor?.issues.some(t=>/pensionario|AFP|salud|SIS/.test(t))?'open':'')+'><summary>Remuneración, pensión y salud</summary><div class="fields">'+pmNumber('Base del período (S/)','base',current.base,'w6')+field('Remuneración según vigencia','reference',d.reference.base,'number','w6','readonly')+
  pmNumber('Otros remunerativos fijos (S/mes)','pi_fixed',p.fixed||0)+selectField(pmInputFields[4])+selectField(pmInputFields[5])+selectField(pmInputFields[6])+pmInputFields.slice(0,4).map(selectField).join('')+pmInputMoney.slice(1).map(([k,t])=>pmNumber(t,'pi_'+k,p[k]||0)).join('')+'</div><p class="p-note">Ajustes solo para este mes; no modifican la ficha salarial.</p><div id="pmLineRates" class="p-form-preview"></div><button type="button" onclick="pmResetLine()">Usar datos de ficha</button></details>';
- modal(l.name+' · Detalle de planilla','<form id="form" onsubmit="event.preventDefault();pmSaveLine()"><div id="pmLineTotals" class="p-form-preview"></div><div class="p-line-layout"><div>'+common+advanced+'</div><div id="pmLineCalc"></div></div>'+'<label id="pmLineReview" class="p-inline" style="margin:12px 0" hidden><input type="checkbox" name="reviewed" '+(l.reviewed?'checked':'')+'> Confirmo haber revisado las alertas del cálculo.</label><div id="error" class="error"></div></form>',(d.prepare?'<button onclick="closeModal()">Volver</button>':'<button onclick="runDetail(\''+id+'\')">Volver</button>')+'<button class="primary" type="submit" form="form">'+(d.prepare?'Guardar ajustes':'Guardar')+'</button>',true);
+ modal(l.name+' · Detalle de planilla','<form id="form" onsubmit="event.preventDefault();pmSaveLine()"><div id="pmLineTotals" class="p-form-preview"></div><div id="pmPreviewStatus" class="p-preview-status" role="status" hidden></div><div class="p-line-layout"><div>'+common+advanced+'</div><div id="pmLineCalc"></div></div>'+'<label id="pmLineReview" class="p-inline" style="margin:12px 0" hidden><input type="checkbox" name="reviewed" '+(l.reviewed?'checked':'')+'> Confirmo haber revisado las alertas del cálculo.</label><div id="error" class="error"></div></form>',(d.prepare?'<button onclick="closeModal()">Volver</button>':'<button onclick="runDetail(\''+id+'\')">Volver</button>')+'<button class="primary" type="submit" form="form">'+(d.prepare?'Guardar ajustes':'Guardar')+'</button>',true);
  $('form').oninput=ev=>{if(ev.target.name!=='reviewed')$('form').elements.reviewed.checked=false;pmLinePreview()};$('form').onchange=pmLinePreview;pmLinePreview();
 }
 
@@ -209,18 +216,25 @@ function pmLinePreview(){
  const d=pmEditor,f=$('form');if(!d||!f)return;const v=fv(),afp=v.pi_pension==='AFP';for(const k of Object.keys(v).filter(k=>k.startsWith('inc_kind_'))){const control=f.elements['inc_minutes_'+k.slice(9)];if(control){control.closest('label').hidden=v[k]==='Falta';}}
  for(const k of ['afp','afpMode'])f.elements['pi_'+k].closest('label').hidden=!afp;
  f.elements.pi_sis.closest('label').hidden=v.pi_health!=='SIS';
- try{const a=pmLineRead(d,v),l=payrollCalc(d.e,d.m,d.source,{input:a.input,novelties:a.nov});if(!l)return;const x=l.calc.motor,p=x.profile,rate=x.afp,q=x.params,pct=n=>n==null?'Pendiente':(n*100).toFixed(2)+'%';
+ try{const a=pmLineRead(d,v,false),l=payrollCalc(d.e,d.m,d.source,{input:a.input,novelties:a.nov});if(!l)throw Error('Revisa la remuneración y el contrato vigente.');const x=l.calc.motor,p=x.profile,rate=x.afp,q=x.params,pct=n=>n==null?'Pendiente':(n*100).toFixed(2)+'%';
   const blocks=[['Base pensionaria',money(x.pensionBase)],['Base salud',money(x.healthBase)],['Valor hora',money(x.rate)]];
   if(p.pension==='AFP')blocks.push(['Fondo obligatorio',pct(rate?.aporte)],['Prima seguro',pct(rate?.prima)],['Tope asegurable',rate?money(rate.tope):'Pendiente'],['Comisión sobre sueldo',pct(rate?.flujo)],...(p.afpMode==='Saldo'?[['Comisión sobre saldo anual',pct(rate?.saldo)]]:[]));
   if(p.pension==='ONP')blocks.push(['ONP',pct(q.onp)]);if(['EsSalud','EPS'].includes(p.health))blocks.push(['EsSalud',pct(q.essalud)]);
   $('pmLineRates').innerHTML=blocks.map(([t,n])=>'<div><span>'+t+'</span><b>'+n+'</b></div>').join('');
-  const pending=x.issues.length>0;
+  const pending=x.issues.length>0||a.pending.length>0;
+  const seen=new Set();
+  for(const k of Object.keys(v).filter(k=>k.startsWith('inc_date_'))){
+   const i=k.slice(9),date=v[k],kind=v['inc_kind_'+i],row=$('pmIncAmount_'+i);if(!row)continue;
+   const detail=!seen.has(date)&&x.attendanceDetails?.find(t=>t.date===date&&t.kind===kind&&(kind==='Falta'||t.minutes===+v['inc_minutes_'+i]));
+   row.textContent=!date?'Elige fecha':detail?money(detail.amount):'No aplicada';if(detail)seen.add(date);
+  }
+  $('pmPreviewStatus').hidden=!a.pending.length;$('pmPreviewStatus').textContent=a.pending.length?'Vista preliminar · '+a.pending.join(' '):'';
   $('pmLineTotals').innerHTML=[['Ingresos',money(l.base+l.income)],['Descuentos',money(l.deduct)],['Aportes empresa',money(l.employer)],[pending?'Neto provisional':'Neto a pagar',money(net(l))],['Costo empresa',money(x.cost)]].map(([t,n])=>'<div><span>'+t+'</span><b>'+n+'</b></div>').join('');
   const rows=[{name:'Remuneración base',type:'Ingreso',amount:l.base},...l.items];if(afp&&p.afpMode==='Saldo'&&rate)rows.push({name:'Comisión sobre sueldo (saldo)',type:'Descuento',amount:0});const missing=x.issues.map(t=>'<li>'+esc(t)+'</li>').join(''),warnings=x.warnings.map(t=>'<li>'+esc(t)+'</li>').join('');
   const alertActions=pmAlertRows([l],d.m,d.source,d.prepare?'':d.r.id);const note=afp&&p.afpMode==='Saldo'?'<p class="p-note">La comisión anual se cobra al fondo administrado, no al sueldo. En la planilla solo se retienen fondo y seguro.</p>':'';
-  $('pmLineCalc').innerHTML='<section class="p-card" style="margin-top:10px"><div class="p-top"><div><h2>Detalle calculado</h2><p>'+esc(d.m)+' · '+esc(l.calc.regime)+' · '+esc(d.source)+'</p></div><button type="button" onclick="go(\'rrhh-formulas\')">Fórmulas</button></div><div class="p-scroll"><table class="p-gridtable" style="min-width:360px"><thead><tr><th>Concepto</th><th>Tipo</th><th>Importe</th></tr></thead><tbody>'+rows.map(a=>'<tr><td>'+esc(a.name)+'</td><td>'+esc(a.type)+'</td><td><b>'+money(a.amount)+'</b></td></tr>').join('')+'</tbody></table></div>'+note+'<details class="p-line-advanced"><summary>Bases y cálculo tributario</summary><div class="p-form-preview">'+[['UIT',q.uit?money(q.uit):'Pendiente'],['Renta anual proyectada',x.tax?money(x.tax.projected):'Pendiente'],['Retenciones previas',x.tax?money(x.tax.retained):'Pendiente'],['Quinta del mes',x.tax?money(x.tax.withholding):'Pendiente'],['Horas 25%',x.he25],['Horas 35%',x.he35]].map(([t,n])=>'<div><span>'+t+'</span><b>'+n+'</b></div>').join('')+'</div></details>'+(missing||warnings?'<div class="p-note"><strong>'+(pending?'Datos pendientes antes de aprobar':'Revisión del cálculo')+'</strong>'+alertActions+'</div>':'')+'</section>';
+  $('pmLineCalc').innerHTML='<section class="p-card" style="margin-top:10px"><div class="p-top"><div><h2>Detalle calculado</h2><p>'+esc(d.m)+' · '+esc(l.calc.regime)+' · '+esc(d.source)+'</p></div><button type="button" onclick="go(\'rrhh-formulas\')">Fórmulas</button></div><div class="p-inc-rates"><div><span>Valor día de referencia</span><b>'+money(x.dayRate)+'</b></div><div><span>Valor hora de referencia</span><b>'+money(x.rate)+'</b></div></div><div class="p-scroll"><table class="p-gridtable" style="min-width:360px"><thead><tr><th>Concepto</th><th>Tipo</th><th>Importe</th></tr></thead><tbody>'+rows.map(a=>'<tr><td>'+esc(a.name)+'</td><td>'+esc(a.type)+'</td><td><b>'+money(a.amount)+'</b></td></tr>').join('')+'</tbody></table></div>'+note+'<details class="p-line-advanced"><summary>Bases y cálculo tributario</summary><div class="p-form-preview">'+[['UIT',q.uit?money(q.uit):'Pendiente'],['Renta anual proyectada',x.tax?money(x.tax.projected):'Pendiente'],['Retenciones previas',x.tax?money(x.tax.retained):'Pendiente'],['Quinta del mes',x.tax?money(x.tax.withholding):'Pendiente'],['Horas 25%',x.he25],['Horas 35%',x.he35]].map(([t,n])=>'<div><span>'+t+'</span><b>'+n+'</b></div>').join('')+'</div></details>'+(missing||warnings?'<div class="p-note"><strong>'+(pending?'Datos pendientes antes de aprobar':'Revisión del cálculo')+'</strong>'+alertActions+'</div>':'')+'</section>';
   $('pmLineReview').hidden=!x.warnings.length;$('error').textContent='';d.preview=l;
- }catch(e){d.preview=null;$('error').textContent=e.message;$('pmLineTotals').innerHTML='';$('pmLineRates').innerHTML='';$('pmLineCalc').innerHTML=''}
+ }catch(e){d.preview=null;$('error').textContent=e.message;$('pmPreviewStatus').hidden=false;$('pmPreviewStatus').textContent='Último cálculo disponible · completa los campos para actualizar. '+e.message;for(const k of Object.keys(v).filter(k=>k.startsWith('inc_date_'))){const row=$('pmIncAmount_'+k.slice(9));if(row)row.textContent='Pendiente';}}
 }
 function pmSaveLine(){
  const d=pmEditor;if(!d)return;const v=fv();state=api.read();const r=d.prepare?null:state.runs.find(x=>x.id===d.r.id&&x.status==='Borrador'&&x.month===d.m);const i=r?.lines.findIndex(x=>x.employee===d.e.id)??-1;

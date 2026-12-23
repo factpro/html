@@ -99,3 +99,11 @@ assert.equal(vm.runInContext("overlap54.calc.motor.absence",c),0);
 assert.ok(vm.runInContext("overlap54.calc.motor.issues.some(t=>t.includes('coincide con vacaciones'))",c));
 assert.throws(()=>vm.runInContext("pmManualFacts(e54,m54,inc54,m54+'-01',PM.dateEnd(m54),true)",c),/vacaciones o permiso/);
 console.log('V72.54: incidencias manuales fechadas, no duplicidad por fuente, vacaciones, y duplicado de fecha verificados.');
+
+// V72.55: exact amounts displayed from the same engine (including salary changes and rounding).
+x=pay({marks:[{date:'2026-12-02',status:'Falta'},{date:'2026-12-03',status:'Presente',shortage:30}]});
+assert.equal(x.dayRate,50);assert.equal(x.rate,6.25);assert.equal(get(x,'c108'),53.13);
+assert.deepEqual(x.attendanceDetails,[{date:'2026-12-02',kind:'Falta',amount:50,rate:50},{date:'2026-12-03',kind:'Minutos',minutes:30,amount:3.13,rate:6.25}]);
+x=pay({salaryAt:d=>d<'2026-12-16'?1500:1800,marks:[{date:'2026-12-02',status:'Falta'},{date:'2026-12-17',status:'Falta'}]});
+assert.equal(get(x,'c108'),110);assert.deepEqual(x.attendanceDetails.map(t=>t.amount),[50,60]);
+console.log('V72.55: desglose por fecha, valor día/hora y descuento exacto del motor comprobados.');
