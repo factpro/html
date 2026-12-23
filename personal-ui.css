@@ -178,3 +178,35 @@ dialog.wide.p-worker-modal {width:min(940px,calc(100% - 24px));max-height:calc(1
 
 /* V72.28: conditional fields in the single live payroll editor. */
 #form .field[hidden],#pmLineReview[hidden]{display:none!important}#pmLineTotals{margin-top:0}#pmLineCalc .p-scroll{overflow-x:auto}#form .p-card .fields{margin-top:10px}
+
+/* V72.48 — shared Personal dialogs: viewport-based sizing, fixed header/footer, scrolling body. */
+dialog[open].p-worker-modal,dialog[open].p-worker-detail,dialog[open].p-salary-modal{
+  box-sizing:border-box;width:min(1080px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;display:flex;flex-direction:column;overflow:hidden
+}
+dialog[open].p-worker-detail{width:min(980px,calc(100% - 32px))}
+dialog[open].p-salary-modal{width:min(820px,calc(100% - 32px))}
+:is(.p-worker-modal,.p-worker-detail,.p-salary-modal) .modalhead,
+:is(.p-worker-modal,.p-worker-detail,.p-salary-modal) .modalfoot{flex:0 0 auto;background:#fff}
+:is(.p-worker-modal,.p-worker-detail,.p-salary-modal) .modalbody{min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain}
+:is(.p-worker-modal,.p-worker-detail,.p-salary-modal) .modalfoot{flex-wrap:wrap}
+.p-salary-list .tablewrap{overflow-x:auto}
+.p-salary-list table{min-width:720px}
+.p-salary-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;white-space:normal}
+.p-salary-actions .link{white-space:nowrap;padding:6px 0}
+.p-salary-area{margin-left:38px}.p-salary-worker{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.p-form-details{margin:10px 0;border:1px solid var(--line);border-radius:9px;background:#fff;overflow:hidden}
+.p-form-details summary{cursor:pointer;padding:12px;font-size:13px;font-weight:600;color:#374151;background:#f6f7fb}
+.p-form-details>.fields{padding:12px}.p-worker-advanced>.card{border:0;border-radius:0;box-shadow:none}
+.p-worker-detail .tabs{overflow-x:auto;white-space:nowrap;max-width:100%}
+@media(max-width:700px){
+ dialog[open].p-worker-modal,dialog[open].p-worker-detail,dialog[open].p-salary-modal{width:calc(100% - 16px);max-height:calc(100dvh - 16px)}
+ .p-salary-modal .modalfoot>button,.p-worker-modal .modalfoot>button{flex:1 1 auto;min-height:40px}
+ .p-salary-worker{flex-wrap:wrap}
+ .p-salary-list table{min-width:660px}
+}
+@media(max-width:520px){
+ :is(.p-worker-modal,.p-worker-detail,.p-salary-modal) .modalhead{padding:11px 12px}
+ :is(.p-worker-modal,.p-worker-detail,.p-salary-modal) .modalbody{padding:10px}
+ :is(.p-worker-modal,.p-worker-detail,.p-salary-modal) .modalfoot{padding:9px 10px}
+ .p-salary-modal .p-form-preview{grid-template-columns:1fr}
+}

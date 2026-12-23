@@ -1,5 +1,10 @@
 # Historial de versiones — Orden HTML
 
+## V72.48 — 2026-12-23
+
+- Personal: alta independiente, historial/vigencias, filtros y métricas de remuneraciones, selección explícita de trabajador y un solo editor de sueldo mensual. Perfil de trabajador con información adicional plegable. Accesos Trabajadores/Remuneraciones primero; Preparar pago reutiliza Planilla Manual y el flujo de Egreso vinculado ya existente.
+- Ampliación responsive de los modales de trabajador, ficha y remuneración con scroll propio y acciones permanentes. No se cambia el motor, reglas legales, otras aplicaciones ni los datos de ejemplo. Pendiente estructurar incidencias manuales, mapeo a catálogo y vencimientos, según sección 12. Build y 13 suites correctas; navegador Chromium local sin binario, pendiente revisión visual remota.
+
 ## 2026-12-23 — análisis Personal por etapas (documentación, HTML V72.47 sin cambios)
 
 - Revisión de la estructura actual de trabajadores y remuneraciones y del repositorio vigente. Propuesta: comenzar con maestros y preparación de pago manual reutilizando Planilla y Egreso; novedades manuales sin Asistencia, calendario/pagos a cuenta, mapeo a catálogo existente, saldos y reportes sin duplicar. Gradual activación de Asistencia, vacaciones/permisos, adelantos/préstamos y beneficios.

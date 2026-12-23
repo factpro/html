@@ -161,7 +161,7 @@ lineForm=function(id,i){pOrigLineDetail(id,i);let l=state.runs.find(p=>p.id===id
 const pOverviewBeforeCash=pOverview;
 pOverview=function(){pSyncCash();pOverviewBeforeCash()};
 const pWorkerDetailCash=employeeDetail;
-employeeDetail=function(id,tab){pSyncCash();pWorkerDetailCash(id,tab)};
+employeeDetail=function(id,tab){pSyncCash();pWorkerDetailCash(id,tab);$('modal').classList.add('p-worker-detail')};
 function pFormulas(){
  let lines=pRulesGuide.split('\n'),html='',tableOpen=false,bodyOpen=false;
  function endTable(){if(tableOpen){html+=(bodyOpen?'</tbody>':'')+'</table></div>';tableOpen=false;bodyOpen=false}}

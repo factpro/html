@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-23
 Versión de partida verificada: V62
-Versión actual del build: V72.47
+Versión actual del build: V72.48
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.47: 5ba64da252094f22a44d23c34865614ad2585212 (V72.46). Consultar main para el último commit.
+Base verificada para V72.48: e723dde89e0a434a4b82762a155c1dc3e69851bc (V72.47 + documentación). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -233,3 +233,12 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Base verificada V72.47. Prioridad: Trabajadores y Remuneraciones; conservar módulos/rutas existentes, usar Planilla manual simplificada como preparación de obligación/pago. No reconstruir el HTML o crear un segundo módulo de caja. El acuerdo salarial con vigencia no es obligación pagada; separar periodicidad, jornada, base, neto y costo laboral. Sin Asistencia, novedades manuales por fecha/período verificadas (faltas, tardanzas, extras, permisos, bonos), confirmación de cero incidencias cuando corresponda y revisión antes de aprobar; nunca inventar marcas. La integración futura usa la misma fuente normalizada y evita solapamiento.
 - Egreso compartido desde Personal; una obligación aprobada, múltiples asignaciones/pagos cuando corresponda, saldos derivados, vencimientos y reversión auditada. Mapeo pendiente al ID del catálogo existente por concepto, sin códigos ficticios ni confundir con caja/banco. Propuesta de acceso inverso desde Nuevo egreso/Cuentas por pagar; no crear un registro suelto duplicado. Reportes distinguen devengado, pendiente, pago real y proyección. Quincena/semanal son calendario/pago a cuenta de la misma remuneración, no multiplican el bruto.
 - Especificación completa y criterios de aceptación en docs/personal-peru.md, sección 12. Actual Personal ya integra Manual/Asistencia, pagos, hrLinks y paneles parciales; quedan faltas/tardanzas manuales estructuradas, calendario, catálogo y reportes unificados. Activar después Asistencia, permisos/vacaciones, adelantos/préstamos y beneficios usando las mismas obligaciones. Documentación de análisis solamente: código, build y versión V72.47 intactos; no se ejecutaron pruebas de código.
+
+
+## Personal — Trabajadores y Remuneraciones V72.48 (23/12/2026)
+
+- Continuación de V72.47, no reconstrucción. Trabajadores y Remuneraciones son los dos primeros accesos de Personal; se mantienen las rutas, accesos móviles anteriores, los contratos, Asistencia, Planillas, beneficios y demás módulos. Alta de trabajador independiente del sueldo: conserva contrato/jornada y régimen heredado; abre la ficha Remuneración sin generar un acuerdo de importe cero. Ficha y listado ofrecen configurar si no hay sueldo, editar vigente (si no compromete períodos aprobados), nueva vigencia e historial, distinguiendo vigencia futura y sin sueldo. Datos complementarios de planilla plegables, sin eliminar campos.
+- Remuneraciones lista a todos los trabajadores con filtros Todos/Con/Sin remuneración/Cesados; métricas de bases mensuales vigentes, trabajadores configurados, pendientes y futuras vigencias. Nueva remuneración selecciona un trabajador existente y abre el mismo editor que usa la ficha. Base mensual PEN, vigencia, frecuencia, pensión, método habitual, detalles bancarios; el neto se calcula en Planilla, no se confunde con el sueldo bruto. Validar fecha, duplicidad y protección de períodos aprobados. No se implementa cálculo por otras unidades o monedas.
+- Preparar pago global o por trabajador abre Planillas existente con fuente Manual, mes actual y selección; el usuario puede ajustar período, revisar, aprobar y continuar a Egreso vinculado existente. Guardar remuneración no genera obligación ni movimiento. Se conserva fuente Asistencia al acceder desde Asistencia. No se crea otra vista de caja.
+- Corrección de tamaño de modales de alta/edición, ficha e historial y remuneración: ancho adaptable al viewport del iframe, área central desplazable, header/acciones fijos, controles responsivos. No se retoca el modal compartido de otras apps.
+- Pendiente siguiente etapa (sección 12 de docs/personal-peru.md): faltas/tardanzas manuales estructuradas, confirmación de novedades, calendario de vencimientos/pagos a cuenta, mapeo de conceptos a identificadores del catálogo de cuentas, acceso inverso desde Egreso, integración completa de reportes. Modal local Chromium no disponible: faltaba binario ejecutable; no afirmar revisión visual local. Build y 13 suites automatizadas, incluida regresión de alta sin sueldo, historial, registro sin duplicados y enlace manual.

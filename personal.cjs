@@ -2,9 +2,9 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 const navLinks = [
  ['rrhh-empleados','Trabajadores','M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3a4 4 0 0 1 0 8m6 10v-2a4 4 0 0 0-3-4M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8'],
+ ['rrhh-remuneraciones','Remuneraciones','M3 5h18v14H3zM3 9h18m-5 5h2'],
  ['rrhh-asistencia','Asistencia','M12 6v6l4 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18'],
  ['rrhh-nomina','Planillas','M6 3h12v18H6zM9 8h6m-6 4h6m-6 4h4'],
- ['rrhh-remuneraciones','Remuneraciones','M3 5h18v14H3zM3 9h18m-5 5h2'],
  ['rrhh-vacaciones','Vacaciones y permisos','M3 6h18v15H3zM7 3v6m10-6v6M3 11h18m-12 5 2 2 4-4'],
  ['rrhh-beneficios','Beneficios y liquidaciones','M6 3h12v18H6zM9 8h6m-6 4h6m-6 4h4'],
  ['rrhh-adelantos','Adelantos y préstamos','M3 12h18m-6-6 6 6-6 6M3 5h6M3 19h6'],
@@ -21,19 +21,27 @@ function patchWorkerModal(h){
  const bodyStart=block.indexOf('app.innerHTML=`<form',formStart);
  const footerStart=block.indexOf('<div id="error" class="error"></div><div class="formfoot">',bodyStart);
  if(formStart<0||saveStart<0||bodyStart<0||footerStart<0||footerStart>saveStart)throw Error('Personal: estructura de formulario inesperada');
- // Keep every input and conditional section from the original employee form.
+ // Keep the original person/contract fields; remuneration is now configured independently.
  const regimeSelect="sel('Régimen laboral','regime',['General','Microempresa (REMYPE)','Pequeña empresa (REMYPE)','Otro / por verificar'],'General','w4')";
  const rawBody=block.slice(bodyStart+'app.innerHTML='.length,footerStart)+'</form>`';
  if(!rawBody.includes(regimeSelect))throw Error('Personal: régimen inicial no encontrado');
- const body=rawBody.replace(regimeSelect,"pRegimeReadout(null,today(),'w4')").replace('</form>`','${pmWorkerFields(e)}</form>`');
+ const salaryAt=rawBody.indexOf("+card('Remuneración inicial'");
+ const editAt=rawBody.indexOf(':`<section class="card"><div class="head"><h2>Contrato y remuneración',salaryAt);
+ const editEnd=rawBody.indexOf('</section>`}',editAt);
+ if(salaryAt<0||editAt<0||editEnd<0)throw Error('Personal: bloque inicial de remuneración ausente');
+ const workerBody=rawBody.slice(0,salaryAt)+":''}"+rawBody.slice(editEnd+'</section>`}'.length);
+ const body=workerBody.replace(regimeSelect,"pRegimeReadout(null,today(),'w4')").replace('</form>`','${pmWorkerFields(e)}</form>`');
  const opener="function newEmployee(){employeeForm(null)}function editEmployee(id){employeeForm(id)}function employeeForm(id=null){state=api.read();if(id&&!emp(id))return toast('Trabajador no encontrado.');editing=id;api.edit=null;let e=emp(editing)||{},c=contract(editing)||{},r=comp(editing)||{};const body="+body+";modal(editing?'Editar trabajador':'Nuevo trabajador',body,'<div id=\"error\" role=\"alert\" class=\"error p-worker-error\"></div><button type=\"button\" onclick=\"closeModal()\">Cancelar</button><button class=\"primary\" type=\"submit\" form=\"form\">'+(editing?'Guardar cambios':'Crear trabajador')+'</button>',true);$('modal').classList.add('p-worker-modal');if(!editing)pBindRegimeReadout(null,'cstart');}";
  let save=block.slice(saveStart);
  const tail="persist();api.edit=null;go('rrhh-empleados')";
  if(!save.includes(tail))throw Error('Personal: guardado de trabajador inesperado');
+ const initialComp="state.comps.push({id:uid(),employee:id,start:v.rstart,amount:round(v.amount),frequency:v.frequency,pension:v.pension,pensionRef:v.pensionRef,method:v.method,account:v.account,bank:v.bank})";
+ if(!save.includes(initialComp))throw Error('Personal: guardado inicial de remuneración ausente');
+ save=save.replace(initialComp,'');
  save=save.replace("function saveEmployee(){let v=fv();","function saveEmployee(){let v=fv();state=api.read();if(editing&&!emp(editing))return err('El trabajador ya no está disponible.');if(!pmValidateProfile(v,editing))return;")
    .replace("let id=editing||uid(),e=","let inherited=!editing?pContractRegime(null,v.cstart):null;if(!editing&&(!v.cstart||!pRegimeValid(inherited.regime)))return err('Configura el régimen laboral de empresa vigente para la fecha del contrato en Personal > Configuración.');if(!editing)pEnsureCompanyHistory();let id=editing||uid(),e=")
    .replace("regime:v.regime,start:v.cstart","regime:inherited.regime,regimeOrigin:'empresa',start:v.cstart")
-   .replace(tail,"pmSaveProfile(v,e);const wasEditing=!!editing;persist();api.edit=null;editing=null;closeModal();render();toast(wasEditing?'Trabajador actualizado.':'Trabajador creado.')");
+   .replace(tail,"pmSaveProfile(v,e);const wasEditing=!!editing;persist();api.edit=null;editing=null;closeModal();render();toast(wasEditing?'Trabajador actualizado.':'Trabajador creado.');if(!wasEditing)employeeDetail(id,'Remuneración')");
  return h.slice(0,start)+opener+save+h.slice(end);
 }
 function patchLaborForms(h){
@@ -60,7 +68,18 @@ module.exports=function patchPersonal(s){
  const tidy=h=>h.replace(/Recursos humanos/g,'Personal').replaceAll('RR. HH.','Personal').replace(/Nóminas/g,'Planillas').replace(/nóminas/g,'planillas').replace(/Nómina/g,'Planilla').replace(/nómina/g,'planilla').replaceAll('Nuevo empleado','Nuevo trabajador').replaceAll('Crear empleado','Crear trabajador').replaceAll("listbar('Empleado'","listbar('Trabajador'").replaceAll("'Empleado','Área","'Trabajador','Área");
  for(const k of [...Object.keys(v).filter(k=>k.startsWith('rrhh-')),...Object.keys(names)]){
    let h=names[k]?original.replace("const MODE='empleados'","const MODE='"+names[k]+"'"):v[k];
-   h=patchLaborForms(patchWorkerModal(tidy(h)));h=h.replace('cost=l=>round(l.base+l.income+l.employer)','cost=l=>l.calc?.motor?.cost??round(l.base+l.income+l.employer)');
+   h=patchLaborForms(patchWorkerModal(tidy(h)));
+   h=h.replace("metric('Contratos con fecha fin',activeEmps().filter(e=>contract(e.id)?.end).length,'Ver seguimiento en Contratos','calendar','amber')","metric('Con remuneración',activeEmps().filter(e=>pCompAt(e.id)).length,'Base vigente','calendar','amber')")
+    .replace("s+(comp(e.id)?.amount||0)","s+Number(pCompAt(e.id)?.amount||0)")
+    .replace("'Suma referencial de bases'","'Bases mensuales vigentes'")
+    .replace('<td class="num">${money(comp(e.id)?.amount)}</td>','<td class="num">${pWorkerSalaryCell(e)}</td>')
+    .replace("let c=contract(id),r=comp(id);let tabs=","let c=contract(id),r=pCompAt(id);let tabs=")
+    .replace("<dd>${money(r?.amount)}</dd>","<dd>${r?money(r.amount):'Sin remuneración vigente'}</dd>")
+    .replace("'Trabajador','Área / cargo','Ingreso'","'Trabajador','Área / centro de costo','Ingreso'")
+    .replace("${esc(e.role||'—')}<span class=\"sub\">${esc(e.area||'—')}</span>","${esc(e.area||'Sin área')}<span class=\"sub\">${esc(e.center||'Sin centro de costo')}</span>")
+    .replace("<button class=\"link end\" onclick=\"compForm('${id}')\">+ Nueva remuneración</button>","${pSalaryHistoryActions(e,r)}")
+    .replace("state.comps.filter(x=>x.employee===id).map(x=>","(state.comps.filter(x=>x.employee===id).sort((a,b)=>b.start.localeCompare(a.start)).map(x=>")
+    .replace("${badge(x.id===r?.id?'Última registrada':'Histórica',x.id===r?.id?'blue':'')}</div>`).join('')","${badge(x.id===r?.id?'Vigente':x.start>today()?'Programada':'Histórica',x.id===r?.id?'green':x.start>today()?'blue':'')}</div>`).join('')||'<p class=\"empty\">Sin remuneraciones registradas. Selecciona Nueva remuneración para configurar el sueldo.</p>')");h=h.replace('cost=l=>round(l.base+l.income+l.employer)','cost=l=>l.calc?.motor?.cost??round(l.base+l.income+l.employer)');
    // The live engine validates clean lines automatically; explicit review is reserved for actual alerts.
    h=h.replace("if(p.lines.some(l=>!l.reviewed))return err('Debes revisar todos los trabajadores antes de aprobar.');","if(p.lines.some(l=>!l.reviewed&&!l.calc?.motor))return err('Revisa los registros históricos sin cálculo vigente.');");
    h=h.replace("p.lines.filter(l=>l.reviewed).length+' / '+p.lines.length+' revisados'","p.lines.filter(l=>l.calc?.motor&&!l.calc.motor.issues.length&&(!l.calc.motor.warnings.length||l.reviewed)).length+' / '+p.lines.length+' validados'");
@@ -103,7 +122,7 @@ module.exports=function patchPersonal(s){
  replace("function routeURL(key){return '#/'+encodeURIComponent(key)}","function routeURL(key){return '#/'+(personalRouteAliases[key]||encodeURIComponent(key))}");
  // Dedicated nav preserves mobile menu and rest of app unchanged.
  const dockMarker='<button type="button" data-dock="mas"';
- const personalDock=navLinks.slice(0,3).map(([k,t,d])=>'<button type="button" data-dock="'+k+'" data-personal-dock aria-label="'+t+'"><span class="dock-icon">'+icon(d)+'</span><span class="dock-label">'+t+'</span></button>').join('');
+ const personalDock=navLinks.filter(([k])=>['rrhh-empleados','rrhh-asistencia','rrhh-nomina'].includes(k)).map(([k,t,d])=>'<button type="button" data-dock="'+k+'" data-personal-dock aria-label="'+t+'"><span class="dock-icon">'+icon(d)+'</span><span class="dock-label">'+t+'</span></button>').join('');
  replace(dockMarker,personalDock+dockMarker);
  const dockKey="const key=currentRoute==='inicio'?'inicio':currentRoute==='venta'?'venta':group==='Productos'?'productos':group==='Ventas'?'documentos':'mas';";
  replace(dockKey,"const key=(currentRoute==='personal'||currentRoute?.startsWith('rrhh-'))?(['rrhh-empleados','rrhh-asistencia','rrhh-nomina'].includes(currentRoute)?currentRoute:'mas'):currentRoute==='inicio'?'inicio':currentRoute==='venta'?'venta':group==='Productos'?'productos':group==='Ventas'?'documentos':'mas';");

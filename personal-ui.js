@@ -169,13 +169,65 @@ function pSaveMark(id,d){
  let x={...old,employee:id,date:d,status:v.status,workKind:v.workKind||'Ordinaria',entry:present?v.entry:'',lunchOut:present?v.lunchOut||'':'',lunchIn:present?v.lunchIn||'':'',out:present?v.out||'':'',breakMin:present?Number(v.breakMin||0):0,...p,...q,ot:present&&v.out&&v.authorizeExtra?q.availableExtra:0,approved:!!v.approved&&(!present||!!v.out),note:v.note,audit:[...(old?.audit||[]),{date:new Date().toISOString(),before:old?{entry:old.entry,lunchOut:old.lunchOut,lunchIn:old.lunchIn,out:old.out,status:old.status,ot:old.ot,approved:old.approved}:null,note:v.note}]};
  state.marksPE=(state.marksPE||[]).filter(x=>x.employee!==id||x.date!==d);state.marksPE.push(x);persist();closeModal();render();toast('Asistencia guardada.');
 }
+// Remunerations are effective-dated agreements; the same editor is used from the worker and list.
+function pCompAt(id,date=today()){return state.comps.filter(x=>x.employee===id&&x.start<=date).sort((a,b)=>b.start.localeCompare(a.start))[0]}
+function pWorkerSalaryCell(e){let r=pCompAt(e.id);return r?money(r.amount):e.status==='Activo'?'<button class="link" onclick="event.stopPropagation();pEditSalary(\''+esc(e.id)+'\',\'new\')">Configurar</button>':'—'}
 function pRemunerations(){
- let es=state.employees.filter(e=>matches(e));
- app.innerHTML=metrics(metric('Sueldo base mensual',money(activeEmps().reduce((s,e)=>s+Number(comp(e.id)?.amount||0),0)),'Trabajadores activos','wallet'),metric('Con remuneración',activeEmps().filter(e=>comp(e.id)).length,'Configurados','users'),metric('Por revisar',activeEmps().filter(e=>!comp(e.id)||comp(e.id)?.pension==='Por definir').length,'Datos pendientes','file','amber'),metric('Frecuencia','Mensual','Simulación disponible','calendar'))+'<section class="card listcard"><div class="toolbar"><div class="search">'+ic('search')+'<input id="q" placeholder="Buscar trabajador" value="'+esc(query)+'" oninput="search(this.value)"></div>'+'<button onclick="go(\'rrhh-conceptos\')">Conceptos de planilla</button>'+'</div>'+table(['Trabajador','Régimen','Sueldo base','Frecuencia','Pensión','Vigencia',''],es.map(e=>{let r=comp(e.id);return '<tr><td>'+person(e)+'</td><td>'+esc(pWorkerRegimeAt(e.id))+'</td><td><b>'+money(r?.amount)+'</b></td><td>'+esc(r?.frequency||'—')+'</td><td>'+esc(r?.pension||'—')+'</td><td>'+fmt(r?.start)+'</td><td><button class="link" onclick="pEditSalary(\''+e.id+'\')">Editar</button><button class="link" onclick="employeeDetail(\''+e.id+'\',\'Remuneración\')">Historial</button></td></tr>'}).join(''))+footer(es.length)+'</section>';
+ let es=state.employees.filter(e=>matches(e)&&(filter==='Todos'||filter==='Con remuneración'&&e.status==='Activo'&&pCompAt(e.id)||filter==='Sin remuneración'&&e.status==='Activo'&&!pCompAt(e.id)||filter==='Cesados'&&e.status==='Cesado'));
+ let active=activeEmps(),configured=active.filter(e=>pCompAt(e.id)),missing=active.length-configured.length;
+ const bar=listbar('Remuneración','pChooseSalary()',['Todos','Con remuneración','Sin remuneración','Cesados'],'Buscar trabajador, documento o área…').replace('<button class="black"','<button onclick="go(\'rrhh-empleados\')">Trabajadores</button><button onclick="pPreparePayment()">Preparar pago</button><button class="black"');
+ app.innerHTML=metrics(metric('Sueldo base mensual',money(configured.reduce((s,e)=>s+Number(pCompAt(e.id).amount||0),0)),'Bases vigentes · personal activo','wallet'),metric('Con remuneración',configured.length,'Trabajadores activos','users','green'),metric('Sin remuneración',missing,'Por configurar','file','amber'),metric('Programadas',active.filter(e=>state.comps.some(r=>r.employee===e.id&&r.start>today())).length,'Vigencias futuras','calendar'))+'<section class="card listcard p-salary-list">'+bar+table(['Trabajador','Base mensual','Frecuencia de pago','Vigente desde','Estado',''],es.map(e=>{
+  let r=pCompAt(e.id),future=state.comps.some(x=>x.employee===e.id&&x.start>today()),status=e.status==='Cesado'?badge('Cesado'):r?badge('Vigente','green'):future?badge('Programada','blue'):badge('Sin remuneración','amber');
+  return rowClick(e.id,'pSalaryDetail','<td>'+person(e)+'<span class="sub p-salary-area">'+esc(e.area||'Sin área')+'</span></td><td><b>'+(r?money(r.amount):'—')+'</b></td><td>'+esc(r?.frequency||'—')+'</td><td>'+(r?fmt(r.start):'—')+'</td><td>'+status+'</td><td><div class="p-salary-actions">'+(e.status==='Activo'?'<button class="link" onclick="event.stopPropagation();pEditSalary(\''+esc(e.id)+'\',\''+(r?'edit':'new')+'\')">'+(r?'Editar':'Configurar')+'</button>':'')+'<button class="link" onclick="event.stopPropagation();pSalaryDetail(\''+esc(e.id)+'\')">Historial</button>'+(e.status==='Activo'&&r?'<button class="link p-pay-link" onclick="event.stopPropagation();pPreparePayment(\''+esc(e.id)+'\')">Preparar pago</button>':'')+'</div></td>');
+ }).join(''))+footer(es.length)+'</section>';
 }
-function pEditSalary(id){let e=emp(id),r=comp(id)||{};modal('Remuneración · '+name(e),'<form id="form" onsubmit="event.preventDefault();pSaveSalary(\''+id+'\')"><div class="fields">'+field('Sueldo mensual (S/)','amount',r.amount||1500,'number','w6','required min="0" step="0.01"')+field('Vigencia desde','start',r.start||today(),'date','w6','required')+sel('Sistema pensionario','pension',['Por definir','ONP','AFP','No aplica'],r.pension||'Por definir','w6')+sel('Frecuencia de pago','frequency',['Mensual','Quincenal','Semanal'],r.frequency||'Mensual','w6')+'</div><div class="p-form-preview" id="pSalaryPreview"></div><p class="p-note">La planilla editable calcula el mes completo. Los pagos de frecuencias más cortas pueden registrarse parcialmente. AFP y otros descuentos requieren revisar las tasas aplicables.</p><div id="error" class="error"></div></form>','<button onclick="closeModal()">Cancelar</button><button class="primary" form="form" type="submit">Guardar remuneración</button>');$('form').oninput=pSalaryPreview;pSalaryPreview()}
-function pSalaryPreview(){let v=fv(),n=Number(v.amount)||0,pen=v.pension==='ONP'?n*.13:v.pension==='AFP'?n*.10:0;$('pSalaryPreview').innerHTML='<div><span>Base mensual</span><b>'+money(n)+'</b></div><div><span>Descuento pensionario '+(v.pension==='AFP'?'(aporte base)':'')+'</span><b>'+money(pen)+'</b></div><div><span>Neto preliminar</span><b>'+money(n-pen)+'</b></div>'}
-function pSaveSalary(id){let v=fv(),e=emp(id),r=comp(id)||{},c=contract(id);if(!v.start||!Number.isFinite(+v.amount)||+v.amount<0)return err('Revisa el sueldo y la vigencia.');const existing=state.comps.find(x=>x.employee===id&&x.start===v.start);if(existing&&state.runs.some(p=>!['Borrador','Anulada'].includes(p.status)&&p.month>=v.start.slice(0,7)&&p.lines.some(l=>l.employee===id)))return err('Hay planillas aprobadas. Registra una nueva vigencia posterior.');if(state.runs.some(p=>!['Borrador','Anulada'].includes(p.status)&&p.month>=v.start.slice(0,7)&&p.lines.some(l=>l.employee===id)))return err('La vigencia debe ser posterior a los períodos aprobados.');let record={...r,...v,id:existing?.id||uid(),employee:id,amount:round(v.amount)};delete record.regime;if(existing)state.comps=state.comps.map(x=>x.id===existing.id?record:x);else state.comps.push(record);persist();closeModal();render();toast('Remuneración actualizada.')}
+function pSalaryDetail(id){employeeDetail(id,'Remuneración')}
+function pSalaryHistoryActions(e,r){
+ if(e.status!=='Activo')return '';
+ return '<div class="p-salary-actions end">'+(r?'<button type="button" class="link" onclick="pEditSalary(\''+esc(e.id)+'\',\'edit\',true)">Editar vigente</button><button type="button" class="link p-pay-link" onclick="pPreparePayment(\''+esc(e.id)+'\')">Preparar pago</button>':'')+'<button type="button" class="link" onclick="compForm(\''+esc(e.id)+'\')">+ '+(r?'Nueva vigencia':'Nueva remuneración')+'</button></div>'
+}
+
+function pChooseSalary(){
+ state=api.read();let es=activeEmps();
+ if(!es.length){modal('Nueva remuneración','<p class="empty">Primero registra un trabajador activo.</p>','<button onclick="closeModal()">Cancelar</button><button class="primary" onclick="closeModal();go(\'rrhh-empleados\')">Ir a trabajadores</button>');return}
+ modal('Nueva remuneración','<div class="fields">'+sel('Trabajador','salaryWorker',[['','Seleccionar trabajador'],...es.map(e=>[e.id,name(e)+' · '+e.doc])],'','w12')+'</div>','<button onclick="closeModal()">Cancelar</button><button class="primary" id="pSalaryContinue" disabled>Continuar</button>');
+ $('modal').classList.add('p-salary-modal');
+ let input=$('mb').querySelector('[name="salaryWorker"]'),button=$('pSalaryContinue');if(input&&button){input.onchange=()=>button.disabled=!input.value;button.onclick=()=>{if(input.value)pEditSalary(input.value,'new')}}
+}
+function pEditSalary(id,mode='edit',fromDetail=false){
+ state=api.read();let e=emp(id);if(!e||e.status!=='Activo')return toast('Selecciona un trabajador activo.');let current=pCompAt(id),prior=current||comp(id)||{},edit=mode==='edit'&&!!current;
+ let start=edit?current.start:[today(),e.join||today()].sort().at(-1);if(!edit&&state.comps.some(r=>r.employee===id&&r.start===start))start=PR.shift(start,1);
+ const form='<form id="form" onsubmit="event.preventDefault();pSaveSalary(\''+esc(id)+'\',\''+(edit?'edit':'new')+'\','+fromDetail+')"><div class="p-salary-worker">'+person(e)+'<button type="button" class="link" onclick="pSalaryDetail(\''+esc(id)+'\')">Historial</button></div><div class="fields">'+
+  field('Sueldo base mensual (S/)','amount',prior.amount??'','number','w6','required min="0" step="0.01"')+
+  field('Vigente desde','start',start,'date','w6',edit?'required readonly':'required')+
+  sel('Frecuencia de pago','frequency',['Mensual','Quincenal','Semanal'],prior.frequency||'Mensual','w6')+
+  sel('Sistema pensionario','pension',['Por definir','ONP','AFP','No aplica'],prior.pension||'Por definir','w6')+
+  sel('Medio de pago habitual','method',['Transferencia bancaria','Efectivo','Otro'],prior.method||'Transferencia bancaria','w6')+
+  field('Moneda','currency','PEN · Sol peruano','text','w6','readonly')+'</div>'+
+  '<details class="p-form-details"><summary>Datos adicionales de pago</summary><div class="fields">'+field('AFP / CUSPP (referencia)','pensionRef',prior.pensionRef||'','text','w4')+field('Banco del trabajador','bank',prior.bank||'','text','w4')+field('Cuenta del trabajador','account',prior.account||'','text','w4')+'</div></details>'+
+  '<div class="p-form-preview" id="pSalaryPreview"></div><p class="p-note">Configura el sueldo acordado. El neto se calcula al preparar la planilla; guardar no genera un pago.</p><div id="error" class="error" role="alert"></div></form>';
+ modal((edit?'Editar remuneración':'Nueva remuneración'),form,'<button type="button" onclick="'+(fromDetail?'pSalaryDetail(\''+esc(id)+'\')':'closeModal()')+'">Cancelar</button>'+(edit?'<button type="button" onclick="pEditSalary(\''+esc(id)+'\',\'new\','+fromDetail+')">Nueva vigencia</button>':'')+'<button class="primary" form="form" type="submit">Guardar remuneración</button>',true);
+ $('modal').classList.add('p-salary-modal');$('form').oninput=pSalaryPreview;pSalaryPreview();
+}
+function pSalaryPreview(){
+ let v=fv(),n=Number(v.amount);$('pSalaryPreview').innerHTML='<div><span>Base mensual</span><b>'+(v.amount!==''&&Number.isFinite(n)?money(n):'—')+'</b></div><div><span>Frecuencia de pago</span><b>'+esc(v.frequency||'—')+'</b></div><div><span>Neto por pagar</span><b>En planilla</b></div>'
+}
+function pSaveSalary(id,mode='new',fromDetail=false){
+ let v=fv();state=api.read();let e=emp(id),r=pCompAt(id)||comp(id)||{};
+ if(!e||e.status!=='Activo'||!v.start||v.start<e.join||v.amount===''||!Number.isFinite(+v.amount)||+v.amount<0||!['Mensual','Quincenal','Semanal'].includes(v.frequency)||!['Por definir','ONP','AFP','No aplica'].includes(v.pension))return err('Revisa el trabajador, la remuneración y la fecha de vigencia.');
+ const existing=state.comps.find(x=>x.employee===id&&x.start===v.start);
+ if(mode==='edit'&&(!existing||existing.id!==pCompAt(id)?.id))return err('Cambió la remuneración vigente. Vuelve a abrir el registro.');
+ if(mode==='new'&&existing)return err('Ya existe una remuneración con esta vigencia. Edita ese registro si aún no está cerrado.');
+ if(state.runs.some(p=>!['Borrador','Anulada'].includes(p.status)&&p.month>=v.start.slice(0,7)&&p.lines.some(l=>l.employee===id)))return err('La vigencia debe ser posterior a las planillas aprobadas.');
+ let record={...r,...v,id:existing?.id||uid(),employee:id,amount:round(v.amount)};delete record.regime;delete record.currency;
+ if(existing)state.comps=state.comps.map(x=>x.id===existing.id?record:x);else state.comps.push(record);
+ persist();closeModal();render();toast('Remuneración guardada.');if(fromDetail)pSalaryDetail(id)
+}
+compForm=function(id){pEditSalary(id,'new',true)};
+function pPreparePayment(id=''){
+ state=api.read();if(id&&!pCompAt(id))return toast('Configura primero una remuneración vigente.');
+ api.personalSelection={company:api.company(),target:'nomina',month:today().slice(0,7),worker:id,source:'Manual'};closeModal();go('rrhh-nomina')
+}
 function pLoans(){return state.loans||(state.loans=[])}
 function pBalance(l){return round(l.amount-(l.applied||[]).reduce((s,x)=>s+x.amount,0))}
 function pLoanDue(l,m){if(l.firstMonth>m||l.date>m+'-'+daysMonth(m)||l.status==='Cancelado')return 0;return Math.max(0,Math.min(pBalance(l),l.type==='Adelanto'?pBalance(l):l.installment))}
@@ -350,7 +402,7 @@ function pPunch(key,skip=false){
  state.marksPE=(state.marksPE||[]).filter(a=>a.employee!==e.id||a.date!==d);state.marksPE.push(x);persist();pMonth=d.slice(0,7);pAttDay=d;render();pKioskRender();toast('Marcación registrada.');
 }
 
-render=function(){state=api.read();let choice=api.personalSelection;if(choice&&choice.company===api.company()&&choice.target===pMode){pMonth=choice.month;if(pMode==='asistencia'){pWorker=choice.worker;pAttView=choice.worker?'Por trabajador':'Mensual'}if(pMode==='nomina'){pPayrollWorker=choice.worker;pInitialPayroll=true;pSource='Asistencia'}api.personalSelection=null}if(pMode==='personal')return pOverview();if(pMode==='asistencia')return pAttendance();if(pMode==='remuneraciones')return pRemunerations();if(pMode==='vacaciones')return pVacations();if(pMode==='adelantos')return pLoanPage();if(pMode==='ajustes')return pSettings();if(pMode==='formulas')return pFormulas();personalRender();if(pMode==='empleados'){app.innerHTML=pWithListActions(app.innerHTML,'<button onclick="go(\'rrhh-remuneraciones\')">Remuneraciones</button>'+(!state.employees.some(e=>e.personalDemo)?'<button onclick="pLoadDemo()">Cargar ejemplo</button>':''));}}
+render=function(){state=api.read();let choice=api.personalSelection;if(choice&&choice.company===api.company()&&choice.target===pMode){pMonth=choice.month;if(pMode==='asistencia'){pWorker=choice.worker;pAttView=choice.worker?'Por trabajador':'Mensual'}if(pMode==='nomina'){pPayrollWorker=choice.worker;pInitialPayroll=true;pSource=choice.source==='Manual'?'Manual':'Asistencia'}api.personalSelection=null}if(pMode==='personal')return pOverview();if(pMode==='asistencia')return pAttendance();if(pMode==='remuneraciones')return pRemunerations();if(pMode==='vacaciones')return pVacations();if(pMode==='adelantos')return pLoanPage();if(pMode==='ajustes')return pSettings();if(pMode==='formulas')return pFormulas();personalRender();if(pMode==='empleados'){app.innerHTML=pWithListActions(app.innerHTML,'<button onclick="go(\'rrhh-remuneraciones\')">Remuneraciones</button>'+(!state.employees.some(e=>e.personalDemo)?'<button onclick="pLoadDemo()">Cargar ejemplo</button>':''));}}
 
 
 // Keep the existing list controls on the first row, as in Orden's standard lists.
