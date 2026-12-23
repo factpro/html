@@ -49,18 +49,27 @@
  function authorityRows(s,ledger,c,runId){
   return (s.runs||[]).filter(r=>(!runId||r.id===runId)&&['Aprobada','Pagada','Pago parcial'].includes(r.status)).flatMap(r=>(r.lines||[]).flatMap(l=>(l.items||[]).filter(a=>a.type==='Aporte empleador'||['c101','c102','c103','c104','c105','pe-judicial'].includes(a.id)).map(a=>{let id=r.id+':'+a.id,amount=money(a.amount),paid=totalEntries(ledger,c,'authority',id,l.employee);return {id,run:r.id,month:r.month,employee:l.employee,name:l.name,label:a.name,amount,paid,balance:Math.max(0,money(amount-paid))}})));
  }
+ // Honorarios: a receipt obligation, never a payroll line. Integer-cent balances derive from the same Egreso ledger.
+ function honorNet(h){return money(h.gross-h.retained)}
+ function honorPaid(ledger,c,h){return totalEntries(ledger,c,'honorarios',h.id,h.provider)}
+ function honorBalance(ledger,c,h){return Math.max(0,money(honorNet(h)-honorPaid(ledger,c,h)))}
+ function honorStatus(ledger,c,h){return h.status==='Anulado'?'Anulado':honorBalance(ledger,c,h)===0?'Pagado':honorPaid(ledger,c,h)>0?'Pago parcial':'Pendiente'}
+ function honorReceiptKey(provider,receipt){return String(provider).trim()+'|'+String(receipt).toUpperCase().replace(/\s/g,'')}
+ function honorValidate(s,h){if(!/^\d{11}$/.test(h.provider||'')||!h.name||!/^\d{4}-\d{2}-\d{2}$/.test(h.date)||!/^\d{4}-\d{2}-\d{2}$/.test(h.due)||h.due<h.date||!String(h.receipt||'').trim()||!isAmount(h.gross)||!isAmount(h.retained)||cent(h.gross)<=0||cent(h.retained)>=cent(h.gross))throw Error('Revisa prestador, recibo, fechas e importes.');if((s.honorarios||[]).some(a=>a.id!==h.id&&honorReceiptKey(a.provider,a.receipt)===honorReceiptKey(h.provider,h.receipt)))throw Error('El recibo ya existe en Personal.');return true}
  function financeSummary(s,ledger,c,from,to){
   let cash=(ledger.movements||[]).filter(m=>m.status!=='void'&&m.hrCompany===c&&m.date>=from&&m.date<=to).flatMap(m=>(m.hrLinks||[]).map(l=>({...l,date:m.date,type:m.type,movementId:m.id,amount:l.cents/100})));
   const approved=(s.runs||[]).filter(r=>['Aprobada','Pagada','Pago parcial'].includes(r.status)),wages=approved.filter(r=>r.month>=from.slice(0,7)&&r.month<=to.slice(0,7)).flatMap(r=>r.lines||[]);
   const benefits=(s.benefits||[]).filter(b=>b.rule&&['Aprobado','Pago parcial','Pagado'].includes(b.status));
-  let due=approved.flatMap(r=>r.lines.map(l=>({kind:'Planilla',label:l.name,period:r.month,id:r.id,employee:l.employee,balance:Math.max(0,money(lineNet(l)-paid(ledger,c,r,l)))}))).concat(benefits.map(b=>({kind:'Beneficio',label:b.type,period:b.period,id:b.id,employee:b.employee,balance:Math.max(0,money(b.amount-totalEntries(ledger,c,'benefit',b.id)))})),authorityRows(s,ledger,c).map(a=>({...a,kind:'Retención / aporte',period:a.month}))).filter(x=>x.balance>0);
-  return {cash,due,incoming:money(cash.filter(x=>x.type==='in').reduce((a,x)=>a+x.amount,0)),outgoing:money(cash.filter(x=>x.type==='out').reduce((a,x)=>a+x.amount,0)),wageCost:money(wages.reduce((a,l)=>a+(l.calc?.motor?.cost??(l.base+l.income+l.employer-(l.items||[]).filter(x=>x.id==='c108').reduce((a,x)=>a+x.amount,0))),0)),benefitCost:money(benefits.filter(b=>b.date>=from&&b.date<=to).reduce((a,b)=>a+Math.max(0,(b.calc?.gross??b.amount)-(b.calc?.previous||0)),0))};
+  const receipts=(s.honorarios||[]).filter(h=>h.status!=='Anulado');
+  let due=approved.flatMap(r=>r.lines.map(l=>({kind:'Planilla',label:l.name,period:r.month,id:r.id,employee:l.employee,balance:Math.max(0,money(lineNet(l)-paid(ledger,c,r,l)))}))).concat(benefits.map(b=>({kind:'Beneficio',label:b.type,period:b.period,id:b.id,employee:b.employee,balance:Math.max(0,money(b.amount-totalEntries(ledger,c,'benefit',b.id)))})),authorityRows(s,ledger,c).map(a=>({...a,kind:'Retención / aporte',period:a.month})),receipts.map(h=>({kind:'Honorarios',label:h.name+' · '+h.receipt,period:h.due,id:h.id,employee:h.provider,balance:honorBalance(ledger,c,h)}))).filter(x=>x.balance>0);
+  return {cash,due,honorCost:money(receipts.filter(h=>h.date>=from&&h.date<=to).reduce((a,h)=>a+h.gross,0)),incoming:money(cash.filter(x=>x.type==='in').reduce((a,x)=>a+x.amount,0)),outgoing:money(cash.filter(x=>x.type==='out').reduce((a,x)=>a+x.amount,0)),wageCost:money(wages.reduce((a,l)=>a+(l.calc?.motor?.cost??(l.base+l.income+l.employer-(l.items||[]).filter(x=>x.id==='c108').reduce((a,x)=>a+x.amount,0))),0)),benefitCost:money(benefits.filter(b=>b.date>=from&&b.date<=to).reduce((a,b)=>a+Math.max(0,(b.calc?.gross??b.amount)-(b.calc?.previous||0)),0))};
  }
  function validate(s,ledger,c,links,type,date){
   if(!Array.isArray(links)||!links.length||!date||!['in','out'].includes(type))throw Error('Movimiento incompleto.');
   const keys=new Set();let total=0;
   for(const x of links){const key=[x.kind,x.id,x.employee].join('|');if(keys.has(key)||!Number.isSafeInteger(x.cents)||x.cents<=0)throw Error('Importe o referencia duplicada.');keys.add(key);let max=0,minDate='';
    if(x.kind==='payroll'&&type==='out'){let run=s.runs.find(r=>r.id===x.id),l=run?.lines.find(l=>l.employee===x.employee);if(!l||!['Aprobada','Pagada','Pago parcial'].includes(run.status))throw Error('Planilla no aprobada.');max=cent(lineNet(l)-paid(ledger,c,run,l));minDate=run.month+'-01';}
+   else if(x.kind==='honorarios'&&type==='out'){const h=(s.honorarios||[]).find(h=>h.id===x.id&&h.provider===x.employee&&h.status!=='Anulado');if(!h)throw Error('Recibo de honorarios no disponible.');honorValidate(s,h);max=cent(honorBalance(ledger,c,h));minDate=h.date;}
    else if(x.kind==='authority'&&type==='out'){const row=authorityRows(s,ledger,c).find(a=>a.id===x.id&&a.employee===x.employee);if(!row)throw Error('Retención o aporte no disponible.');max=cent(row.balance);minDate=row.month+'-01';}
    else if(x.kind==='benefit'&&type==='out'){let b=s.benefits.find(b=>b.id===x.id&&b.employee===x.employee);if(!b||!['Aprobado','Pagado','Pago parcial'].includes(b.status))throw Error('Beneficio no aprobado.');max=cent(b.amount-totalEntries(ledger,c,'benefit',b.id));minDate=b.date;}
    else if(['disbursement','recovery'].includes(x.kind)){let l=s.loans.find(l=>l.id===x.id&&l.employee===x.employee);if(!l||l.status==='Cancelado')throw Error('Préstamo no disponible.');minDate=l.date;
@@ -72,5 +81,5 @@
   }return total
  }
  function canVoid(s,m){for(const x of m.hrLinks||[]){if(x.kind==='disbursement'&&loanApplied(s,x.id)>0)return false;}return true}
- return {R,cent,money,leaves,approved,days,shift,endMonth,intersect,benefit,vacationEstimate,vacationTrunca,indemnification,fifthAnnual,entries,totalEntries,lineNet,legacyPaid,paid,loanApplied,loanBalance,loanFunded,due,validate,canVoid,authorityRows,financeSummary};
+ return {R,cent,money,leaves,approved,days,shift,endMonth,intersect,benefit,vacationEstimate,vacationTrunca,indemnification,fifthAnnual,entries,totalEntries,lineNet,legacyPaid,paid,loanApplied,loanBalance,loanFunded,due,validate,canVoid,authorityRows,financeSummary,honorNet,honorPaid,honorBalance,honorStatus,honorReceiptKey,honorValidate};
 });

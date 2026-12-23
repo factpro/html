@@ -66,3 +66,25 @@ for(const key of ['rrhh-empleados','rrhh-asistencia','rrhh-nomina'])assert.ok(bu
 assert.ok(built.includes('if(key==="personal")key="rrhh-empleados"'));
 assert.ok(v['rrhh-empleados']&&v['rrhh-asistencia']&&v['rrhh-nomina']);
 console.log('Personal: menú sin Resumen, Volver, entrada a Trabajadores y accesos móviles correctos.');
+
+// RH is an independent receipt obligation; the shared ledger alone determines payment and balance.
+const rh={id:'rh1',provider:'10000000001',name:'Prestador demo',receipt:'E001-001',date:'2026-12-01',due:'2026-12-20',gross:2000,retained:160,status:'Registrado'};
+s.honorarios=[rh];assert.equal(R.honorValidate(s,rh),true);assert.equal(R.honorNet(rh),1840);
+assert.throws(()=>R.honorValidate(s,{...rh,id:'rh2',receipt:'e001-001'}),/recibo ya existe/);
+assert.throws(()=>R.honorValidate(s,{...rh,retained:2000}),/Revisa/);
+assert.equal(R.honorStatus(ledger,c,rh),'Pendiente');
+const partial=book('out',[link('honorarios','rh1',rh.provider,50000)]);
+assert.equal(R.honorStatus(ledger,c,rh),'Pago parcial');assert.equal(R.honorBalance(ledger,c,rh),1340);
+assert.equal(R.honorBalance(ledger,2,rh),1840);
+assert.throws(()=>book('out',[link('honorarios','rh1',rh.provider,134001)]),/saldo/);
+assert.throws(()=>R.validate(s,ledger,c,[link('honorarios','rh1',rh.provider,100)],'in',d),/Origen/);
+assert.throws(()=>R.validate(s,ledger,c,[link('honorarios','rh1',rh.provider,100)],'out','2026-11-30'),/fecha/);
+let report=R.financeSummary(s,ledger,c,'2026-12-01','2026-12-31');assert.equal(report.honorCost,2000);assert.ok(report.due.some(x=>x.kind==='Honorarios'&&x.balance===1340));assert.ok(report.cash.some(x=>x.kind==='honorarios'&&x.amount===500));
+book('out',[link('honorarios','rh1',rh.provider,134000)]);assert.equal(R.honorStatus(ledger,c,rh),'Pagado');
+partial.status='void';assert.equal(R.honorBalance(ledger,c,rh),500);
+assert.equal(R.honorStatus(ledger,c,rh),'Pago parcial');
+assert.throws(()=>R.validate({...s,honorarios:[{...rh,status:'Anulado'}]},ledger,c,[link('honorarios','rh1',rh.provider,100)],'out',d),/no disponible/);
+assert.match(personalNav,/data-view="rrhh-empleados"[\s\S]*?data-view="rrhh-remuneraciones"[\s\S]*?data-view="rrhh-nomina" title="Pagos"[\s\S]*?data-view="rrhh-asistencia"/);
+assert.ok(built.includes('"rrhh-nomina":"personal/pagos"'));assert.ok(built.includes("if(key==='personal/planillas')key='rrhh-nomina'"));
+assert.ok(v['rrhh-nomina'].includes('Honorarios (RH)')&&v['rrhh-nomina'].includes("pLink('honorarios'"));
+console.log('Pagos al personal: orden, compatibilidad de ruta, recibo independiente, parcial, reversión, duplicidad y reportes comprobados.');

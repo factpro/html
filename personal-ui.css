@@ -233,3 +233,5 @@ button.p-m-cell:hover{transform:none;box-shadow:0 0 0 2px #b8cdfb}
  }
  .p-salary-modal .p-form-preview{grid-template-columns:1fr}
 }
+
+.p-payment-tabs{display:flex;align-items:center;gap:8px;padding:0;margin:0 0 2px;min-width:0}.p-payment-tabs .seg{max-width:100%;display:flex}.p-payment-tabs button{white-space:nowrap;min-height:38px}.p-payment-tabs .on{background:#fff;color:#2563eb;font-weight:700}@media(max-width:520px){.p-payment-tabs .seg{width:100%}.p-payment-tabs .seg>button{flex:1}}

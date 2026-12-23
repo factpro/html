@@ -77,3 +77,18 @@ run('pLayoutModal()');assert.equal(limit,'606px');assert.equal(observed.length,2
 nodes.mf.offsetHeight=120;resize();assert.equal(limit,'558px');
 ctx.window.visualViewport={height:390};run('pLayoutModal()');assert.equal(limit,'180px');
 console.log('V72.49: modales de todas las rutas, límite tablet/móvil, footer multilínea y viewport reducido comprobados.');
+
+// UI contract: create a receipt without generating cash, and pass a partial payment to the shared Egreso.
+// Provider master is reused; no employee, contract, or salary is fabricated for an independent service.
+ctx.parent.OrdenProviders={list:()=>[{ruc:'10000000001',name:'Prestador demo'}]};
+let passed;
+ctx.parent.OrdenHRFinance={read:()=>({movements:[]}),open:(type,items)=>{passed={type,items}}};
+const employeeCount=storage.employees.length,runCount=storage.runs.length;
+run("fv=()=>({provider:'10000000001',receipt:'E001-777',date:'2026-12-01',due:'2026-12-20',gross:'2000',retained:'160',service:'Servicio demo',verified:'on'});pSaveHonor('')");
+assert.equal(storage.honorarios.length,1);assert.equal(storage.honorarios[0].gross,2000);assert.equal(storage.employees.length,employeeCount);assert.equal(storage.runs.length,runCount);assert.equal(passed,undefined);
+run("pSaveHonor('')");assert.equal(storage.honorarios.length,1);assert.match(node('error').textContent,/recibo ya existe/);
+const hid=JSON.stringify(storage.honorarios[0].id);
+run("pPaymentTab='honorarios';pHonorPage()");assert.match(node('app').innerHTML,/Recibo por honorarios/);assert.match(node('app').innerHTML,/Prestador demo/);assert.match(node('app').innerHTML,/Pagar/);
+run(`fv=()=>({amount:500});pHonorPay(${hid})`);
+assert.equal(passed.type,'out');assert.equal(passed.items[0].kind,'honorarios');assert.equal(passed.items[0].cents,50000);assert.equal(passed.items[0].ref,'E001-777');
+console.log('V72.50: flujo UI de recibo independiente y enlace al Egreso existente comprobados.');

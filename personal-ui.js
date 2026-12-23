@@ -1,7 +1,7 @@
 // Personal V3: extend the existing HR state, forms and payroll calculations.
 const personalRender=render, basePayrollCalc=payrollCalc, previousApprove=approveRun;
 const pMode=MODE, pMonthDefault='2026-11', pDays=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
-let pMonth=state.employees.some(e=>e.personalDemo)?pMonthDefault:today().slice(0,7), pWorker='',pAttTab='Calendario', pPayrollWorker='',pSource='Asistencia',pPreview=null;
+let pMonth=state.employees.some(e=>e.personalDemo)?pMonthDefault:today().slice(0,7), pWorker='',pAttTab='Calendario', pPayrollWorker='',pSource='Asistencia',pPreview=null,pPaymentTab='planillas';
 // One shared sizing routine for every Personal modal, including native WebKit dialogs.
 function pModalBodyLimit(height,edge,head,foot,borders=2){
  return Math.max(48,Math.floor(height-2*edge-head-foot-borders));
@@ -422,7 +422,7 @@ function pPunch(key,skip=false){
  state.marksPE=(state.marksPE||[]).filter(a=>a.employee!==e.id||a.date!==d);state.marksPE.push(x);persist();pMonth=d.slice(0,7);pAttDay=d;render();pKioskRender();toast('Marcación registrada.');
 }
 
-render=function(){state=api.read();let choice=api.personalSelection;if(choice&&choice.company===api.company()&&choice.target===pMode){pMonth=choice.month;if(pMode==='asistencia'){pWorker=choice.worker;pAttView=choice.worker?'Por trabajador':'Mensual'}if(pMode==='nomina'){pPayrollWorker=choice.worker;pInitialPayroll=true;pSource=choice.source==='Manual'?'Manual':'Asistencia'}api.personalSelection=null}if(pMode==='personal')return pOverview();if(pMode==='asistencia')return pAttendance();if(pMode==='remuneraciones')return pRemunerations();if(pMode==='vacaciones')return pVacations();if(pMode==='adelantos')return pLoanPage();if(pMode==='ajustes')return pSettings();if(pMode==='formulas')return pFormulas();personalRender();if(pMode==='empleados'){app.innerHTML=pWithListActions(app.innerHTML,'<button onclick="go(\'rrhh-remuneraciones\')">Remuneraciones</button>'+(!state.employees.some(e=>e.personalDemo)?'<button onclick="pLoadDemo()">Cargar ejemplo</button>':''));}}
+render=function(){state=api.read();let choice=api.personalSelection;if(choice&&choice.company===api.company()&&choice.target===pMode){pMonth=choice.month;if(pMode==='asistencia'){pWorker=choice.worker;pAttView=choice.worker?'Por trabajador':'Mensual'}if(pMode==='nomina'){pPaymentTab='planillas';filter='Todos';query='';pPayrollWorker=choice.worker;pInitialPayroll=true;pSource=choice.source==='Manual'?'Manual':'Asistencia'}api.personalSelection=null}if(pMode==='personal')return pOverview();if(pMode==='asistencia')return pAttendance();if(pMode==='remuneraciones')return pRemunerations();if(pMode==='vacaciones')return pVacations();if(pMode==='adelantos')return pLoanPage();if(pMode==='ajustes')return pSettings();if(pMode==='formulas')return pFormulas();personalRender();if(pMode==='empleados'){app.innerHTML=pWithListActions(app.innerHTML,'<button onclick="go(\'rrhh-remuneraciones\')">Remuneraciones</button>'+(!state.employees.some(e=>e.personalDemo)?'<button onclick="pLoadDemo()">Cargar ejemplo</button>':''));}}
 
 
 // Keep the existing list controls on the first row, as in Orden's standard lists.
@@ -432,7 +432,8 @@ function pRaiseListToolbar(root){
  const bar=list?.querySelector(':scope > .toolbar');
  if(!bar)return;
  bar.classList.add('card','p-list-toolbar');
- root.prepend(bar);
+ const tabs=root.firstElementChild;
+ if(tabs?.classList?.contains('p-payment-tabs'))tabs.after(bar);else root.prepend(bar);
 }
 const pRenderBeforeListToolbar=render;
 render=function(){pRenderBeforeListToolbar();pRaiseListToolbar(app)};

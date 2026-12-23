@@ -7,7 +7,7 @@ assert.equal(appForRoute('almacenamiento'),'almacenamiento');assert.equal(appFor
 assert.deepEqual(normalizePins(['pos','pos','unknown','gestion','personal'],APPS,MAX_PINS),['gestion','pos','personal']);
 assert.deepEqual(normalizePins([],APPS,MAX_PINS),['gestion']);
 const html=fs.readFileSync('dist/index.html','utf8');
-assert.ok(html.includes('Orden · Sistema integrado V72.49'));
+assert.ok(html.includes('Orden · Sistema integrado V72.50'));
 assert.ok(html.includes('id="ordenAppRail" aria-label="Aplicaciones de Orden" hidden'));
 for(const id of ['navScroll','personalNav','restaurantMenu','sideCollapse','sideToggle','navveil','ordenMobileDock'])assert.ok(html.includes('id="'+id+'"'),id);
 const nav=html.slice(html.indexOf('id="navScroll"'),html.indexOf('<div class="navfixed">'));
@@ -67,7 +67,7 @@ const doc={body:get('body'),getElementById:get,querySelector:get,querySelectorAl
 get('.worknav .navfoot').textContent='Menú V9 · Prototipo local';
 const navFixed=get('#nav > .navfixed'),railFixed=get('ordenAppRailFixed');
 const brand=get('.worknav .navbrand'),brandIcon=get('.worknav .navbrand i'),brandWord=get('.worknav .navword'),brandVersion=get('.worknav .navbrand small'),brandCollapse=get('sideCollapse'),railBrand=get('ordenAppRailBrand');
-brandWord.textContent='orden';brandVersion.textContent='V72.49';brand.append(brandIcon,brandWord,brandVersion,brandCollapse);
+brandWord.textContent='orden';brandVersion.textContent='V72.50';brand.append(brandIcon,brandWord,brandVersion,brandCollapse);
 const globalGroups=['Aplicaciones','Soporte','Mis pagos'].map(name=>{const g=new Element();g.dataset.group=name;navFixed.append(g);return g});
 const catalogButton=new Element(),supportButton=new Element(),payButton=new Element();
 catalogButton.dataset.view='marketplace';payButton.dataset.view='mis-pagos';

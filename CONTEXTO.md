@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-23
 Versión de partida verificada: V62
-Versión actual del build: V72.49
+Versión actual del build: V72.50
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.49: b87cd8fc3649e394f956a4ce2fa3ef78f8ecd921 (V72.48). Consultar main para el último commit.
+Base verificada para V72.50: fa61bde284780be54f63a31060cd4ede3d1e5689 (V72.49). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -247,3 +247,10 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 
 - Reporte desde iPad: modal de Planilla con encabezado y botones visibles, pero cuerpo colapsado. Se corrige el componente nativo compartido de las 15 vistas de Personal (incluidas las rutas internas), sin cambiar flujos, datos, cálculos ni los demás módulos. El cuerpo ya no depende de flex:1 y altura intrínseca indefinida; usa flujo de bloque y límite medido según viewport disponible, encabezado y pie, incluyendo rotación, cambio de tamaño, teclado y acciones en múltiples filas. Scroll interno y respaldo de scroll del diálogo; encabezado/pie visibles, modal ajustado al contenido, tamaños responsive y tablas con scroll horizontal. Mantener impresión independiente.
 - Build y 13 suites de pruebas aprobadas, incluida regresión del componente en las 15 vistas con cálculos de alto tablet/móvil y pie multilínea. En este entorno no se dispone de Safari/iPad físico: confirmar visualmente en dispositivo tras refrescar el HTML publicado.
+
+## Personal — Pagos al personal V72.50 (23/12/2026)
+
+- Orden del menú: Trabajadores → Remuneraciones → Pagos → Asistencia → Vacaciones y permisos → Beneficios y liquidaciones → Adelantos y préstamos → Configuración. Título Pagos al personal, ruta #/personal/pagos; #/personal/planillas conserva acceso a la misma vista y el identificador interno rrhh-nomina no cambia. Pestañas Planillas y Honorarios (RH). Preparar pago de remuneración vuelve a Planillas con modo Manual y selección existente.
+- Planillas conserva motor, aprobaciones, pagos individuales/masivos, modales V72.49 y Egreso. Honorarios registra obligaciones independientes (sin crear trabajador laboral): reutiliza prestadores de catálogo Proveedores y modal Nuevo proveedor; captura comprobante, fecha de emisión/vencimiento, servicio, bruto y retención confirmada por responsable, calcula neto por diferencia, registra solamente recibos no registrados/pagados en otras vistas, evita duplicidad por RUC/número dentro del registro y verifica cuentas por pagar demo conocidas. No mueve dinero al guardar; Pagar abre Egreso existente con enlace honorarios y referencia del recibo. Saldo desde ledger, pagos parciales, edición/anulación sin pagos activos, reversión de egreso reabre saldo. No se añade otra caja ni módulo.
+- Reportes de Personal distinguen honorarios registrados de costo laboral; por pagar incluye neto de RH y flujo incluye salida efectiva única. No automatiza tasas o declaración de cuarta, pago de retención a entidades ni catálogo contable, ni sincroniza comprobantes reales Compras/SUNAT: el responsable verifica que el recibo no esté duplicado. Prestadores independientes permanecen en Proveedores; no se reclasifican trabajadores ni se transforma un contrato laboral existente. La separación del maestro de trabajadores y prestadores puede revisarse más adelante.
+- Build y 13 suites correctas con regresiones de orden, ruta, registro, duplicados, pago parcial, reversión, alcance de empresa y reportes. Prototipo local, no transfiere dinero ni certifica obligaciones tributarias.

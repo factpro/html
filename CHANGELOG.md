@@ -1,5 +1,10 @@
 # Historial de versiones — Orden HTML
 
+## V72.50 — 2026-12-23
+
+- Personal: orden Trabajadores, Remuneraciones, Pagos, Asistencia. Pagos al personal agrupa Planillas y Honorarios (RH), preserva ruta histórica y motor de planilla. Registro manual de recibo no duplicado con prestador del catálogo Proveedores, retención confirmada, pagos parciales vinculados al Egreso compartido, saldo y reversión. Reportes separan costo laboral de honorarios.
+- Build y 13 suites correctas; pendiente validación externa de obligaciones, catálogo contable y sincronización de comprobantes, y retenciones a entidades. No se alteran los demás módulos ni se crean transferencias reales.
+
 ## V72.49 — 2026-12-23
 
 - Personal: corrige colapso del cuerpo en los modales nativos observado en iPad (Planilla y demás formularios). Componente compartido en 15 vistas: layout de bloque, límite de altura por espacio real, acciones multilínea y scroll interno; preserva anchos y lógica previa, así como impresión.
