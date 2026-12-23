@@ -1,5 +1,9 @@
 # Historial de versiones — Orden HTML
 
+## V72.61 — 2026-12-23
+
+- Inicio de Gestión móvil: Hoy por defecto; reemplazar «Resumen del negocio» por período activo compacto, conservar etiqueta Demo y fecha de captura histórica correcta. Contexto adicional únicamente si se aplica local/moneda no predeterminados. Saldos actuales, carrusel, accesos y escritorio/tablet intactos. Build y 14 suites aprobadas; revisión visual móvil pendiente.
+
 ## V72.60 — 2026-12-23
 
 - Gestión > Inicio móvil: Filtros junto al saludo (incluye período), sin menú Acciones; cuatro accesos directos compactos con iconos y acentos; restaurar carrusel horizontal de indicadores con colores y dimensiones anteriores. Fondo negro, gráfico, escritorio/tablet y funciones conservados. Build y 14 suites correctas; revisión visual física pendiente.

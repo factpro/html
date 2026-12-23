@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-23
 Versión de partida verificada: V62
-Versión actual del build: V72.60
+Versión actual del build: V72.61
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.60: 3d26be534b2bd8c8e4439ddbce4f2e7274765a3c (V72.59). Consultar main para el último commit.
+Base verificada para V72.61: d5eae4c94023eee8eb8461e4091d04e366905647 (V72.60). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -313,3 +313,10 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Mostrar Nueva venta, Nueva guía, Gasto nuevo y Registrar pago de forma directa en una fila de cuatro accesos compactos con iconos y acentos azul, violeta, ámbar y verde. Reutilizar los cuatro botones/rutas originales y conservar sus etiquetas.
 - Restaurar CSS original pre-V72.59 de los 5 KPIs: scroll horizontal, snap, dimensiones, flechas, iconos y colores originales; solo mantener el fondo negro de la franja. No forzar cuadrícula ni eliminar colores. Conservar selector del gráfico, indicadores inferiores y funcionamiento de V72.59. Exclusivo de Inicio de Gestión, hasta 599 px; escritorio/tablet, navegación y otros módulos intactos.
 - Build y 14 suites aprobadas: comprobar ubicación y conservación de filtros/período, contexto actualizado, cuatro accesos directos, restauración de nodos al ampliar, carrusel y acentos originales, selector del gráfico y estado vacío. Verificación visual física pendiente.
+
+
+### V72.61 — Inicio móvil: período visible como título
+
+- Sustituir en móvil el encabezado «Resumen del negocio» y su subtítulo por el período activo (Hoy / Últimos 7 días / Este mes), en una línea compacta. Mostrar el contexto de establecimiento/moneda solo si no son los valores predeterminados. Mantener una etiqueta discreta Demo para las cifras ficticias. Si se consulta la captura histórica, mostrar su fecha real (01/12/2026), no Hoy. El cliente final con datos reales no necesita la etiqueta Demo.
+- Al cargar Inicio por primera vez en móvil, seleccionar Hoy en el filtro y recalcular usando el controlador existente; no cambiar la selección por redimensionamiento. Los saldos de cuentas por cobrar/pagar y bancos/cajas continúan siendo saldos actuales (no flujos del período), con sus subtítulos originales. No alterar los datos ficticios, las fórmulas, el carrusel original, los cuatro accesos, Filtros, ni el gráfico compacto. Escritorio/tablet conservan selección inicial mensual y diseño.
+- Build y 14 suites aprobadas; verificar fecha de captura, período inicial y cambios, contexto no predeterminado, selección preservada tras ampliar/reducir. Revisión visual móvil física pendiente.

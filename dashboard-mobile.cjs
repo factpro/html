@@ -4,7 +4,7 @@ const vm=require('node:vm');
 // rather than cloning them or introducing another source of filter state.
 function mobileDashboard(){
  const mq=matchMedia('(max-width:599px)');
- const main=document.querySelector('main.main'),hero=document.querySelector('.hero'),filters=document.querySelector('.summaryhead .filters'),mode=document.getElementById('mode'),period=document.getElementById('period'),branch=document.getElementById('branch'),currency=document.getElementById('currency'),seg=document.querySelector('.chartpanel .seg'),greeting=hero.querySelector('h1');
+ const main=document.querySelector('main.main'),hero=document.querySelector('.hero'),filters=document.querySelector('.summaryhead .filters'),mode=document.getElementById('mode'),sourceLabel=document.getElementById('sourceLabel'),period=document.getElementById('period'),branch=document.getElementById('branch'),currency=document.getElementById('currency'),seg=document.querySelector('.chartpanel .seg'),greeting=hero.querySelector('h1');
  const make=(tag,cls)=>{const el=document.createElement(tag);if(cls)el.className=cls;return el};
  const glyph=path=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';
  const pin=node=>{const marker=document.createComment('dashboard-original-position');node.before(marker);return marker};
@@ -13,6 +13,10 @@ function mobileDashboard(){
  const disclosure=(id,label,svg)=>{const d=make('details','dash-disclosure');d.id=id;d.hidden=true;const s=make('summary','dash-trigger');s.innerHTML=svg+'<span>'+label+'</span>';const p=make('div','dash-popover');d.append(s,p);return {d,s,p}};
  const f=disclosure('dashMobileFilters','Filtros',glyph('M4 7h16M7 12h10M10 17h4M8 5v4m8 1v4m-4 1v4'));hero.append(f.d);
  const filterContext=make('div','dash-filter-context');filterContext.hidden=true;filterContext.setAttribute('aria-live','polite');filters.append(filterContext);
+ const periodTitle=make('h2','dash-active-period');periodTitle.id='dashActivePeriod';
+ const activeScope=make('span','dash-active-scope');activeScope.id='dashActiveScope';
+ const sourceTag=make('span','dash-source-tag');sourceTag.id='dashSourceTag';
+ filterContext.append(periodTitle,activeScope,sourceTag);
  const field=(label,id)=>{const l=make('label','dash-field');l.htmlFor=id;const span=make('span');span.textContent=label;l.append(span);f.p.append(l);return l};
  const periodField=field('Período','period');
  const localField=field('Establecimiento','branch'),currencyField=field('Moneda','currency');
@@ -29,12 +33,20 @@ function mobileDashboard(){
  chartPicker.addEventListener('change',()=>seg.querySelector('[data-chart="'+chartPicker.value+'"]')?.click());
  function syncFilter(){
   const loc=branch.selectedOptions[0]?.textContent||'Todos los locales';
-  const date=period.selectedOptions[0]?.textContent||'Mes de ejemplo';
-  filterContext.textContent=date+' · '+loc+' · '+currency.value;
+  // A captured historical day must never be described as today's live data.
+  const date=demo?({today:'Hoy',week:'Últimos 7 días',month:'Este mes'}[period.value]||period.selectedOptions[0]?.textContent):sourceLabel.textContent.replace(/^Captura real · /,'');
+  periodTitle.textContent=date;
+  activeScope.textContent=[branch.value!=='all'?loc:'',currency.value!=='PEN'?currency.value:''].filter(Boolean).join(' · ');
+  activeScope.hidden=!activeScope.textContent;
+  sourceTag.textContent=demo?'Demo':'Captura';
+  sourceTag.setAttribute('title',sourceLabel.textContent);
   f.s.setAttribute('aria-label','Filtros: '+date+', '+loc+', '+currency.value);
  }
  for(const item of [period,branch,currency])item.addEventListener('change',syncFilter);
- mode.addEventListener('click',syncFilter);
+ mode.addEventListener('click',()=>{
+  if(mq.matches&&demo&&period.value==='month'){period.value='today';draw()}
+  syncFilter()
+ });
  const closeMenus=()=>{f.d.open=false};
  window.addEventListener('click',e=>{if(mq.matches&&!f.d.contains(e.target))closeMenus()},true);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&f.d.open){closeMenus();f.s.focus()}});
@@ -53,6 +65,8 @@ function mobileDashboard(){
   seg.hidden=mobile;
   syncFilter();drawChart();
  }
+ // Default to today's activity on a fresh phone load, not when resizing or after an explicit selection.
+ if(mq.matches&&demo&&period.value==='month'){period.value='today';draw()}
  mq.addEventListener('change',layout);layout();
 }
 const css=String.raw`
@@ -83,11 +97,14 @@ const css=String.raw`
  .dash-mobile .heroactions .quick svg{width:17px;height:17px}
  .dash-mobile .heroactions .quick:hover,.dash-mobile .heroactions .quick:active{background:#303236;transform:none;border-color:#55585e}
  .dash-mobile .heroactions .quick:focus-visible{outline:2px solid var(--quick-accent);outline-offset:2px}
- .dash-mobile .summaryhead{display:block;position:relative;background:#131416;color:#fff;padding:8px 14px 9px;margin:0;border:0}
- .dash-mobile .summaryhead h2{font-size:15px;line-height:1.25}
- .dash-mobile .summaryhead .mode{font-size:10px;color:#a7a9b0;margin-top:3px}
- .dash-mobile .summaryhead .filters{display:block;margin-top:4px}
- .dash-mobile .dash-filter-context{font-size:11px;line-height:1.35;color:#b2b5bb}
+ .dash-mobile .summaryhead{display:block;position:relative;background:#131416;color:#fff;padding:4px 14px 8px;margin:0;border:0}
+ .dash-mobile .summaryhead>div:first-child{display:none}
+ .dash-mobile .summaryhead .filters{display:block;margin:0}
+ .dash-mobile .dash-filter-context{display:flex;align-items:baseline;gap:7px;min-width:0;flex-wrap:wrap}
+ .dash-mobile .dash-active-period{font-size:15px;line-height:1.3;font-weight:700;margin:0;color:#f4f4f5}
+ .dash-mobile .dash-active-scope{font-size:11px;line-height:1.35;color:#b2b5bb}
+ .dash-mobile .dash-active-scope[hidden]{display:none!important}
+ .dash-mobile .dash-source-tag{margin-left:auto;font-size:10px;line-height:1.4;color:#a7a9b0}
  .dash-mobile .dash-field{display:block;margin-bottom:10px;font-size:12px;color:#d5d6da}
  .dash-mobile .dash-field>span{display:block;margin-bottom:4px}
  .dash-mobile .dash-field select{width:100%;min-height:40px;color:#f4f5f6!important;background:#282a2e!important;border-color:#4c4f53!important;color-scheme:dark}
@@ -127,7 +144,7 @@ function patchDashboardMobile(s){
  h=h.replace("let out='';for(let i=0;i<=4;i++)","$('chart').setAttribute('viewBox','0 0 '+W+' '+H);let out='';for(let i=0;i<=4;i++)");
  h=h.replace('let cx=L+step*(i+.5);out+=','let cx=L+step*(i+.5);if(!matchMedia("(max-width:599px)").matches||i%Math.max(1,Math.ceil(labels.length/6))===0)out+=');
  const code='('+mobileDashboard.toString()+')();';new vm.Script(code);
- h=h.replace('</head>','<style id="ordenDashboardMobileV7260">'+css+'</style></head>').replace('</body>','<script>'+code+'</script></body>');
+ h=h.replace('</head>','<style id="ordenDashboardMobileV7261">'+css+'</style></head>').replace('</body>','<script>'+code+'</script></body>');
  views.inicio=h;return s.replace(line,()=> 'const views='+JSON.stringify(views).replace(/</g,'\\u003c')+';');
 }
 module.exports={patchDashboardMobile,mobileDashboard};
