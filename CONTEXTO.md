@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-23
 Versión de partida verificada: V62
-Versión actual del build: V72.50
+Versión actual del build: V72.51
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.50: fa61bde284780be54f63a31060cd4ede3d1e5689 (V72.49). Consultar main para el último commit.
+Base verificada para V72.51: 8f69722b3508b0a208e4281b9dba7a40ee5d3771 (V72.50). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -254,3 +254,7 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Planillas conserva motor, aprobaciones, pagos individuales/masivos, modales V72.49 y Egreso. Honorarios registra obligaciones independientes (sin crear trabajador laboral): reutiliza prestadores de catálogo Proveedores y modal Nuevo proveedor; captura comprobante, fecha de emisión/vencimiento, servicio, bruto y retención confirmada por responsable, calcula neto por diferencia, registra solamente recibos no registrados/pagados en otras vistas, evita duplicidad por RUC/número dentro del registro y verifica cuentas por pagar demo conocidas. No mueve dinero al guardar; Pagar abre Egreso existente con enlace honorarios y referencia del recibo. Saldo desde ledger, pagos parciales, edición/anulación sin pagos activos, reversión de egreso reabre saldo. No se añade otra caja ni módulo.
 - Reportes de Personal distinguen honorarios registrados de costo laboral; por pagar incluye neto de RH y flujo incluye salida efectiva única. No automatiza tasas o declaración de cuarta, pago de retención a entidades ni catálogo contable, ni sincroniza comprobantes reales Compras/SUNAT: el responsable verifica que el recibo no esté duplicado. Prestadores independientes permanecen en Proveedores; no se reclasifican trabajadores ni se transforma un contrato laboral existente. La separación del maestro de trabajadores y prestadores puede revisarse más adelante.
 - Build y 13 suites correctas con regresiones de orden, ruta, registro, duplicados, pago parcial, reversión, alcance de empresa y reportes. Prototipo local, no transfiere dinero ni certifica obligaciones tributarias.
+
+## Personal — V72.51 (23/12/2026)
+
+- Ajuste visual y validación RH: se excluyen los proveedores marcados como empresa; el selector muestra personas con RUC (compatibilidad con identificaciones antiguas sin tipo de persona que empiezan por 10), conserva modal compartido de alta de proveedor y mejora alineación del selector/botón. Duplicidad de recibo normalizada para correlativos con ceros iniciales. Build y 13 suites correctas; no cambia ninguna regla tributaria ni el flujo de planilla.

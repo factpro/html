@@ -1,5 +1,9 @@
 # Historial de versiones — Orden HTML
 
+## V72.51 — 2026-12-23
+
+- Ajuste final de Pagos al personal: selector RH solo para prestadores persona con RUC, no proveedores empresa; alineación y validación del alta, deduplicación de correlativos con ceros de relleno. Build y 13 suites correctas.
+
 ## V72.50 — 2026-12-23
 
 - Personal: orden Trabajadores, Remuneraciones, Pagos, Asistencia. Pagos al personal agrupa Planillas y Honorarios (RH), preserva ruta histórica y motor de planilla. Registro manual de recibo no duplicado con prestador del catálogo Proveedores, retención confirmada, pagos parciales vinculados al Egreso compartido, saldo y reversión. Reportes separan costo laboral de honorarios.

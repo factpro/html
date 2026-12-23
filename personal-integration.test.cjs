@@ -70,7 +70,7 @@ console.log('Personal: menú sin Resumen, Volver, entrada a Trabajadores y acces
 // RH is an independent receipt obligation; the shared ledger alone determines payment and balance.
 const rh={id:'rh1',provider:'10000000001',name:'Prestador demo',receipt:'E001-001',date:'2026-12-01',due:'2026-12-20',gross:2000,retained:160,status:'Registrado'};
 s.honorarios=[rh];assert.equal(R.honorValidate(s,rh),true);assert.equal(R.honorNet(rh),1840);
-assert.throws(()=>R.honorValidate(s,{...rh,id:'rh2',receipt:'e001-001'}),/recibo ya existe/);
+assert.throws(()=>R.honorValidate(s,{...rh,id:'rh2',receipt:'e001-000001'}),/recibo ya existe/);
 assert.throws(()=>R.honorValidate(s,{...rh,retained:2000}),/Revisa/);
 assert.equal(R.honorStatus(ledger,c,rh),'Pendiente');
 const partial=book('out',[link('honorarios','rh1',rh.provider,50000)]);

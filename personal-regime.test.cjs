@@ -80,7 +80,8 @@ console.log('V72.49: modales de todas las rutas, límite tablet/móvil, footer m
 
 // UI contract: create a receipt without generating cash, and pass a partial payment to the shared Egreso.
 // Provider master is reused; no employee, contract, or salary is fabricated for an independent service.
-ctx.parent.OrdenProviders={list:()=>[{ruc:'10000000001',name:'Prestador demo'}]};
+ctx.parent.OrdenProviders={list:()=>[{ruc:'10000000001',name:'Prestador demo',personKind:'person'},{ruc:'20600000102',name:'Empresa demo',personKind:'company'}]};
+assert.equal(run('pHonorProviders().length'),1);assert.equal(run('pHonorProviders()[0].name'),'Prestador demo');
 let passed;
 ctx.parent.OrdenHRFinance={read:()=>({movements:[]}),open:(type,items)=>{passed={type,items}}};
 const employeeCount=storage.employees.length,runCount=storage.runs.length;

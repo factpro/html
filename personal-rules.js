@@ -54,7 +54,7 @@
  function honorPaid(ledger,c,h){return totalEntries(ledger,c,'honorarios',h.id,h.provider)}
  function honorBalance(ledger,c,h){return Math.max(0,money(honorNet(h)-honorPaid(ledger,c,h)))}
  function honorStatus(ledger,c,h){return h.status==='Anulado'?'Anulado':honorBalance(ledger,c,h)===0?'Pagado':honorPaid(ledger,c,h)>0?'Pago parcial':'Pendiente'}
- function honorReceiptKey(provider,receipt){return String(provider).trim()+'|'+String(receipt).toUpperCase().replace(/\s/g,'')}
+ function honorReceiptKey(provider,receipt){return String(provider).trim()+'|'+String(receipt).toUpperCase().replace(/\s/g,'').replace(/-(0+)(?=\d+$)/,'-')}
  function honorValidate(s,h){if(!/^\d{11}$/.test(h.provider||'')||!h.name||!/^\d{4}-\d{2}-\d{2}$/.test(h.date)||!/^\d{4}-\d{2}-\d{2}$/.test(h.due)||h.due<h.date||!String(h.receipt||'').trim()||!isAmount(h.gross)||!isAmount(h.retained)||cent(h.gross)<=0||cent(h.retained)>=cent(h.gross))throw Error('Revisa prestador, recibo, fechas e importes.');if((s.honorarios||[]).some(a=>a.id!==h.id&&honorReceiptKey(a.provider,a.receipt)===honorReceiptKey(h.provider,h.receipt)))throw Error('El recibo ya existe en Personal.');return true}
  function financeSummary(s,ledger,c,from,to){
   let cash=(ledger.movements||[]).filter(m=>m.status!=='void'&&m.hrCompany===c&&m.date>=from&&m.date<=to).flatMap(m=>(m.hrLinks||[]).map(l=>({...l,date:m.date,type:m.type,movementId:m.id,amount:l.cents/100})));
