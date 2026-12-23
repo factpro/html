@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-23
 Versión de partida verificada: V62
-Versión actual del build: V72.58
+Versión actual del build: V72.59
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.58: 1f0dd69c6dea5f59a19bcda9abf28de5924512c3 (V72.57). Consultar main para el último commit.
+Base verificada para V72.59: 2a574340f83820fb13965a80dfd3cc18aa9e38aa (V72.58). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -299,3 +299,9 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 ### V72.58 — Fondo global del Egreso vinculado
 
 - Smoke test V72.57 encontró el título completo pero la franja de oscurecimiento del diálogo de Personal anterior cubría los primeros 234 px del Egreso cuando el iframe Movimientos se monta después del iframe RRHH. El fondo global ahora prioriza el iframe vinculado en primer plano mientras está activo; al cerrar vuelve al origen. Sin cambios de lógica financiera, geometría ni otros módulos. Build y 13 suites, iPad físico pendiente.
+
+### V72.59 — Inicio de Gestión: simplificación exclusiva de móvil
+
+- Petición explícita: móvil únicamente (ancho del iframe hasta 599 px), mantener fondo negro #131416. No alterar escritorio/tablet, header global, menú/dock ni módulos. Compactar saludo quitando texto promocional/emoji en móvil; conservar accesos reales Nueva venta, Nueva guía, Gasto nuevo, Registrar pago en un único desplegable Acciones. Período visible con icono; establecimiento, moneda y modo de datos en un desplegable Filtros, mostrando contexto aplicado y fuente demo. Reubicar los nodos originales en el breakpoint, restaurarlos al salir; ningún filtro duplicado ni lógica de datos nueva.
+- Cinco KPIs en cuadrícula sin desplazamiento horizontal (2+2 y Bancos y cajas ancho completo), colores neutros en controles/tarjetas. Actividad comercial con un selector de series, menos etiquetas en eje móvil, estado vacío si no hay datos en las series elegidas, cuatro indicadores del gráfico en 2 columnas. Conservar colores de series, informes, accesos y cálculos demo existentes; no copiar datos externos del video ni agregar un rango de fechas que el prototipo actual no contiene. Pendientes y paneles inferiores conservados.
+- Build y 14 suites aprobadas: prueba del cambio de ancho y retorno de los mismos nodos/valores, filtros y series, estado vacío, alcance de parche solo inicio. Validar en teléfono físico tras publicar.

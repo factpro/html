@@ -1,5 +1,9 @@
 # Historial de versiones — Orden HTML
 
+## V72.59 — 2026-12-23
+
+- Gestión > Inicio solamente en móvil (hasta 599 px): negro original, saludo compacto, menú Acciones, período visible y Filtros plegables, KPIs 2+2+1 sin carrusel, selector de series y eje del gráfico legible. Mismos controles y cálculos, restauración exacta al ampliar ventana. 14 suites aprobadas; teléfono físico pendiente.
+
 ## V72.58 — 2026-12-23
 
 - Egreso vinculado de Personal: el fondo global sigue al iframe frontal en vez del diálogo anterior, evitando que las bandas tapen el encabezado o los laterales. Se conserva corrección de geometría V72.57; build y 13 suites.
