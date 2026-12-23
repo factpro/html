@@ -1,5 +1,10 @@
 # Historial de versiones — Orden HTML
 
+## V72.49 — 2026-12-23
+
+- Personal: corrige colapso del cuerpo en los modales nativos observado en iPad (Planilla y demás formularios). Componente compartido en 15 vistas: layout de bloque, límite de altura por espacio real, acciones multilínea y scroll interno; preserva anchos y lógica previa, así como impresión.
+- Build y 13 suites correctas, con regresión de alto disponible, cambio de viewport y footer multilínea. Validación en Safari/iPad físico pendiente.
+
 ## V72.48 — 2026-12-23
 
 - Personal: alta independiente, historial/vigencias, filtros y métricas de remuneraciones, selección explícita de trabajador y un solo editor de sueldo mensual. Perfil de trabajador con información adicional plegable. Accesos Trabajadores/Remuneraciones primero; Preparar pago reutiliza Planilla Manual y el flujo de Egreso vinculado ya existente.

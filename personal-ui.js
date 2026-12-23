@@ -2,6 +2,26 @@
 const personalRender=render, basePayrollCalc=payrollCalc, previousApprove=approveRun;
 const pMode=MODE, pMonthDefault='2026-11', pDays=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
 let pMonth=state.employees.some(e=>e.personalDemo)?pMonthDefault:today().slice(0,7), pWorker='',pAttTab='Calendario', pPayrollWorker='',pSource='Asistencia',pPreview=null;
+// One shared sizing routine for every Personal modal, including native WebKit dialogs.
+function pModalBodyLimit(height,edge,head,foot,borders=2){
+ return Math.max(48,Math.floor(height-2*edge-head-foot-borders));
+}
+let pModalObserver=null,pModalWatching=false;
+function pLayoutModal(){
+ const dialog=$('modal'),head=$('mt')?.parentElement,foot=$('mf');
+ if(!dialog?.open||!head||!foot||!dialog.style?.setProperty||!window.innerHeight||!window.getComputedStyle)return;
+ const viewport=Math.min(window.innerHeight,window.visualViewport?.height||window.innerHeight);
+ const css=window.getComputedStyle(dialog),edge=parseFloat(css.getPropertyValue('--p-modal-edge'))||12;
+ const borders=(parseFloat(css.borderTopWidth)||0)+(parseFloat(css.borderBottomWidth)||0);
+ const max=pModalBodyLimit(viewport,edge,head.offsetHeight,foot.offsetHeight,borders)+'px';
+ if(dialog.style.getPropertyValue('--p-modal-body-max')!==max)dialog.style.setProperty('--p-modal-body-max',max);
+ if(!pModalWatching){
+   pModalWatching=true;
+   window.addEventListener('resize',pLayoutModal);
+   window.visualViewport?.addEventListener('resize',pLayoutModal);
+   if(typeof window.ResizeObserver==='function'){pModalObserver=new window.ResizeObserver(pLayoutModal);pModalObserver.observe(head);pModalObserver.observe(foot)}
+ }
+}
 function pDates(m){return Array.from({length:daysMonth(m)},(_,i)=>m+'-'+String(i+1).padStart(2,'0'))}
 function pDow(d){return new Date(d+'T12:00:00Z').getUTCDay()}
 function pWeek(e){return e.daysOfWeek||Array.from({length:e.weekDays||6},(_,i)=>i+1)}

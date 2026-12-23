@@ -69,6 +69,12 @@ module.exports=function patchPersonal(s){
  for(const k of [...Object.keys(v).filter(k=>k.startsWith('rrhh-')),...Object.keys(names)]){
    let h=names[k]?original.replace("const MODE='empleados'","const MODE='"+names[k]+"'"):v[k];
    h=patchLaborForms(patchWorkerModal(tidy(h)));
+   // After the native dialog opens, measure its fixed regions; block-flow content
+   // never depends on an indefinite flex basis for its intrinsic height.
+   const modalOpen="if(!$('modal').open)$('modal').showModal();$('mb').scrollTop=0";
+   if(h.split(modalOpen).length!==2)throw Error('Personal: modal común no encontrado '+k);
+   h=h.replace(modalOpen,modalOpen+";pLayoutModal();$('modal').scrollTop=0");
+
    h=h.replace("metric('Contratos con fecha fin',activeEmps().filter(e=>contract(e.id)?.end).length,'Ver seguimiento en Contratos','calendar','amber')","metric('Con remuneración',activeEmps().filter(e=>pCompAt(e.id)).length,'Base vigente','calendar','amber')")
     .replace("s+(comp(e.id)?.amount||0)","s+Number(pCompAt(e.id)?.amount||0)")
     .replace("'Suma referencial de bases'","'Bases mensuales vigentes'")

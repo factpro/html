@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-23
 Versión de partida verificada: V62
-Versión actual del build: V72.48
+Versión actual del build: V72.49
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.48: e723dde89e0a434a4b82762a155c1dc3e69851bc (V72.47 + documentación). Consultar main para el último commit.
+Base verificada para V72.49: b87cd8fc3649e394f956a4ce2fa3ef78f8ecd921 (V72.48). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -242,3 +242,8 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Preparar pago global o por trabajador abre Planillas existente con fuente Manual, mes actual y selección; el usuario puede ajustar período, revisar, aprobar y continuar a Egreso vinculado existente. Guardar remuneración no genera obligación ni movimiento. Se conserva fuente Asistencia al acceder desde Asistencia. No se crea otra vista de caja.
 - Corrección de tamaño de modales de alta/edición, ficha e historial y remuneración: ancho adaptable al viewport del iframe, área central desplazable, header/acciones fijos, controles responsivos. No se retoca el modal compartido de otras apps.
 - Pendiente siguiente etapa (sección 12 de docs/personal-peru.md): faltas/tardanzas manuales estructuradas, confirmación de novedades, calendario de vencimientos/pagos a cuenta, mapeo de conceptos a identificadores del catálogo de cuentas, acceso inverso desde Egreso, integración completa de reportes. Modal local Chromium no disponible: faltaba binario ejecutable; no afirmar revisión visual local. Build y 13 suites automatizadas, incluida regresión de alta sin sueldo, historial, registro sin duplicados y enlace manual.
+
+## Personal — modales responsive V72.49 (23/12/2026)
+
+- Reporte desde iPad: modal de Planilla con encabezado y botones visibles, pero cuerpo colapsado. Se corrige el componente nativo compartido de las 15 vistas de Personal (incluidas las rutas internas), sin cambiar flujos, datos, cálculos ni los demás módulos. El cuerpo ya no depende de flex:1 y altura intrínseca indefinida; usa flujo de bloque y límite medido según viewport disponible, encabezado y pie, incluyendo rotación, cambio de tamaño, teclado y acciones en múltiples filas. Scroll interno y respaldo de scroll del diálogo; encabezado/pie visibles, modal ajustado al contenido, tamaños responsive y tablas con scroll horizontal. Mantener impresión independiente.
+- Build y 13 suites de pruebas aprobadas, incluida regresión del componente en las 15 vistas con cálculos de alto tablet/móvil y pie multilínea. En este entorno no se dispone de Safari/iPad físico: confirmar visualmente en dispositivo tras refrescar el HTML publicado.

@@ -38,7 +38,7 @@ run(`pPreparePayment(${workerId})`);
 assert.equal(ctx.parent.OrdenHR.personalSelection.source,'Manual');
 assert.equal(ctx.parent.OrdenHR.personalSelection.worker,newWorker.id);
 assert.equal(ctx.parent.OrdenHR.personalSelection.target,'nomina');
-assert.match(views['rrhh-empleados'],/dialog\[open\]\.p-worker-modal/);
+assert.match(views['rrhh-empleados'],/dialog#modal\[open\]\.p-worker-modal/);
 assert.match(views['rrhh-empleados'],/p-worker-detail/);
 assert.match(views['rrhh-remuneraciones'],/pChooseSalary/);
 console.log('V72.48: alta sin sueldo, historial, vigencia nueva, duplicados, listado de Remuneraciones y enlace a Planilla Manual comprobados.');
@@ -54,3 +54,26 @@ storage.runs=[{month:'2026-12',status:'Aprobado',lines:[{employee:'demo2'}]}];
 run("fv=()=>({regime:'General',start:'2026-12-01',note:'Otra revisión'});pSaveWorkerRegime('demo2')");assert.equal(storage.workerRegimes.length,1);assert.match(node('error').textContent,/planillas aprobadas/);
 storage.laborRegimes=[];run("newEmployee();fv=()=>({first:'Sin',last:'Configuración',docType:'DNI',doc:'TEST404',status:'Activo',join:'2026-12-16',cstart:'2026-12-16',contractType:'Indeterminado',pmStart:'2026-12-16',pmDays:6,pmEntry:'08:00',pmExit:'17:00',pmBreak:60});saveEmployee()");assert.equal(storage.employees.some(e=>e.doc==='TEST404'),false);assert.match(node('error').textContent,/Configura el régimen laboral de empresa/);
 console.log('Personal: régimen por empresa, vigencias, formularios sin selector, contratos y remuneraciones independientes; regularización y planillas comprobadas.');
+
+// All generated views use the same block-flow dialog, measured after opening.
+for(const [key,html] of Object.entries(views).filter(([k])=>k==='personal'||k.startsWith('rrhh-'))){
+ assert.match(html,/dialog#modal\[open\]\{[\s\S]*?display:block/ ,key);
+ assert.match(html,/dialog#modal>\.modalbody\{[\s\S]*?flex:none[\s\S]*?--p-modal-body-max/,key);
+ assert.match(html,/showModal\(\);\$\('mb'\)\.scrollTop=0;pLayoutModal\(\)/,key);
+}
+assert.equal(run('pModalBodyLimit(768,12,64,72)'),606);
+assert.equal(run('pModalBodyLimit(390,8,60,128)'),184);
+assert.equal(run('pModalBodyLimit(230,8,60,180)'),48);
+let limit, resize, observed=[];
+nodes.mt.parentElement={offsetHeight:64};
+nodes.mf.offsetHeight=72;
+nodes.modal.open=true;
+nodes.modal.style.getPropertyValue=()=>limit;
+nodes.modal.style.setProperty=(k,v)=>{assert.equal(k,'--p-modal-body-max');limit=v};
+ctx.window.innerHeight=768;
+ctx.window.getComputedStyle=()=>({getPropertyValue:()=>12,borderTopWidth:'1',borderBottomWidth:'1'});
+ctx.window.ResizeObserver=class{constructor(fn){resize=fn}observe(el){observed.push(el)}};
+run('pLayoutModal()');assert.equal(limit,'606px');assert.equal(observed.length,2);
+nodes.mf.offsetHeight=120;resize();assert.equal(limit,'558px');
+ctx.window.visualViewport={height:390};run('pLayoutModal()');assert.equal(limit,'180px');
+console.log('V72.49: modales de todas las rutas, límite tablet/móvil, footer multilínea y viewport reducido comprobados.');
