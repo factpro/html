@@ -321,6 +321,7 @@ function patchMenuNavigation(s){
  const back=routeButton('inicio','Volver','M19 12H5m7-7-7 7 7 7');
  const pos='<div class="navscroll" id="ordenMenuPos">'+back
   +routeButton('pos','Vender',APPS[1].icon)
+  +routeButton('pos/documentos','Historial de ventas','M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h8')
   +routeButton('pos/movimientos','Movimientos de dinero','M7 7h14m-4-4 4 4-4 4M17 17H3m4-4-4 4 4 4')
   +routeButton('pos/nc','Devoluciones','M9 14l-5-5 5-5M4 9h11a5 5 0 0 1 0 10h-3')
   +routeButton('pos/caja','Caja','M3 5h18v14H3zM3 9h18')
@@ -370,7 +371,7 @@ function patchMenuNavigation(s){
  swap("window.addEventListener('hashchange',restoreRoute);", "window.addEventListener('hashchange',()=>{if(routeURL(currentRoute)!==location.hash)restoreRoute()});");
  swap("function show(key){key=window.OrdenKitchen?.route(key)||key;", "function show(key){key=window.OrdenKitchen?.route(key)||key;key=posResolve(key);if(posWorkspace&&!window.OrdenPOS?.enabled()){posExit();key='marketplace'}");
  swap("const actual=frameKey(key);if(!views[actual])return;", "if(posWorkspace&&!Object.values(posTargets).includes(key)&&key!=='pos')posExit();const actual=frameKey(key);if(!views[actual])return;");
- swap("let m=routeMeta[key]||['Orden',key,''];syncNavGroup(m[0]);", "let m=routeMeta[key]||['Orden',key,''];if(posWorkspace&&key!=='pos')m=['Punto de venta',posSection==='egresos'?'Egresos':posSection==='caja-historial'?'Historial de cajas':posSection==='reporte-ventas'?'Ventas del turno':key==='movimientos'?'Movimientos de dinero':m[1],m[2]];syncNavGroup(m[0]);");
+ swap("let m=routeMeta[key]||['Orden',key,''];syncNavGroup(m[0]);", "let m=routeMeta[key]||['Orden',key,''];if(posWorkspace&&key!=='pos')m=['Punto de venta',posSection==='egresos'?'Egresos':posSection==='caja-historial'?'Historial de cajas':posSection==='reporte-ventas'?'Ventas del turno':key==='movimientos'?'Movimientos de dinero':key==='documentos'?'Historial de ventas':m[1],m[2]];syncNavGroup(m[0]);");
  swap("if(actual==='movimientos')f.contentWindow.OrdenMovementView(key);", "if(actual==='movimientos'){const ok=f.contentWindow.OrdenMovementView(key);if(ok&&posWorkspace&&posSection==='egresos')f.contentWindow.setFilter('out')}if(actual==='caja'&&posWorkspace){f.contentWindow.switchPage(posSection==='caja-historial'?'history':'current');if(posSection==='reporte-ventas')f.contentWindow.showSales()}");
  swap("syncFrameTitle(f,actual);f.contentWindow.dispatchEvent", "syncFrameTitle(f,actual);if(posWorkspace&&(key==='pos'||actual==='caja'))posEnsureCash();f.contentWindow.dispatchEvent");
  swap("if(!enabled()&&currentRoute==='pos')show('marketplace')","if(!enabled()&&(currentRoute==='pos'||window.OrdenPOSWorkspace?.active()))show('marketplace')");

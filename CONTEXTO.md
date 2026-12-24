@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-24
 Versión de partida verificada: V62
-Versión actual del build: V72.65
+Versión actual del build: V72.66
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.65: 5a188c567157224fedde3217265fe9ebffc7e1e6 (V72.64). Consultar main para el último commit.
+Base verificada para V72.66: a62d4ea5cefdca09c58a65942295be551568ea54 (V72.65). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -347,3 +347,9 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - POS se muestra como «Punto de venta» en el rail y la cabecera de venta (la ruta técnica sigue siendo `/#/pos`). El menú contextual V1/V2/V3 contiene Vender, Movimientos de dinero, Devoluciones y Caja, más Volver en V1. Se retiran de ese menú Cobros, Documentos, Clientes, Inventario y Reportes; no se borran las funciones ni se modifican sus vistas de Gestión.
 - Movimientos de dinero (`/#/pos/movimientos`) deja de ser una página vacía: reutiliza el marco canónico de Movimientos y su filtro Todos (entradas y salidas). Caja es un botón directo a `/#/pos/caja`, que abre Caja actual incluso tras consultar el historial. La pestaña de historial de la vista sigue disponible; al navegar por ella el menú mantiene Caja seleccionada. Se preservan alias antiguos, cobro de ventas, datos, Gestión y Restaurante.
 - Build y 14 suites automatizadas aprobadas: orden exacto de accesos, nombre visible, alias canónicos, filtro Todos, entrada a Caja actual y compatibilidad con Gestión. Revisión visual de la publicación y dispositivos pendiente al registrar el commit.
+
+## Punto de venta — Historial de ventas V72.66
+
+- Recuperar el acceso al listado comercial con el nombre Historial de ventas, inmediatamente debajo de Vender y antes de Movimientos de dinero. V1/V2/V3: Vender, Historial de ventas, Movimientos de dinero, Devoluciones, Caja; Volver según menú existente.
+- `/#/pos/documentos` reutiliza el listado de comprobantes de ventas existente (no un listado nuevo ni un filtro exclusivo de ventas originadas en POS). La cabecera contextual indica Historial de ventas; Gestión > Listado de documentos conserva su nombre, ruta y datos. No restaurar Cobros, Clientes, Inventario ni Reportes del menú POS.
+- Build y 14 suites aprobadas; revisión visual de publicación y dispositivos pendiente al registrar el commit.

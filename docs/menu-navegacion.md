@@ -66,3 +66,6 @@ Solo cambia la navegación: reutilizar `show()`, las protecciones, historial y m
 - V1/V2/V3 muestran Vender, Movimientos de dinero, Devoluciones y Caja como accesos directos (Volver solamente en V1). Cobros, Documentos, Clientes, Inventario y Reportes dejan de figurar en el menú POS, no se eliminan de Gestión ni se invalidan sus alias previos.
 - `/#/pos/movimientos` reutiliza el marco de Movimientos con filtro Todos; sustituye la vista vacía de V72.64. `/#/pos/movimientos-registro` sigue resolviendo el mismo marco. `/#/pos/caja` entra a Caja actual; Historial sigue dentro de la vista, con Caja seleccionada en el menú. No se crea otro libro de caja.
 - Nombre visible completo Punto de venta en el rail (etiqueta adaptable en dos líneas) y cabecera. Identificadores técnicos, URL, módulos de Gestión y Restaurante, estado de venta, selector de precios y caja permanecen intactos. Build y 14 suites aprobadas; revisión visual pendiente.
+
+### Historial de ventas V72.66
+- Acceso directo bajo Vender y antes de Movimientos de dinero, en todas las versiones del menú. Reutiliza `/#/pos/documentos` y el marco canónico de documentos comerciales, con título contextual Historial de ventas. No agrega filtros, datos ni formularios de origen POS. Gestión conserva su vista; los demás accesos simplificados no cambian.
