@@ -30,8 +30,8 @@ function patchWorkerModal(h){
  const editEnd=rawBody.indexOf('</section>`}',editAt);
  if(salaryAt<0||editAt<0||editEnd<0)throw Error('Personal: bloque inicial de remuneración ausente');
  const workerBody=rawBody.slice(0,salaryAt)+":''}"+rawBody.slice(editEnd+'</section>`}'.length);
- const body=workerBody.replace(regimeSelect,"pRegimeReadout(null,today(),'w4')").replace('</form>`','${pmWorkerFields(e)}</form>`');
- const opener="function newEmployee(){employeeForm(null)}function editEmployee(id){employeeForm(id)}function employeeForm(id=null){state=api.read();if(id&&!emp(id))return toast('Trabajador no encontrado.');editing=id;api.edit=null;let e=emp(editing)||{},c=contract(editing)||{},r=comp(editing)||{};const body="+body+";modal(editing?'Editar trabajador':'Nuevo trabajador',body,'<div id=\"error\" role=\"alert\" class=\"error p-worker-error\"></div><button type=\"button\" onclick=\"closeModal()\">Cancelar</button><button class=\"primary\" type=\"submit\" form=\"form\">'+(editing?'Guardar cambios':'Crear trabajador')+'</button>',true);$('modal').classList.add('p-worker-modal');if(!editing)pBindRegimeReadout(null,'cstart');}";
+ const body=workerBody.replace('${card(editing?', '${pWorkerTypeSelector(\'planilla\',!!editing)}${card(editing?').replace(regimeSelect,"pRegimeReadout(null,today(),'w4')").replace('</form>`','${pmWorkerFields(e)}</form>`');
+ const opener="function newEmployee(){pResetWorkerDrafts();employeeForm(null)}function editEmployee(id){employeeForm(id)}function employeeForm(id=null){state=api.read();if(id&&!emp(id))return toast('Trabajador no encontrado.');editing=id;api.edit=null;let e=emp(editing)||{},c=contract(editing)||{},r=comp(editing)||{};const body="+body+";modal(editing?'Editar trabajador':'Nuevo trabajador',body,'<div id=\"error\" role=\"alert\" class=\"error p-worker-error\"></div><button type=\"button\" onclick=\"closeModal()\">Cancelar</button><button class=\"primary\" type=\"submit\" form=\"form\">'+(editing?'Guardar cambios':'Crear trabajador')+'</button>',true);$('modal').classList.add('p-worker-modal');if(!editing)pBindRegimeReadout(null,'cstart');}";
  let save=block.slice(saveStart);
  const tail="persist();api.edit=null;go('rrhh-empleados')";
  if(!save.includes(tail))throw Error('Personal: guardado de trabajador inesperado');
@@ -50,9 +50,18 @@ function patchLaborForms(h){
  replace("form=\"form\">Guardar contrato</button>')}", "form=\"form\">Guardar contrato</button>');pBindRegimeReadout(id,'start')}");
  replace("function saveContract(id){let v=fv();","function saveContract(id){let v=fv();state=api.read();if(!emp(id)||!v.start)return err('Revisa trabajador y fecha de inicio.');");
  replace("state.contracts.push({...v,id:uid(),employee:id});persist();employeeDetail(id,'Contratos')","let inherited=pContractRegime(id,v.start);if(!pRegimeValid(inherited.regime))return err('Revisa el régimen laboral aplicable antes de registrar el contrato.');pEnsureCompanyHistory();state.contracts.push({...v,id:uid(),employee:id,regime:inherited.regime,regimeOrigin:inherited.source,hours:Number(v.hours)});persist();employeeDetail(id,'Contratos')");
- // The worker roster contains labor employees only. Independent RH providers remain in Honorarios.
- replace("'Ingreso','Régimen','Remuneración base'","'Ingreso','Tipo de personal','Remuneración base'");
+ // Unified display only: RH profiles remain outside the labor employee array.
+ replace("'Ingreso','Régimen','Remuneración base'","'Ingreso','Tipo de personal','Remuneración / honorarios'");
  replace("esc(contract(e.id)?.regime||'—')","badge('Planilla','blue')");
+ const start=h.indexOf('function employees(){'),end=h.indexOf('function newEmployee(){',start);
+ if(start<0||end<0)throw Error('Personal: listado no encontrado');
+ let roster=h.slice(start,end);
+ const rr=(a,b)=>{if(roster.split(a).length!==2)throw Error('Personal: listado RH, ancla '+a);roster=roster.replace(a,()=>b)};
+ rr("let a=state.employees.filter(e=>matches(e)&&(filter==='Todos'||e.status===filter));","let a=state.employees.filter(e=>matches({...e,kind:'Planilla'})&&(filter==='Todos'||e.status===filter)),rh=pRhRoster(),shownRH=rh.filter(e=>pRhMatches(e));");
+ rr("metric('Trabajadores',state.employees.length,'Total registrados','users')","metric('Personal',state.employees.length+rh.length,'Planilla y RH','users')");
+ rr("metric('Activos',activeEmps().length,'Personal vigente','check','green')","metric('Activos',activeEmps().length+rh.filter(e=>e.status==='Activo').length,'Personal vigente','check','green')");
+ rr(")).join(''))}${footer(a.length)}",")).join('')+shownRH.map(pRhRosterRow).join(''))}${footer(a.length+shownRH.length)}");
+ h=h.slice(0,start)+roster+h.slice(end);
  replace("<dt>Régimen</dt><dd>${esc(c?.regime||'—')}</dd>","<dt>Régimen aplicable</dt><dd>${esc(pWorkerRegimeAt(id))} <button class=\"link\" onclick=\"pWorkerRegimeSettings('${id}')\">Revisar régimen</button></dd>");
  return h;
 }
@@ -77,9 +86,9 @@ module.exports=function patchPersonal(s){
    if(h.split(modalOpen).length!==2)throw Error('Personal: modal común no encontrado '+k);
    h=h.replace(modalOpen,modalOpen+";pLayoutModal();$('modal').scrollTop=0");
 
-   h=h.replace("metric('Contratos con fecha fin',activeEmps().filter(e=>contract(e.id)?.end).length,'Ver seguimiento en Contratos','calendar','amber')","metric('Con remuneración',activeEmps().filter(e=>pCompAt(e.id)).length,'Base vigente','calendar','amber')")
+   h=h.replace("metric('Contratos con fecha fin',activeEmps().filter(e=>contract(e.id)?.end).length,'Ver seguimiento en Contratos','calendar','amber')","metric('Con remuneración',activeEmps().filter(e=>pCompAt(e.id)).length,'Solo planilla','calendar','amber')")
     .replace("s+(comp(e.id)?.amount||0)","s+Number(pCompAt(e.id)?.amount||0)")
-    .replace("'Suma referencial de bases'","'Bases mensuales vigentes'")
+    .replace("'Suma referencial de bases'","'Base mensual de planilla'")
     .replace('<td class="num">${money(comp(e.id)?.amount)}</td>','<td class="num">${pWorkerSalaryCell(e)}</td>')
     .replace("let c=contract(id),r=comp(id);let tabs=","let c=contract(id),r=pCompAt(id);let tabs=")
     .replace("<dd>${money(r?.amount)}</dd>","<dd>${r?money(r.amount):'Sin remuneración vigente'}</dd>")

@@ -336,3 +336,10 @@ button.p-m-cell:hover{transform:none;box-shadow:0 0 0 2px #b8cdfb}
  dialog#modal .p-preview-status{margin:10px 0 0;padding:9px 12px;color:#92400e;background:#fffbeb;border-radius:8px;font-size:12px;line-height:1.4}
  @media(max-width:420px){dialog#modal .p-inc-row{grid-template-columns:1fr}dialog#modal .p-inc-row button{justify-self:end}}
 }
+
+/* Type selector stays at the start of the same native worker dialog. */
+.p-worker-type{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px}
+.p-worker-type>.seg{display:flex;flex:0 1 auto;gap:4px}
+.p-worker-type>.seg button{min-height:38px;white-space:normal}
+.p-rh-form #pRhDays[hidden]{display:none!important}
+@media(max-width:620px){.p-worker-type{align-items:stretch;flex-direction:column}.p-worker-type>.seg button{flex:1;min-height:44px}}

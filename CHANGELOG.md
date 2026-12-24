@@ -1,5 +1,9 @@
 # Historial de versiones — Orden HTML
 
+## V72.68 — 2026-12-24
+
+- Personal > Trabajadores: selector Planilla/RH en el alta, formulario específico RH vinculado al prestador, listado unificado y enlace al recibo existente. Sin conversión de fichas, generación automática de recibos/egresos ni cambios en cálculo de planilla. Registros RH previos sin ficha se identifican por RUC sin duplicarlos. Build y 14 suites aprobadas; revisión visual pendiente.
+
 ## V72.67 — 2026-12-24
 
 - Personal > Trabajadores: reemplazo de la columna Régimen por Tipo de personal (Planilla en el maestro laboral). El régimen permanece en fichas y cálculo; RH continúa separado en Honorarios, sin inventar vínculos ni mezclar prestadores. Build y 14 suites aprobadas.

@@ -286,3 +286,10 @@ El catálogo de este prototipo vive en concepts[out] de Movimientos y no tiene I
 ### V72.67 — Tipo de personal en Trabajadores
 
 La columna antes denominada Régimen muestra Tipo de personal (Planilla para los registros laborales del maestro Trabajadores). El régimen no se elimina del modelo, contratos, ficha o cálculo. Los recibos RH se gestionan en Pagos > Honorarios con su proveedor independiente; no se crean trabajadores ficticios ni se les incluye en la planilla. Un eventual listado unificado requeriría definir explícitamente el vínculo y su fuente, sin alterar los cálculos existentes.
+
+
+### V72.68 — Alta y listado unificado de personal
+
+El selector Planilla/RH se establece al crear; se preserva el modelo laboral existente y no se permite convertir directamente una ficha a otro vínculo. RH queda en `rhProfiles`, por RUC del catálogo vigente de prestadores persona, dentro de la empresa activa. Cada ficha guarda servicio, inicio/fin, estado, área/centro, monto pactado opcional y condición contado/crédito con plazo. No entra en contratos, asistencia, remuneraciones, pensiones, beneficios ni cálculos de planilla. El listado muestra ambas fuentes; recibos no anulados anteriores permiten identificar prestadores sin ficha, sin deducir vigencia, fecha ni monto acordado. Base salarial de los indicadores corresponde únicamente a Planilla.
+
+La ficha RH enlaza a Pagos > Honorarios y puede abrir el formulario existente con proveedor, servicio, monto pactado y vencimiento referenciales editables. El usuario debe registrar y confirmar el recibo, retención y pago según el flujo ya existente; alta de ficha no crea obligación ni egreso. El tipo es una elección administrativa del prototipo, no una determinación de la naturaleza legal del vínculo.

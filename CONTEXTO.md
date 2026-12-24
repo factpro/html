@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-24
 Versión de partida verificada: V62
-Versión actual del build: V72.67
+Versión actual del build: V72.68
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.67: 6c2c61767e9afdedcf17250d6c3c9554b8a83208 (V72.66). Consultar main para el último commit.
+Base verificada para V72.68: d32bc4a36d68e68b788856d078c979810deb9073 (V72.67). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -359,3 +359,11 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - En Personal > Trabajadores, sustituir la columna Régimen por Tipo de personal. Los registros del maestro laboral existente se identifican como Planilla; el régimen aplicable permanece en ficha, contratos y cálculo, sin cambios.
 - El prototipo gestiona RH (recibos por honorarios) como obligaciones de prestadores independientes del catálogo de proveedores, no como registros del maestro laboral. No clasificar por importe/régimen ni agregar prestadores al listado o a la planilla. Queda pendiente un maestro/listado unificado que permita distinguir ambos vínculos si se solicita; no inventar datos para demostrarlo.
 - Build y 14 suites aprobadas; prueba de encabezado, clasificación del maestro y régimen conservado. Revisión visual de la publicación y dispositivos pendiente al registrar el commit.
+
+
+## Personal — Alta Planilla/RH V72.68
+
+- Nuevo trabajador: selector de Tipo de personal al inicio del formulario. Planilla conserva datos laborales, contrato, régimen y flujo independiente de remuneración. RH abre una ficha independiente por RUC, vinculada al catálogo existente de prestadores persona; permite registrar el servicio, vigencia, área/centro de costo, importe pactado opcional y condición de pago. El cambio de opción durante el alta conserva lo digitado; editar conserva tipo y RUC, sin conversión de vínculos.
+- El listado Trabajadores reúne ambos tipos con distintivo, filtros y búsqueda; convenios RH no forman parte del maestro laboral ni de las bases salariales. Prestadores con recibos vigentes previos sin ficha aparecen una sola vez por RUC como Sin ficha, sin inferir contrato, importe ni inicio. El filtro Cesado incluye RH finalizados.
+- RH permite consultar/registrar recibos en Pagos > Honorarios; el importe pactado, servicio y plazo se usan como referencia editable. El alta no genera recibo, retención, obligación, pago, egreso ni planilla. El flujo existente de recibos y Egreso permanece intacto; no se cambian fórmulas legales.
+- Build y 14 suites automatizadas aprobadas, incluida alta/edición RH, duplicados, filtros, aislamiento laboral y enlace a recibo con precarga. Revisión visual de publicación y dispositivos pendiente al registrar el commit.
