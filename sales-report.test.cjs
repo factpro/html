@@ -3,7 +3,7 @@ const html=fs.readFileSync('dist/index.html','utf8');
 assert.match(html,/id="salesReportNav" data-view="analisis-ventas" title="Análisis de ventas" hidden/);
 assert.match(html,/if\(key==="analisis-ventas"&&!window\.OrdenSalesReport\?\.enabled\(\)\)key="marketplace";/);
 assert.match(html,/"analisis-ventas":\["Reportes","Análisis de ventas","V3"\]/);
-assert.ok(html.includes('V72.63'));
+assert.ok(html.includes('V72.64'));
 assert.ok(fs.readFileSync('dist/analisis-ventas.html','utf8').includes('location.replace("/#/analisis-ventas")'));
 const views=JSON.parse(html.match(/const views=(.*?);\n/)[1]);
 const market=views.marketplace;
@@ -33,11 +33,18 @@ const posWorkspaceCode=html.slice(html.indexOf('const posTargets='),html.indexOf
 const routing={window:{},location:{hash:'#/restaurante/salas-y-mesas',pathname:'/'}};vm.runInNewContext(routeMetaCode+'let restoringRoute=false;'+posWorkspaceCode+routeCode,routing);
 assert.equal(routing.routeFromURL(),'restaurante-mesas');assert.equal(routing.routeURL('restaurante-pos'),'#/restaurante/punto-de-venta');assert.equal(routing.routeURL('rrhh-empleados'),'#/personal/trabajadores');
 // POS URLs resolve to exactly the canonical views, never another sales/bookkeeping frame.
-for(const [section,canonical] of Object.entries({documentos:'documentos',cobranza:'cobranza',nc:'nc',ingresos:'ingresos',egresos:'movimientos',movimientos:'movimientos',caja:'caja','caja-historial':'caja',clientes:'clientes','transferencias-lista':'transferencias-lista','ajustes-lista':'ajustes-lista',kardex:'kardex','reporte-ventas':'caja','analisis-ventas':'analisis-ventas'})){
+for(const [section,canonical] of Object.entries({documentos:'documentos',cobranza:'cobranza',nc:'nc',ingresos:'ingresos',egresos:'movimientos',movimientos:'pos-movimientos','movimientos-registro':'movimientos',caja:'caja','caja-historial':'caja',clientes:'clientes','transferencias-lista':'transferencias-lista','ajustes-lista':'ajustes-lista',kardex:'kardex','reporte-ventas':'caja','analisis-ventas':'analisis-ventas'})){
  routing.location.hash='#/pos/'+section;assert.equal(routing.routeFromURL(),'pos/'+section);
  assert.equal(routing.posResolve(routing.routeFromURL()),canonical);assert.equal(routing.routeURL(canonical),'#/pos/'+section);
  assert.equal(routing.window.OrdenPOSWorkspace.active(),true);assert.equal(views['pos/'+section],undefined);
 }
+assert.equal(routing.posResolve('pos/movimientos'),'pos-movimientos');
+assert.equal(routing.routeURL('pos-movimientos'),'#/pos/movimientos');
+assert.equal(routing.window.OrdenPOSWorkspace.menuRoute(),'pos/movimientos');
+assert.equal(routing.posResolve('movimientos'),'movimientos');
+assert.equal(routing.routeURL('movimientos'),'#/pos/movimientos-registro');
+assert.equal(routing.window.OrdenPOSWorkspace.menuRoute(),'pos/movimientos');
+routing.window.OrdenPOSWorkspace.exit();assert.equal(routing.posResolve('movimientos'),'movimientos');assert.equal(routing.routeURL('movimientos'),'#/movimientos');
 routing.posResolve('pos/documentos');assert.equal(routing.posResolve('nc'),'nc');assert.equal(routing.routeURL('nc'),'#/pos/nc');
 routing.posResolve('pos/transferencias-lista');assert.equal(routing.posResolve('transferencias-crear'),'transferencias-crear');assert.equal(routing.window.OrdenPOSWorkspace.menuRoute(),'pos/transferencias-lista');
 routing.posResolve('pos/caja-historial');assert.equal(routing.routeURL('restaurante-cocina'),'#/restaurante/cocina');

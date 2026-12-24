@@ -1,12 +1,12 @@
 # Orden — continuidad del prototipo HTML
 
-Actualizado: 2026-12-23
+Actualizado: 2026-12-24
 Versión de partida verificada: V62
-Versión actual del build: V72.63
+Versión actual del build: V72.64
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.63: ead23fee96b754b7d691cdf8855a88e146749727 (V72.62). Consultar main para el último commit.
+Base verificada para V72.64: ef5857b08cde4c2f95bba3f4a92aae185029fb04 (V72.63). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -334,3 +334,10 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Las URLs `/#/pos/<sección>` resuelven a las vistas/marcos canónicos de Gestión y mantienen el contexto del POS. Ingresos y Egresos reutilizan Movimientos; devolución llama a NC, Caja actual/historial al mismo marco. No crear duplicados de datos, formularios ni libro de caja. V1 conserva Volver; en V2/V3 Gestión permite salir del espacio. Desactivar POS protege también las subrutas. Restaurante y demás aplicaciones conservan sus accesos.
 - Se traslada el selector original de lista de precios al panel de venta retail, sin inventar precios mayoristas ni modificar cálculos. Botón de estado del turno de Caja reutiliza la sesión de demostración y abre su vista; no vincula aún los movimientos a turnos reales, no bloquea ventas ni representa integración bancaria. Consulta de stock usa el panel ya existente, no un maestro CRUD de productos nuevo.
 - Build y 14 suites automatizadas correctos: navegación canónica y contextual, historial/guardas, selección de vistas y reutilización del selector sin duplicarlo. Revisión visual y funcional en tamaños reales pendiente: no hay binario Chromium local.
+
+
+## Punto de venta — Movimientos V72.64
+
+- A solicitud del usuario: quitar Documentos del menú POS y colocar una única opción directa Movimientos inmediatamente después de Vender (V1/V2/V3). Eliminar el grupo desplegable anterior del POS. La ruta `/#/pos/movimientos` abre una vista de contenido blanco y vacío, por ahora, conservando la cabecera y menú contextual. No se agrega lógica, tablas, botones ni registros.
+- Gestión conserva Documentos, Movimientos, Ingresos y Egresos originales. Los enlaces POS anteriores a Documentos, Ingresos y Egresos siguen resolviendo las vistas existentes; `/#/pos/movimientos-registro` permite las llamadas internas a Movimientos real dentro del contexto POS. Caja, Clientes, Inventario, Reportes, Cobros y Devoluciones se conservan.
+- Build y 14 suites automatizadas aprobadas, incluida posición, ausencia de accesos duplicados, cuerpo blanco vacío y conservación de rutas. Revisión visual pendiente.

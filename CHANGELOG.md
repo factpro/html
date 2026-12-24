@@ -1,5 +1,9 @@
 # Historial de versiones — Orden HTML
 
+## V72.64 — 2026-12-24
+
+- POS: sustituir Documentos y el grupo Movimientos por un acceso directo Movimientos debajo de Vender, con vista de contenido blanco vacío. Se preservan las vistas operativas originales de Gestión y los demás accesos POS. Build y 14 suites aprobadas; revisión visual pendiente.
+
 ## V72.63 — 2026-12-23
 
 - POS retail: menú operativo propio en V1/V2/V3, rutas contextuales a vistas existentes (ventas, documentos, cobros, NC, movimientos, caja, clientes, inventario/reportes); selector original de precios y acceso al estado demo de Caja. No se crea otro formulario, libro ni motor de precios/turnos. Conserva dos paneles, pestañas, navegación de Gestión y Restaurante. Build y 14 suites aprobadas; validación visual pendiente.

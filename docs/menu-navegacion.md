@@ -56,3 +56,8 @@ Solo cambia la navegación: reutilizar `show()`, las protecciones, historial y m
 - En V1/V2/V3, el drawer del POS es contextual. V1 mantiene Volver, V2/V3 usan el rail Gestión. Las rutas `/#/pos/<sección>` son alias: se conserva `currentRoute` canónico para las llamadas desde los iframes, sin crear una vista por alias. La selección del submenú queda en POS hasta salir a otra app; regresar desde el rail restaura la ruta estable por empresa. Las rutas antiguas de Gestión permanecen válidas y no se redirigen a POS.
 - Egresos usa el filtro out de Movimientos, Cobros usa cuentas por cobrar, Devoluciones usa NC, consultar productos usa el panel de stock actual. Caja actual/historial/ventas del turno comparten la caja de demostración; el análisis de ventas se muestra únicamente si la extensión está activada. El estado de caja se lee del único marco existente. El selector original de lista de precios se traslada al POS retail; aún no aplica una tabla diferenciada de precios por producto.
 - No hay integración nueva de caja/turnos ni permisos reales por operario. Build y 14 suites automatizadas correctos. Pendiente revisión visual en navegador y dispositivos.
+
+
+### Movimientos POS V72.64
+- En V1/V2/V3, Movimientos es un acceso directo debajo de Vender, sin desplegable ni Documentos. `/#/pos/movimientos` utiliza el marco específico vacío `pos-movimientos` (fondo blanco), conserva la cabecera y no registra operaciones.
+- Las rutas anteriores de Documentos, Ingresos y Egresos continúan resolviendo sus vistas compartidas; el flujo interno que solicita Movimientos de Gestión se resuelve mediante `/#/pos/movimientos-registro`. No se elimina ninguna vista de Gestión ni se cambia Caja. Build y 14 suites aprobadas.
