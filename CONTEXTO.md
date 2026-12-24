@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-24
 Versión de partida verificada: V62
-Versión actual del build: V72.66
+Versión actual del build: V72.67
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.66: a62d4ea5cefdca09c58a65942295be551568ea54 (V72.65). Consultar main para el último commit.
+Base verificada para V72.67: 6c2c61767e9afdedcf17250d6c3c9554b8a83208 (V72.66). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -353,3 +353,9 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Recuperar el acceso al listado comercial con el nombre Historial de ventas, inmediatamente debajo de Vender y antes de Movimientos de dinero. V1/V2/V3: Vender, Historial de ventas, Movimientos de dinero, Devoluciones, Caja; Volver según menú existente.
 - `/#/pos/documentos` reutiliza el listado de comprobantes de ventas existente (no un listado nuevo ni un filtro exclusivo de ventas originadas en POS). La cabecera contextual indica Historial de ventas; Gestión > Listado de documentos conserva su nombre, ruta y datos. No restaurar Cobros, Clientes, Inventario ni Reportes del menú POS.
 - Build y 14 suites aprobadas; revisión visual de publicación y dispositivos pendiente al registrar el commit.
+
+## Personal — Tipo de personal V72.67
+
+- En Personal > Trabajadores, sustituir la columna Régimen por Tipo de personal. Los registros del maestro laboral existente se identifican como Planilla; el régimen aplicable permanece en ficha, contratos y cálculo, sin cambios.
+- El prototipo gestiona RH (recibos por honorarios) como obligaciones de prestadores independientes del catálogo de proveedores, no como registros del maestro laboral. No clasificar por importe/régimen ni agregar prestadores al listado o a la planilla. Queda pendiente un maestro/listado unificado que permita distinguir ambos vínculos si se solicita; no inventar datos para demostrarlo.
+- Build y 14 suites aprobadas; prueba de encabezado, clasificación del maestro y régimen conservado. Revisión visual de la publicación y dispositivos pendiente al registrar el commit.

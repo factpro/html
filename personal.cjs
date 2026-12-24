@@ -50,7 +50,9 @@ function patchLaborForms(h){
  replace("form=\"form\">Guardar contrato</button>')}", "form=\"form\">Guardar contrato</button>');pBindRegimeReadout(id,'start')}");
  replace("function saveContract(id){let v=fv();","function saveContract(id){let v=fv();state=api.read();if(!emp(id)||!v.start)return err('Revisa trabajador y fecha de inicio.');");
  replace("state.contracts.push({...v,id:uid(),employee:id});persist();employeeDetail(id,'Contratos')","let inherited=pContractRegime(id,v.start);if(!pRegimeValid(inherited.regime))return err('Revisa el régimen laboral aplicable antes de registrar el contrato.');pEnsureCompanyHistory();state.contracts.push({...v,id:uid(),employee:id,regime:inherited.regime,regimeOrigin:inherited.source,hours:Number(v.hours)});persist();employeeDetail(id,'Contratos')");
- replace("esc(contract(e.id)?.regime||'—')","esc(pWorkerRegimeAt(e.id))");
+ // The worker roster contains labor employees only. Independent RH providers remain in Honorarios.
+ replace("'Ingreso','Régimen','Remuneración base'","'Ingreso','Tipo de personal','Remuneración base'");
+ replace("esc(contract(e.id)?.regime||'—')","badge('Planilla','blue')");
  replace("<dt>Régimen</dt><dd>${esc(c?.regime||'—')}</dd>","<dt>Régimen aplicable</dt><dd>${esc(pWorkerRegimeAt(id))} <button class=\"link\" onclick=\"pWorkerRegimeSettings('${id}')\">Revisar régimen</button></dd>");
  return h;
 }

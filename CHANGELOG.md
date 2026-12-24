@@ -1,5 +1,9 @@
 # Historial de versiones — Orden HTML
 
+## V72.67 — 2026-12-24
+
+- Personal > Trabajadores: reemplazo de la columna Régimen por Tipo de personal (Planilla en el maestro laboral). El régimen permanece en fichas y cálculo; RH continúa separado en Honorarios, sin inventar vínculos ni mezclar prestadores. Build y 14 suites aprobadas.
+
 ## V72.66 — 2026-12-24
 
 - Punto de venta: Historial de ventas debajo de Vender, reutilizando el listado existente de comprobantes mediante `/#/pos/documentos`. Cabecera contextual y selección del menú; resto de V72.65 intacto. Build y 14 suites aprobadas.

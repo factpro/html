@@ -7,6 +7,13 @@ const ctx={console,Intl,Date,JSON,structuredClone,setTimeout:()=>1,clearTimeout(
 vm.createContext(ctx);
 vm.runInContext([...views['rrhh-empleados'].matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).join('\n'),ctx);
 const run=s=>vm.runInContext(s,ctx);
+// Trabajadores is the labor roster, independent providers are kept in Honorarios.
+run("employees()");
+assert.match(node('app').innerHTML,/<th>Tipo de personal<\/th>/);
+assert.doesNotMatch(node('app').innerHTML,/<th>Régimen<\/th>/);
+assert.equal((node('app').innerHTML.match(/<span class="pill blue">Planilla<\/span>/g)||[]).length,storage.employees.length);
+assert.equal(run("pWorkerRegimeAt('demo1','2026-12-16')"),'Microempresa (REMYPE)');
+
 assert.equal(run("pCompanyRegimeAt('2026-12-16').regime"),'Microempresa (REMYPE)');
 assert.equal(run("pContractRegime(null,'2026-12-16').regime"),'Microempresa (REMYPE)');
 const original=JSON.stringify(storage.contracts),existing=run("pContractRegime('demo1','2026-12-16').regime");
