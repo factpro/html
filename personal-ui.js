@@ -195,11 +195,12 @@ function pWorkerSalaryCell(e){let r=pCompAt(e.id);return r?money(r.amount):e.sta
 function pRemunerations(){
  let es=state.employees.filter(e=>matches(e)&&(filter==='Todos'||filter==='Con remuneración'&&e.status==='Activo'&&pCompAt(e.id)||filter==='Sin remuneración'&&e.status==='Activo'&&!pCompAt(e.id)||filter==='Cesados'&&e.status==='Cesado'));
  let active=activeEmps(),configured=active.filter(e=>pCompAt(e.id)),missing=active.length-configured.length;
+ const rh=pRhRoster().filter(e=>matches(e)&&(filter==='Todos'||filter==='Con remuneración'&&e.status==='Activo'&&e.amount!=null||filter==='Sin remuneración'&&e.status==='Activo'&&e.amount==null||filter==='Cesados'&&e.status==='Finalizado'));
  const bar=listbar('Remuneración','pChooseSalary()',['Todos','Con remuneración','Sin remuneración','Cesados'],'Buscar trabajador, documento o área…').replace('<button class="black"','<button onclick="go(\'rrhh-empleados\')">Trabajadores</button><button onclick="pPreparePayment()">Preparar pago</button><button class="black"');
- app.innerHTML=metrics(metric('Sueldo base mensual',money(configured.reduce((s,e)=>s+Number(pCompAt(e.id).amount||0),0)),'Bases vigentes · personal activo','wallet'),metric('Con remuneración',configured.length,'Trabajadores activos','users','green'),metric('Sin remuneración',missing,'Por configurar','file','amber'),metric('Programadas',active.filter(e=>state.comps.some(r=>r.employee===e.id&&r.start>today())).length,'Vigencias futuras','calendar'))+'<section class="card listcard p-salary-list">'+bar+table(['Trabajador','Base mensual','Frecuencia de pago','Vigente desde','Estado',''],es.map(e=>{
+ app.innerHTML=metrics(metric('Sueldo base mensual',money(configured.reduce((s,e)=>s+Number(pCompAt(e.id).amount||0),0)),'Solo planilla · bases vigentes','wallet'),metric('Con remuneración',configured.length,'Planilla activa','users','green'),metric('Sin remuneración',missing,'Planilla por configurar','file','amber'),metric('Programadas',active.filter(e=>state.comps.some(r=>r.employee===e.id&&r.start>today())).length,'Vigencias futuras','calendar'))+'<section class="card listcard p-salary-list">'+bar+table(['Trabajador','Tipo de personal','Importe pactado','Frecuencia / condición','Vigente desde','Estado',''],es.map(e=>{
   let r=pCompAt(e.id),future=state.comps.some(x=>x.employee===e.id&&x.start>today()),status=e.status==='Cesado'?badge('Cesado'):r?badge('Vigente','green'):future?badge('Programada','blue'):badge('Sin remuneración','amber');
-  return rowClick(e.id,'pSalaryDetail','<td>'+person(e)+'<span class="sub p-salary-area">'+esc(e.area||'Sin área')+'</span></td><td><b>'+(r?money(r.amount):'—')+'</b></td><td>'+esc(r?.frequency||'—')+'</td><td>'+(r?fmt(r.start):'—')+'</td><td>'+status+'</td><td><div class="p-salary-actions">'+(e.status==='Activo'?'<button class="link" onclick="event.stopPropagation();pEditSalary(\''+esc(e.id)+'\',\''+(r?'edit':'new')+'\')">'+(r?'Editar':'Configurar')+'</button>':'')+'<button class="link" onclick="event.stopPropagation();pSalaryDetail(\''+esc(e.id)+'\')">Historial</button>'+(e.status==='Activo'&&r?'<button class="link p-pay-link" onclick="event.stopPropagation();pPreparePayment(\''+esc(e.id)+'\')">Preparar pago</button>':'')+'</div></td>');
- }).join(''))+footer(es.length)+'</section>';
+  return rowClick(e.id,'pSalaryDetail','<td>'+person(e)+'<span class="sub p-salary-area">'+esc(e.area||'Sin área')+'</span></td><td>'+badge('Planilla','blue')+'</td><td><b>'+(r?money(r.amount):'—')+'</b></td><td>'+esc(r?.frequency||'—')+'</td><td>'+(r?fmt(r.start):'—')+'</td><td>'+status+'</td><td><div class="p-salary-actions">'+(e.status==='Activo'?'<button class="link" onclick="event.stopPropagation();pEditSalary(\''+esc(e.id)+'\',\''+(r?'edit':'new')+'\')">'+(r?'Editar':'Configurar')+'</button>':'')+'<button class="link" onclick="event.stopPropagation();pSalaryDetail(\''+esc(e.id)+'\')">Historial</button>'+(e.status==='Activo'&&r?'<button class="link p-pay-link" onclick="event.stopPropagation();pPreparePayment(\''+esc(e.id)+'\')">Preparar pago</button>':'')+'</div></td>');
+ }).join('')+rh.map(pRhSalaryRow).join(''))+footer(es.length+rh.length)+'</section>';
 }
 function pSalaryDetail(id){employeeDetail(id,'Remuneración')}
 function pSalaryHistoryActions(e,r){
@@ -208,11 +209,11 @@ function pSalaryHistoryActions(e,r){
 }
 
 function pChooseSalary(){
- state=api.read();let es=activeEmps();
- if(!es.length){modal('Nueva remuneración','<p class="empty">Primero registra un trabajador activo.</p>','<button onclick="closeModal()">Cancelar</button><button class="primary" onclick="closeModal();go(\'rrhh-empleados\')">Ir a trabajadores</button>');return}
- modal('Nueva remuneración','<div class="fields">'+sel('Trabajador','salaryWorker',[['','Seleccionar trabajador'],...es.map(e=>[e.id,name(e)+' · '+e.doc])],'','w12')+'</div>','<button onclick="closeModal()">Cancelar</button><button class="primary" id="pSalaryContinue" disabled>Continuar</button>');
+ state=api.read();let es=activeEmps(),rh=pRhRoster().filter(x=>x.status==='Activo'||x.status==='Sin ficha');
+ if(!es.length&&!rh.length){modal('Nueva remuneración','<p class="empty">Primero registra un trabajador activo.</p>','<button onclick="closeModal()">Cancelar</button><button class="primary" onclick="closeModal();go(\'rrhh-empleados\')">Ir a trabajadores</button>');return}
+ modal('Nueva remuneración','<div class="fields">'+sel('Trabajador','salaryWorker',[['','Seleccionar trabajador'],...es.map(e=>[e.id,name(e)+' · '+e.doc+' · Planilla']),...rh.map(e=>['rh:'+e.provider,e.displayName+' · '+e.provider+' · RH'])],'','w12')+'</div>','<button onclick="closeModal()">Cancelar</button><button class="primary" id="pSalaryContinue" disabled>Continuar</button>');
  $('modal').classList.add('p-salary-modal');
- let input=$('mb').querySelector('[name="salaryWorker"]'),button=$('pSalaryContinue');if(input&&button){input.onchange=()=>button.disabled=!input.value;button.onclick=()=>{if(input.value)pEditSalary(input.value,'new')}}
+ let input=$('mb').querySelector('[name="salaryWorker"]'),button=$('pSalaryContinue');if(input&&button){input.onchange=()=>button.disabled=!input.value;button.onclick=()=>{if(input.value.startsWith('rh:'))pRhForm(input.value.slice(3));else if(input.value)pEditSalary(input.value,'new')}}
 }
 function pEditSalary(id,mode='edit',fromDetail=false){
  state=api.read();let e=emp(id);if(!e||e.status!=='Activo')return toast('Selecciona un trabajador activo.');let current=pCompAt(id),prior=current||comp(id)||{},edit=mode==='edit'&&!!current;
@@ -441,7 +442,7 @@ render=function(){pRenderBeforeListToolbar();pRaiseListToolbar(app)};
 
 window.addEventListener('storage',ev=>{if(pMode==='asistencia'&&ev.key==='orden.hr.demo.v1.'+api.company()&&!$('modal').open&&!document.hidden)render()});
 
-// V72.68 — Display both kinds of personal without putting independent providers in payroll.
+// V72.69 — RH identity belongs to Personal, independently of the supplier catalogue.
 let pWorkerDrafts={},pWorkerFormKind='planilla',pHonorEntry=null;
 function pResetWorkerDrafts(){pWorkerDrafts={};pWorkerFormKind='planilla'}
 function pWorkerTypeSelector(kind,locked=false){
@@ -459,10 +460,9 @@ function pChangeWorkerType(kind){
 }
 function pRhProfiles(){return Array.isArray(state.rhProfiles)?state.rhProfiles:[]}
 function pRhRoster(){
- const providers=new Map(pHonorProviders().map(p=>[p.ruc,p]));
- const out=new Map(pRhProfiles().filter(p=>/^\d{11}$/.test(p.provider||'')).map(p=>[p.provider,{...p,displayName:providers.get(p.provider)?.name||p.name||p.provider,configured:true,kind:'RH'}]));
+ const out=new Map(pRhProfiles().filter(p=>/^\d{11}$/.test(p.provider||'')).map(p=>[p.provider,{...p,displayName:p.name||p.provider,configured:true,kind:'RH'}]));
  // Legacy receipts identify the relationship, not its start date or agreed remuneration.
- for(const h of (state.honorarios||[]))if(h.status!=='Anulado'&&/^\d{11}$/.test(h.provider||'')&&!out.has(h.provider))out.set(h.provider,{provider:h.provider,displayName:providers.get(h.provider)?.name||h.name||h.provider,status:'Sin ficha',configured:false,kind:'RH'});
+ for(const h of (state.honorarios||[]))if(h.status!=='Anulado'&&/^\d{11}$/.test(h.provider||'')&&!out.has(h.provider))out.set(h.provider,{provider:h.provider,displayName:h.name||h.provider,status:'Sin ficha',configured:false,kind:'RH'});
  return [...out.values()].sort((a,b)=>a.displayName.localeCompare(b.displayName,'es'));
 }
 function pRhMatches(e){return matches(e)&&(filter==='Todos'||(filter==='Activo'&&e.status==='Activo')||(filter==='Cesado'&&e.status==='Finalizado'))}
@@ -471,12 +471,18 @@ function pRhRosterRow(e){
  const identity='<div class="person"><span class="avatar">'+esc(avatar)+'</span><div><b>'+esc(e.displayName)+'</b><small>RUC · '+esc(id)+'</small></div></div>';
  return rowClick(id,'pRhDetail','<td>'+identity+'</td><td>'+esc(e.area||'Sin área')+'<span class="sub">'+esc(e.center||'Sin centro de costo')+'</span></td><td>'+(e.start?fmt(e.start):'—')+'</td><td>'+badge('RH','amber')+'</td><td class="num">'+(e.amount==null?'—':money(e.amount)+'<small class="sub">Pactado</small>')+'</td><td>'+badge(e.status,e.status==='Activo'?'green':e.status==='Sin ficha'?'amber':'')+'</td><td><button type="button" class="link" onclick="event.stopPropagation();pRhForm(\''+esc(id)+'\')">'+(e.configured?'Editar':'Configurar')+'</button></td>');
 }
-function pRhForm(ruc=''){
- state=api.read();const old=pRhProfiles().find(p=>p.provider===ruc),legacy=pRhRoster().find(p=>p.provider===ruc),x=old||{},provider=pHonorProviders().find(p=>p.ruc===ruc);
- if(ruc&&!old&&!legacy)return toast('Prestador no encontrado.');
- const options=[['','Seleccionar persona con RUC'],...pHonorProviders().map(p=>[p.ruc,p.name+' · '+p.ruc])];
- const contact=ruc&&provider?field('Prestador','providerName',provider.name,'text','w6','readonly')+field('RUC','provider',ruc,'text','w6','readonly required'):sel('Prestador / RUC *','provider',options,ruc,'w6')+'<div class="field w6"><b>Contacto</b><button type="button" onclick="pHonorNewProvider()">+ Nuevo prestador</button></div>';
- const body='<form id="form" class="stack p-rh-form" onsubmit="event.preventDefault();pRhSave(\''+esc(ruc)+'\')">'+pWorkerTypeSelector('rh',!!ruc)+card('Prestador independiente',contact,'users')+
+function pRhSalaryRow(e){
+ const id=e.provider,term=e.paymentTerm==='Crédito'?'Crédito · '+e.paymentDays+' días':e.paymentTerm||'—';
+ return rowClick(id,'pRhDetail','<td><b>'+esc(e.displayName)+'</b><small class="sub">RUC · '+esc(id)+'</small></td><td>'+badge('RH','amber')+'</td><td><b>'+(e.amount==null?'—':money(e.amount))+'</b></td><td>'+esc(term)+'</td><td>'+(e.start?fmt(e.start):'—')+'</td><td>'+badge(e.status,e.status==='Activo'?'green':'amber')+'</td><td><div class="p-salary-actions">'+(e.status!=='Finalizado'?'<button class="link" onclick="event.stopPropagation();pRhForm(\''+esc(id)+'\')">'+(e.amount==null?'Configurar':'Editar')+'</button>':'')+(e.configured?'<button class="link p-pay-link" onclick="event.stopPropagation();pRhOpenReceipts(\''+esc(id)+'\',true)">Registrar recibo</button>':'')+'</div></td>');
+}
+function pRhCreateFromReceipt(){pResetWorkerDrafts();pRhForm('',true)}
+function pRhForm(ruc='',fromReceipt=false){
+ state=api.read();const old=pRhProfiles().find(p=>p.provider===ruc),legacy=pRhRoster().find(p=>p.provider===ruc),x=old||{},draft=ruc?{}:pWorkerDrafts.planilla||{};
+ if(ruc&&!legacy)return toast('Trabajador RH no encontrado.');
+ const contact=field('Nombres y apellidos *','personName',x.name||legacy?.displayName||[draft.first,draft.last].filter(Boolean).join(' '),'text','w6','required')+
+ field('Tipo de documento','docType','RUC','text','w3','readonly')+field('N.º de RUC *','provider',ruc,'text','w3','required inputmode="numeric" maxlength="11" pattern="[0-9]{11}"'+(ruc?' readonly':''))+
+ field('Correo','email',x.email||draft.email||'','email','w4')+field('Teléfono','phone',x.phone||draft.phone||'','tel','w4')+field('Dirección','address',x.address||draft.address||'','text','w12');
+ const body='<form id="form" class="stack p-rh-form" onsubmit="event.preventDefault();pRhSave(\''+esc(ruc)+'\','+fromReceipt+')">'+pWorkerTypeSelector('rh',!!ruc||fromReceipt)+card('Datos personales',contact,'users')+
  card('Información del servicio',field('Fecha de inicio *','start',x.start||today(),'date','w4','required')+sel('Estado','status',['Activo','Finalizado'],x.status||'Activo','w4')+field('Fecha de finalización','end',x.end||'','date','w4')+sel('Área','area',[['','Sin área'],...state.areas],x.area||'','w6')+sel('Centro de costo','center',[['','Sin asignar'],...state.centers],x.center||'','w6')+field('Servicio / concepto *','service',x.service||'','text','w12','required'),'file')+
  card('Honorarios y pago',field('Importe pactado (S/)','amount',x.amount??'','number','w4','min="0.01" step="0.01"')+sel('Condición de pago','paymentTerm',['Contado','Crédito'],x.paymentTerm||'Contado','w4')+'<div id="pRhDays" class="w4">'+field('Plazo (días)','paymentDays',x.paymentDays||'','number','','min="1" max="3650" step="1"')+'</div>','wallet')+
  '<p class="p-note">Acuerdo referencial. El recibo, retención y pago se registran en Honorarios (RH).</p></form>';
@@ -488,30 +494,30 @@ function pRhTermSync(){
  const f=$('form'),days=f?.elements?.paymentDays,wrap=$('pRhDays'),credit=f?.elements?.paymentTerm?.value==='Crédito';
  if(wrap)wrap.hidden=!credit;if(days){days.disabled=!credit;days.required=credit;}
 }
-function pRhSave(lockedRuc=''){
+function pRhSave(lockedRuc='',fromReceipt=false){
  const v=fv();state=api.read();
- const provider=pHonorProviders().find(p=>p.ruc===v.provider);
- const old=pRhProfiles().find(p=>p.provider===v.provider);
+ const ruc=String(v.provider||'').trim(),personName=String(v.personName||'').trim();
+ const old=pRhProfiles().find(p=>p.provider===ruc);
  const iso=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!Number.isNaN(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
  const service=String(v.service||'').trim(),amount=v.amount===''||v.amount==null?null:Number(v.amount),days=Number(v.paymentDays);
- if(!provider)return err('Selecciona un prestador persona con RUC.');
- if(lockedRuc&&lockedRuc!==v.provider)return err('El RUC de la ficha no se puede cambiar.');
+ if(!/^\d{11}$/.test(ruc)||(!lockedRuc&&ruc.startsWith('20'))||!personName)return err('Indica nombres y apellidos y un RUC de persona de 11 dígitos.');
+ if(lockedRuc&&lockedRuc!==ruc)return err('El RUC de la ficha no se puede cambiar.');
  if(old&&!lockedRuc)return err('Ya existe una ficha RH para ese RUC. Edítala desde Trabajadores.');
  if(!iso(v.start)||!service||!['Activo','Finalizado'].includes(v.status))return err('Indica fecha de inicio, estado y servicio.');
  if((v.status==='Finalizado'&&!v.end)||(v.end&&(!iso(v.end)||v.end<v.start)))return err('Revisa la fecha de finalización.');
  if(amount!==null&&(!Number.isFinite(amount)||amount<.01||!Number.isSafeInteger(Math.round(amount*100))))return err('Revisa el importe pactado.');
  if(!['Contado','Crédito'].includes(v.paymentTerm)||v.paymentTerm==='Crédito'&&(!Number.isInteger(days)||days<1||days>3650))return err('Revisa la condición y el plazo de pago.');
- const profile={provider:provider.ruc,name:provider.name,start:v.start,end:v.end||'',status:v.status,area:v.area||'',center:v.center||'',service,amount:amount===null?null:round(amount),paymentTerm:v.paymentTerm,paymentDays:v.paymentTerm==='Crédito'?days:0};
- state.rhProfiles=[...pRhProfiles().filter(p=>p.provider!==profile.provider),profile];persist();pResetWorkerDrafts();closeModal();render();toast(old?'Ficha RH actualizada.':'Personal RH registrado.');pRhDetail(profile.provider);
+ const profile={...old,provider:ruc,name:personName,docType:'RUC',email:String(v.email||'').trim(),phone:String(v.phone||'').trim(),address:String(v.address||'').trim(),start:v.start,end:v.end||'',status:v.status,area:v.area||'',center:v.center||'',service,amount:amount===null?null:round(amount),paymentTerm:v.paymentTerm,paymentDays:v.paymentTerm==='Crédito'?days:0};
+ state.rhProfiles=[...pRhProfiles().filter(p=>p.provider!==profile.provider),profile];persist();pResetWorkerDrafts();closeModal();render();toast(old?'Ficha RH actualizada.':'Personal RH registrado.');if(fromReceipt)pHonorForm(null,profile.provider);else pRhDetail(profile.provider);
 }
 function pRhDetail(ruc){
- state=api.read();const e=pRhRoster().find(p=>p.provider===ruc);if(!e)return toast('Prestador no encontrado.');
- const provider=pHonorProviders().some(p=>p.ruc===ruc);
+ state=api.read();const e=pRhRoster().find(p=>p.provider===ruc);if(!e)return toast('Trabajador RH no encontrado.');
+ const canRegister=e.configured;
  const records=(state.honorarios||[]).filter(h=>h.provider===ruc&&h.status!=='Anulado');
- modal('Personal RH · '+e.displayName,pKv('Tipo de personal',badge('RH','amber'))+pKv('RUC',esc(ruc))+pKv('Estado',esc(e.status))+
+ modal('Personal RH · '+e.displayName,pKv('Tipo de personal',badge('RH','amber'))+pKv('RUC',esc(ruc))+pKv('Correo',esc(e.email||'—'))+pKv('Teléfono',esc(e.phone||'—'))+pKv('Dirección',esc(e.address||'—'))+pKv('Estado',esc(e.status))+
  pKv('Fecha de inicio',e.start?fmt(e.start):'—')+pKv('Fecha de finalización',e.end?fmt(e.end):'—')+pKv('Área / centro de costo',esc([e.area,e.center].filter(Boolean).join(' · ')||'—'))+
  pKv('Servicio',esc(e.service||'—'))+pKv('Honorario pactado',e.amount==null?'—':money(e.amount))+pKv('Condición de pago',esc(e.paymentTerm==='Crédito'?'Crédito · '+e.paymentDays+' días':e.paymentTerm||'—'))+
- pKv('Recibos registrados',records.length),'<button type="button" onclick="closeModal()">Cerrar</button><button type="button" onclick="pRhForm(\''+esc(ruc)+'\')">'+(e.configured?'Editar ficha':'Configurar ficha')+'</button><button type="button" onclick="pRhOpenReceipts(\''+esc(ruc)+'\')">Ver honorarios</button>'+(provider?'<button class="primary" type="button" onclick="pRhOpenReceipts(\''+esc(ruc)+'\',true)">Registrar recibo</button>':''),true);
+ pKv('Recibos registrados',records.length),'<button type="button" onclick="closeModal()">Cerrar</button><button type="button" onclick="pRhForm(\''+esc(ruc)+'\')">'+(e.configured?'Editar ficha':'Configurar ficha')+'</button><button type="button" onclick="pRhOpenReceipts(\''+esc(ruc)+'\')">Ver honorarios</button>'+(canRegister?'<button class="primary" type="button" onclick="pRhOpenReceipts(\''+esc(ruc)+'\',true)">Registrar recibo</button>':''),true);
  $('modal').classList.add('p-worker-detail');
 }
 function pRhOpenReceipts(ruc,create=false){

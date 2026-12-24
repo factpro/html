@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-24
 Versión de partida verificada: V62
-Versión actual del build: V72.68
+Versión actual del build: V72.69
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.68: d32bc4a36d68e68b788856d078c979810deb9073 (V72.67). Consultar main para el último commit.
+Base verificada para V72.69: c903994bb855016d5c64f1cf4c4f0274b6fd152a (V72.68). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -367,3 +367,10 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - El listado Trabajadores reúne ambos tipos con distintivo, filtros y búsqueda; convenios RH no forman parte del maestro laboral ni de las bases salariales. Prestadores con recibos vigentes previos sin ficha aparecen una sola vez por RUC como Sin ficha, sin inferir contrato, importe ni inicio. El filtro Cesado incluye RH finalizados.
 - RH permite consultar/registrar recibos en Pagos > Honorarios; el importe pactado, servicio y plazo se usan como referencia editable. El alta no genera recibo, retención, obligación, pago, egreso ni planilla. El flujo existente de recibos y Egreso permanece intacto; no se cambian fórmulas legales.
 - Build y 14 suites automatizadas aprobadas, incluida alta/edición RH, duplicados, filtros, aislamiento laboral y enlace a recibo con precarga. Revisión visual de publicación y dispositivos pendiente al registrar el commit.
+
+## Personal — ficha RH directa V72.69 (2026-12-24)
+
+- Alta RH desde Trabajadores usa el mismo patrón de ficha que Planilla: tipo, datos personales (nombre completo, documento RUC fijo, correo, teléfono y dirección), servicio, área/centro, inicio/fin, importe pactado y condición de pago. El registro es propio de Personal, no requiere crear ni consultar proveedores. RUC de 11 dígitos; filtro de RUC de empresa en el alta y validación de duplicado local, no validación SUNAT.
+- Remuneraciones incluye Planilla y RH, identifica tipo y permite configurar el honorario de su ficha; los indicadores de bases salariales siguen siendo solo Planilla. Registrar el recibo usa el trabajador RH existente (o alta directa cuando no hay fichas), con precarga referencial. No hay contrato laboral, cálculo salarial ni egreso automático.
+- Mantener claves internas por RUC (campo histórico provider) y snapshots de recibos; registros anteriores sin ficha siguen visibles y configurables, sin crear proveedores ni duplicar movimientos. Egreso compartido y fórmulas existentes intactos.
+- Build V72.69, 14 suites automatizadas y regresiones específicas de alta sin catálogo, selector de remuneraciones, RH histórico, recibo y Egreso. Revisión visual local no ejecutable por falta del binario Chromium; pendiente revisión en dispositivos.

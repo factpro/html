@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('nod
 const built=fs.readFileSync('dist/index.html','utf8'),line=built.split('\n').find(s=>s.startsWith('const views=')),views=JSON.parse(line.slice(12,line.lastIndexOf('};')+1));
 const seedContext={window:{}};vm.createContext(seedContext);vm.runInContext(fs.readFileSync('dist/personalpro/seed.js','utf8'),seedContext);
 let storage=structuredClone(seedContext.window.personalDemoSeed()),nodes={};
-const node=id=>nodes[id]||=( {innerHTML:'',hidden:false,open:false,style:{},elements:{},addEventListener(){},insertAdjacentHTML(pos,s){this.innerHTML=s+this.innerHTML},classList:{add(){},remove(){}},querySelectorAll(){return[]},showModal(){this.open=true},close(){this.open=false}} );
+const node=id=>nodes[id]||=( {innerHTML:'',hidden:false,open:false,style:{},elements:{},addEventListener(){},insertAdjacentHTML(pos,s){this.innerHTML=s+this.innerHTML},classList:{add(){},remove(){}},querySelector(){return null},querySelectorAll(){return[]},showModal(){this.open=true},close(){this.open=false}} );
 const ctx={console,Intl,Date,JSON,structuredClone,setTimeout:()=>1,clearTimeout(){},document:{getElementById:node,hidden:false,querySelector:()=>null},parent:{OrdenHR:{read:()=>structuredClone(storage),write:x=>storage=structuredClone(x),company:()=>1},OrdenShow(){}},window:{addEventListener(){}},confirm:()=>true,crypto:require('node:crypto').webcrypto};
 vm.createContext(ctx);
 vm.runInContext([...views['rrhh-empleados'].matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).join('\n'),ctx);
@@ -86,32 +86,34 @@ ctx.window.visualViewport={height:390};run('pLayoutModal()');assert.equal(limit,
 console.log('V72.49: modales de todas las rutas, límite tablet/móvil, footer multilínea y viewport reducido comprobados.');
 
 // UI contract: create a receipt without generating cash, and pass a partial payment to the shared Egreso.
-// Provider master is reused; no employee, contract, or salary is fabricated for an independent service.
-ctx.parent.OrdenProviders={list:()=>[{ruc:'10000000001',name:'Prestador demo',personKind:'person'},{ruc:'20600000102',name:'Empresa demo',personKind:'company'}]};
-assert.equal(run('pHonorProviders().length'),1);assert.equal(run('pHonorProviders()[0].name'),'Prestador demo');
+// Personal is the sole RH identity source; no provider registration, labor employee or payroll record is required.
+ctx.parent.OrdenProviders={list:()=>{throw Error('RH must not read suppliers')}};
+assert.equal(run('pHonorWorkers().length'),0);
 // A choice at enrollment, not a labor-regime inference. Switching never writes a worker.
 run("newEmployee()");assert.match(node('mb').innerHTML,/Tipo de personal/);assert.match(node('mb').innerHTML,/RH \(Honorarios\)/);
 const beforeRh=JSON.stringify(storage);
-run("pRhForm()");assert.match(node('mb').innerHTML,/Prestador \/ RUC/);assert.match(node('mb').innerHTML,/Importe pactado/);assert.match(node('mb').innerHTML,/Condición de pago/);
+run("pRhForm()");assert.match(node('mb').innerHTML,/Datos personales/);assert.match(node('mb').innerHTML,/Nombres y apellidos/);assert.match(node('mb').innerHTML,/name="docType" value="RUC"/);assert.doesNotMatch(node('mb').innerHTML,/prestador|proveedor/i);assert.match(node('mb').innerHTML,/Importe pactado/);assert.match(node('mb').innerHTML,/Condición de pago/);
 assert.doesNotMatch(node('mb').innerHTML,/Régimen aplicable|Horario de trabajo|Configuración de planilla/);
 assert.equal(JSON.stringify(storage),beforeRh);
 const laborBefore=JSON.stringify([storage.employees,storage.contracts,storage.comps,storage.runs,storage.honorarios]);
-run("fv=()=>({provider:'20600000102',service:'Servicio',start:'2026-12-01',status:'Activo',paymentTerm:'Contado',amount:'100'});pRhSave()");
-assert.match(node('error').textContent,/prestador persona con RUC/);assert.equal(storage.rhProfiles,undefined);
-run("fv=()=>({provider:'10000000001',service:'Servicio demo',start:'2026-12-01',status:'Activo',paymentTerm:'Crédito',paymentDays:'15',amount:'2000',area:'Ventas'});pRhSave()");
-assert.equal(storage.rhProfiles.length,1);assert.equal(storage.rhProfiles[0].provider,'10000000001');assert.equal(storage.rhProfiles[0].paymentDays,15);assert.equal(storage.rhProfiles[0].amount,2000);
+run("fv=()=>({provider:'20600000102',personName:'Empresa demo',service:'Servicio',start:'2026-12-01',status:'Activo',paymentTerm:'Contado',amount:'100'});pRhSave()");
+assert.match(node('error').textContent,/RUC de persona de 11 dígitos/);assert.equal(storage.rhProfiles,undefined);
+run("fv=()=>({provider:'10000000001',personName:'Trabajador RH demo',email:'demo@example.invalid',service:'Servicio demo',start:'2026-12-01',status:'Activo',paymentTerm:'Crédito',paymentDays:'15',amount:'2000',area:'Ventas'});pRhSave()");
+assert.equal(storage.rhProfiles.length,1);assert.equal(storage.rhProfiles[0].provider,'10000000001');assert.equal(storage.rhProfiles[0].paymentDays,15);assert.equal(storage.rhProfiles[0].amount,2000);assert.equal(storage.rhProfiles[0].name,'Trabajador RH demo');assert.equal(storage.rhProfiles[0].docType,'RUC');
 assert.equal(JSON.stringify([storage.employees,storage.contracts,storage.comps,storage.runs,storage.honorarios]),laborBefore);
-assert.match(node('mb').innerHTML,/Prestador demo|Servicio demo/);assert.match(node('mf').innerHTML,/Registrar recibo/);
-run("filter='Todos';query='';state=api.read();employees()");assert.match(node('app').innerHTML,/Prestador demo/);assert.match(node('app').innerHTML,/pill amber">RH<\/span>/);assert.match(node('app').innerHTML,/Pactado/);
+assert.match(node('mb').innerHTML,/Trabajador RH demo|Servicio demo/);assert.match(node('mf').innerHTML,/Registrar recibo/);
+run("filter='Todos';query='';state=api.read();employees()");assert.match(node('app').innerHTML,/Trabajador RH demo/);assert.match(node('app').innerHTML,/pill amber">RH<\/span>/);assert.match(node('app').innerHTML,/Pactado/);
 assert.equal(run("pPeriodWorkers().some(e=>e.id==='10000000001')"),false);
+run("pRemunerations()");assert.match(node('app').innerHTML,/Trabajador RH demo/);assert.match(node('app').innerHTML,/Tipo de personal/);run("pChooseSalary()");assert.match(node('mb').innerHTML,/rh:10000000001/);
+run("pHonorForm()");assert.match(node('mb').innerHTML,/Trabajador RH/);assert.match(node('mb').innerHTML,/Trabajador RH demo/);assert.doesNotMatch(node('mb').innerHTML,/prestador|proveedor/i);
 run("pRhSave()");assert.match(node('error').textContent,/Ya existe una ficha RH/);assert.equal(storage.rhProfiles.length,1);
-run("fv=()=>({provider:'10000000001',service:'Servicio actualizado',start:'2026-12-01',status:'Finalizado',end:'2026-12-24',paymentTerm:'Contado',amount:''});pRhSave('10000000001')");
+run("fv=()=>({provider:'10000000001',personName:'Trabajador RH demo',service:'Servicio actualizado',start:'2026-12-01',status:'Finalizado',end:'2026-12-24',paymentTerm:'Contado',amount:''});pRhSave('10000000001')");
 assert.equal(storage.rhProfiles[0].status,'Finalizado');assert.equal(storage.rhProfiles[0].amount,null);assert.equal(storage.rhProfiles[0].paymentDays,0);
 assert.equal(JSON.stringify([storage.employees,storage.contracts,storage.comps,storage.runs,storage.honorarios]),laborBefore);
-run("state=api.read();filter='Cesado';employees()");assert.match(node('app').innerHTML,/Prestador demo/);run("filter='Activo';employees()");assert.doesNotMatch(node('app').innerHTML,/Prestador demo/);run("filter='Todos';closeModal()");
+run("state=api.read();filter='Cesado';employees()");assert.match(node('app').innerHTML,/Trabajador RH demo/);run("filter='Activo';employees()");assert.doesNotMatch(node('app').innerHTML,/Trabajador RH demo/);run("filter='Todos';closeModal()");
 run("pRhOpenReceipts('10000000001',true)");assert.equal(ctx.parent.OrdenHR.personalSelection.kind,'honorarios');assert.equal(ctx.parent.OrdenHR.personalSelection.provider,'10000000001');assert.equal(ctx.parent.OrdenHR.personalSelection.create,true);
 ctx.parent.OrdenHR.personalSelection=null;
-console.log('V72.68: alta y edición RH, separación del maestro laboral, lista unificada, filtros y navegación a recibos verificadas.');
+console.log('V72.69: alta directa y edición RH, separación del maestro laboral, lista unificada, filtros y navegación a recibos verificadas.');
 
 let passed;
 ctx.parent.OrdenHRFinance={read:()=>({movements:[]}),open:(type,items)=>{passed={type,items}}};
@@ -121,10 +123,21 @@ assert.equal(storage.honorarios.length,1);assert.equal(storage.honorarios[0].gro
 run('state=api.read()');assert.equal(run('pRhRoster().length'),1);assert.equal(run('pRhRoster()[0].configured'),true);assert.equal(storage.employees.length,employeeCount);assert.equal(storage.runs.length,runCount);assert.equal(passed,undefined);
 run("pSaveHonor('')");assert.equal(storage.honorarios.length,1);assert.match(node('error').textContent,/recibo ya existe/);
 const hid=JSON.stringify(storage.honorarios[0].id);
-run("pPaymentTab='honorarios';pHonorPage()");assert.match(node('app').innerHTML,/Recibo por honorarios/);assert.match(node('app').innerHTML,/Prestador demo/);assert.match(node('app').innerHTML,/Pagar/);
+run("pPaymentTab='honorarios';pHonorPage()");assert.match(node('app').innerHTML,/Recibo por honorarios/);assert.match(node('app').innerHTML,/Trabajador RH demo/);assert.match(node('app').innerHTML,/Pagar/);
 run(`fv=()=>({amount:500});pHonorPay(${hid})`);
 assert.equal(passed.type,'out');assert.equal(passed.items[0].kind,'honorarios');assert.equal(passed.items[0].cents,50000);assert.equal(passed.items[0].ref,'E001-777');
 console.log('V72.50: flujo UI de recibo independiente y enlace al Egreso existente comprobados.');
+// Legacy receipts and their identity remain intact even without a provider catalogue or RH profile.
+const legacyReceipt={id:'legacy-rh',provider:'10000000002',name:'RH histórico demo',receipt:'E001-888',date:'2026-12-01',due:'2026-12-30',gross:500,retained:0,service:'Servicio histórico',status:'Registrado'};
+storage.honorarios.push(legacyReceipt);
+run("state=api.read();filter='Todos';query='';employees()");assert.match(node('app').innerHTML,/RH histórico demo/);assert.match(node('app').innerHTML,/Sin ficha/);
+run("pHonorForm('legacy-rh')");assert.match(node('mb').innerHTML,/RH histórico demo/);
+run("pRhForm('10000000002')");assert.match(node('mb').innerHTML,/RH histórico demo/);assert.match(node('mb').innerHTML,/10000000002/);
+run("fv=()=>({provider:'10000000002',personName:'RH histórico demo',service:'Servicio histórico',start:'2026-12-01',status:'Activo',paymentTerm:'Contado',amount:'500'});pRhSave('10000000002')");
+assert.deepEqual(storage.honorarios.find(x=>x.id==='legacy-rh'),legacyReceipt);
+assert.equal(storage.rhProfiles.length,2);assert.equal(storage.employees.length,employeeCount);
+storage.honorarios=storage.honorarios.filter(x=>x.id!=='legacy-rh');storage.rhProfiles=storage.rhProfiles.filter(x=>x.provider!=='10000000002');
+
 
 // The existing planilla calculation is reached only on explicit preparation.
 run("pOverviewMonth='2026-12';pPaymentTab='resumen';payroll()");
@@ -156,14 +169,14 @@ console.log('V72.53 UI: cálculo solo dentro del modal, listado preservado, reto
 // Exercise the actual payment-route script, not only its common UI functions.
 const fixture=structuredClone(seedContext.window.personalDemoSeed());
 let routeStorage=fixture, routeNodes={}, cancels=[];
-const rnode=id=>routeNodes[id]||=( {innerHTML:'',hidden:false,open:false,style:{},elements:{},addEventListener(type,fn){if(type==='cancel')cancels.push(fn)},insertAdjacentHTML(pos,s){this.innerHTML=s+this.innerHTML},classList:{add(){},remove(){}},querySelectorAll(){return[]},showModal(){this.open=true},close(){this.open=false}} );
+const rnode=id=>routeNodes[id]||=( {innerHTML:'',hidden:false,open:false,style:{},elements:{},addEventListener(type,fn){if(type==='cancel')cancels.push(fn)},insertAdjacentHTML(pos,s){this.innerHTML=s+this.innerHTML},classList:{add(){},remove(){}},querySelector(){return null},querySelectorAll(){return[]},showModal(){this.open=true},close(){this.open=false}} );
 const routeApi={read:()=>structuredClone(routeStorage),write:x=>routeStorage=structuredClone(x),company:()=>1};
 const routeCtx={...ctx,document:{getElementById:rnode,hidden:false,querySelector:()=>null},parent:{OrdenHR:routeApi,OrdenShow(){}},window:{addEventListener(){}}};
 vm.createContext(routeCtx);
 vm.runInContext([...views['rrhh-nomina'].matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).join('\n'),routeCtx);
 const rr=s=>vm.runInContext(s,routeCtx);
 routeCtx.parent.OrdenProviders=ctx.parent.OrdenProviders;
-routeStorage.rhProfiles=[{provider:'10000000001',name:'Prestador demo',service:'Diseño',amount:780,paymentTerm:'Crédito',paymentDays:15,start:'2026-12-01',status:'Activo'}];
+routeStorage.rhProfiles=[{provider:'10000000001',name:'Trabajador RH demo',service:'Diseño',amount:780,paymentTerm:'Crédito',paymentDays:15,start:'2026-12-01',status:'Activo'}];
 rr("fv=()=>({gross:'780',retained:''})");routeApi.personalSelection={company:1,target:'nomina',kind:'honorarios',provider:'10000000001',create:true};rr("render()");
 assert.equal(rr('pPaymentTab'),'honorarios');assert.equal(rr('pPrepareRun'),false);
 assert.equal(rnode('mt').textContent,'Nuevo recibo por honorarios');

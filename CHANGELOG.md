@@ -1,5 +1,9 @@
 # Historial de versiones — Orden HTML
 
+## V72.69 — 2026-12-24
+
+- Personal: alta RH directa por nombre y RUC con ficha de trabajador; Remuneraciones y Honorarios reutilizan el trabajador RH sin proveedores. Conserva recibos, RUC, pagos y separación de Planilla. Build y 14 suites aprobadas; revisión visual pendiente.
+
 ## V72.68 — 2026-12-24
 
 - Personal > Trabajadores: selector Planilla/RH en el alta, formulario específico RH vinculado al prestador, listado unificado y enlace al recibo existente. Sin conversión de fichas, generación automática de recibos/egresos ni cambios en cálculo de planilla. Registros RH previos sin ficha se identifican por RUC sin duplicarlos. Build y 14 suites aprobadas; revisión visual pendiente.
