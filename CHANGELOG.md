@@ -1,5 +1,9 @@
 # Historial de versiones — Orden HTML
 
+## V72.65 — 2026-12-24
+
+- Punto de venta: menú reducido a Vender, Movimientos de dinero, Devoluciones y Caja. Movimientos abre el listado canónico con Todos; Caja abre Caja actual sin desplegable. Se retiran Cobros, Clientes, Inventario y Reportes solamente del menú POS, se conserva la navegación de Gestión y los alias anteriores. Nombre completo Punto de venta en el rail y cabecera. Build y 14 suites aprobadas; validación visual pendiente.
+
 ## V72.64 — 2026-12-24
 
 - POS: sustituir Documentos y el grupo Movimientos por un acceso directo Movimientos debajo de Vender, con vista de contenido blanco vacío. Se preservan las vistas operativas originales de Gestión y los demás accesos POS. Build y 14 suites aprobadas; revisión visual pendiente.

@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-24
 Versión de partida verificada: V62
-Versión actual del build: V72.64
+Versión actual del build: V72.65
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.64: ef5857b08cde4c2f95bba3f4a92aae185029fb04 (V72.63). Consultar main para el último commit.
+Base verificada para V72.65: 5a188c567157224fedde3217265fe9ebffc7e1e6 (V72.64). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -341,3 +341,9 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - A solicitud del usuario: quitar Documentos del menú POS y colocar una única opción directa Movimientos inmediatamente después de Vender (V1/V2/V3). Eliminar el grupo desplegable anterior del POS. La ruta `/#/pos/movimientos` abre una vista de contenido blanco y vacío, por ahora, conservando la cabecera y menú contextual. No se agrega lógica, tablas, botones ni registros.
 - Gestión conserva Documentos, Movimientos, Ingresos y Egresos originales. Los enlaces POS anteriores a Documentos, Ingresos y Egresos siguen resolviendo las vistas existentes; `/#/pos/movimientos-registro` permite las llamadas internas a Movimientos real dentro del contexto POS. Caja, Clientes, Inventario, Reportes, Cobros y Devoluciones se conservan.
 - Build y 14 suites automatizadas aprobadas, incluida posición, ausencia de accesos duplicados, cuerpo blanco vacío y conservación de rutas. Revisión visual pendiente.
+
+## Punto de venta — menú simplificado V72.65
+
+- POS se muestra como «Punto de venta» en el rail y la cabecera de venta (la ruta técnica sigue siendo `/#/pos`). El menú contextual V1/V2/V3 contiene Vender, Movimientos de dinero, Devoluciones y Caja, más Volver en V1. Se retiran de ese menú Cobros, Documentos, Clientes, Inventario y Reportes; no se borran las funciones ni se modifican sus vistas de Gestión.
+- Movimientos de dinero (`/#/pos/movimientos`) deja de ser una página vacía: reutiliza el marco canónico de Movimientos y su filtro Todos (entradas y salidas). Caja es un botón directo a `/#/pos/caja`, que abre Caja actual incluso tras consultar el historial. La pestaña de historial de la vista sigue disponible; al navegar por ella el menú mantiene Caja seleccionada. Se preservan alias antiguos, cobro de ventas, datos, Gestión y Restaurante.
+- Build y 14 suites automatizadas aprobadas: orden exacto de accesos, nombre visible, alias canónicos, filtro Todos, entrada a Caja actual y compatibilidad con Gestión. Revisión visual de la publicación y dispositivos pendiente al registrar el commit.

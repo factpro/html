@@ -61,3 +61,8 @@ Solo cambia la navegación: reutilizar `show()`, las protecciones, historial y m
 ### Movimientos POS V72.64
 - En V1/V2/V3, Movimientos es un acceso directo debajo de Vender, sin desplegable ni Documentos. `/#/pos/movimientos` utiliza el marco específico vacío `pos-movimientos` (fondo blanco), conserva la cabecera y no registra operaciones.
 - Las rutas anteriores de Documentos, Ingresos y Egresos continúan resolviendo sus vistas compartidas; el flujo interno que solicita Movimientos de Gestión se resuelve mediante `/#/pos/movimientos-registro`. No se elimina ninguna vista de Gestión ni se cambia Caja. Build y 14 suites aprobadas.
+
+### Punto de venta simplificado V72.65
+- V1/V2/V3 muestran Vender, Movimientos de dinero, Devoluciones y Caja como accesos directos (Volver solamente en V1). Cobros, Documentos, Clientes, Inventario y Reportes dejan de figurar en el menú POS, no se eliminan de Gestión ni se invalidan sus alias previos.
+- `/#/pos/movimientos` reutiliza el marco de Movimientos con filtro Todos; sustituye la vista vacía de V72.64. `/#/pos/movimientos-registro` sigue resolviendo el mismo marco. `/#/pos/caja` entra a Caja actual; Historial sigue dentro de la vista, con Caja seleccionada en el menú. No se crea otro libro de caja.
+- Nombre visible completo Punto de venta en el rail (etiqueta adaptable en dos líneas) y cabecera. Identificadores técnicos, URL, módulos de Gestión y Restaurante, estado de venta, selector de precios y caja permanecen intactos. Build y 14 suites aprobadas; revisión visual pendiente.

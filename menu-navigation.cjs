@@ -5,7 +5,7 @@ const MENU_KEY='orden.ui.menu-version';
 const PIN_KEY='orden.ui.menu-pins.v2';
 const APPS=[
  {id:'gestion',name:'Gestión',label:'Gestión',entry:'inicio',icon:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'},
- {id:'pos',name:'Punto de venta',label:'POS',entry:'pos',icon:'M3 4h18v13H3zM8 21h8M12 17v4'},
+ {id:'pos',name:'Punto de venta',label:'Punto de venta',entry:'pos',icon:'M3 4h18v13H3zM8 21h8M12 17v4'},
  {id:'restaurante',name:'Restaurante',label:'Restaurante',entry:'restaurante-pedidos',icon:'M4 3v5a3 3 0 0 0 6 0V3M7 3v18M16 3h3v18M19 3c-3 0-5 3-5 6v3h5'},
  {id:'personal',name:'Personal',label:'Personal',entry:'rrhh-empleados',icon:'M15 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M18 15a4 4 0 0 1 3 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 3a4 4 0 0 1 0 8'},
  {id:'almacenamiento',name:'Almacenamiento',label:'Archivos',entry:'almacenamiento',icon:'M3 6h7l2 2h9v12H3z'}
@@ -201,6 +201,7 @@ body.orden-menu-v2 #ordenAppRail:not([hidden]){display:flex;flex:0 0 var(--orden
 #ordenAppRail :is(.orden-app-icon,#ordenAppRailFixed .navdirect){position:relative;flex:none;width:100%;min-width:0;min-height:50px;border:1px solid transparent;border-radius:8px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:5px 0;color:#c9cdd4;transition:background .16s,color .16s;transform:none;box-shadow:none}
 #ordenAppRail :is(.orden-app-icon,#ordenAppRailFixed .navdirect) svg{width:20px;height:20px;flex:none}
 #ordenAppRail .orden-app-icon span,#ordenAppRailFixed .navlabel{font-size:9.5px;line-height:1.15;font-weight:550;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;width:auto;flex:none}
+#ordenAppRail [data-menu-app="pos"] span{white-space:normal;max-width:100%;overflow:visible;text-overflow:clip;line-height:1.15}
 #ordenAppRailFixed .navico{width:20px;height:20px;display:grid;place-items:center;flex:none;color:inherit;background:none}
 #ordenAppRailFixed .navgroup{margin:0}
 #ordenAppRailFixed{display:flex;flex-direction:column;gap:2px;border-top:1px solid #303239;padding-top:5px;flex:none}
@@ -318,17 +319,11 @@ function patchMenuNavigation(s){
  swap('<aside class="worknav">',rail+'<aside class="worknav">');
  const routeButton=(route,name,d)=>'<div class="navgroup"><button type="button" class="navdirect" data-menu-route="'+route+'" title="'+name+'"><span class="navico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg></span><span class="navlabel">'+name+'</span></button></div>';
  const back=routeButton('inicio','Volver','M19 12H5m7-7-7 7 7 7');
- const sub=(route,name,extra='')=>'<button type="button" data-menu-route="pos/'+route+'" title="'+name+'" '+extra+'><span class="navsublabel">'+name+'</span></button>';
- const group=(name,d,children)=>'<details class="navgroup"><summary><span class="navico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg></span><span class="navlabel">'+name+'</span><svg class="navchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>'+children+'</details>';
  const pos='<div class="navscroll" id="ordenMenuPos">'+back
   +routeButton('pos','Vender',APPS[1].icon)
-  +routeButton('pos/movimientos','Movimientos','M7 7h14m-4-4 4 4-4 4M17 17H3m4-4-4 4 4 4')
-  +routeButton('pos/cobranza','Cobros','M3 6h18v12H3zM8 12h8M12 9v6')
+  +routeButton('pos/movimientos','Movimientos de dinero','M7 7h14m-4-4 4 4-4 4M17 17H3m4-4-4 4 4 4')
   +routeButton('pos/nc','Devoluciones','M9 14l-5-5 5-5M4 9h11a5 5 0 0 1 0 10h-3')
-  +group('Caja','M3 5h18v14H3zM3 9h18',sub('caja','Caja actual')+sub('caja-historial','Historial de cajas'))
-  +routeButton('pos/clientes','Clientes','M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8M20 21v-2a4 4 0 0 0-3-4')
-  +group('Inventario','M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10','<button type="button" data-pos-stock title="Consultar productos y stock"><span class="navsublabel">Consultar productos</span></button>'+sub('transferencias-lista','Transferencias')+sub('ajustes-lista','Ajustes de stock')+sub('kardex','Kardex'))
-  +group('Reportes','M3 3v18h18M7 16v-5M12 16V7M17 16v-8',sub('reporte-ventas','Ventas del turno')+sub('analisis-ventas','Análisis de ventas','data-pos-report hidden'))
+  +routeButton('pos/caja','Caja','M3 5h18v14H3zM3 9h18')
   +'</div>';
  const storage='<div class="navscroll" id="ordenMenuStorage">'+back+routeButton('almacenamiento','Almacenamiento',APPS[4].icon)+routeButton('descarga-masiva','Descarga masiva','M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5')+'</div>';
  swap('<div class="navscroll" id="navScroll">',pos+storage+'<div class="navscroll" id="navScroll">');
@@ -342,22 +337,19 @@ function patchMenuNavigation(s){
  const page=views['config-apps'];
  if(!page.includes('</main>'))throw Error('Menú V2: configuración ausente');
  views['config-apps']=page.replace('</main>',prefPanel+'</main>').replace('</body>',settingsScript+'</body>');
- // Placeholder requested only for the POS; leave the Gestión movement frame unchanged.
- views['pos-movimientos']='<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Movimientos · POS</title><style>html,body{margin:0;width:100%;height:100%;background:#fff}</style></head><body></body></html>';
  s=s.replace(line,()=> 'const views='+JSON.stringify(views).replace(/</g,'\\u003c')+';');
  const init='('+menuController.toString()+')({apps:'+JSON.stringify(APPS)+',menuKey:'+JSON.stringify(MENU_KEY)+',pinKey:'+JSON.stringify(PIN_KEY)+',maxPins:'+MAX_PINS+',initialPins:'+JSON.stringify(defaultPins)+',appForRoute:('+appForRoute.toString()+'),normalizePins:('+normalizePins.toString()+')});';
  // POS aliases keep the shared canonical routes and iframe state, including callbacks comparing currentRoute.
- const posTargets={documentos:'documentos',cobranza:'cobranza',nc:'nc',ingresos:'ingresos',egresos:'movimientos',movimientos:'pos-movimientos','movimientos-registro':'movimientos',caja:'caja','caja-historial':'caja',clientes:'clientes','transferencias-lista':'transferencias-lista','transferencias-crear':'transferencias-crear','ajustes-lista':'ajustes-lista','ajustes-crear':'ajustes-crear',kardex:'kardex','reporte-ventas':'caja','analisis-ventas':'analisis-ventas','guias-crear':'guias-crear','guias-lista':'guias-lista'};
+ const posTargets={documentos:'documentos',cobranza:'cobranza',nc:'nc',ingresos:'ingresos',egresos:'movimientos',movimientos:'movimientos','movimientos-registro':'movimientos',caja:'caja','caja-historial':'caja',clientes:'clientes','transferencias-lista':'transferencias-lista','transferencias-crear':'transferencias-crear','ajustes-lista':'ajustes-lista','ajustes-crear':'ajustes-crear',kardex:'kardex','reporte-ventas':'caja','analisis-ventas':'analisis-ventas','guias-crear':'guias-crear','guias-lista':'guias-lista'};
  const workspace=`const posTargets=${JSON.stringify(posTargets)};let posWorkspace=false,posSection='';
  function posValid(key){return key==='pos'||(typeof key==='string'&&key.startsWith('pos/')&&Object.hasOwn(posTargets,key.slice(4)))}
- function posMenuRoute(){if(!posWorkspace||!posSection)return 'pos';let section=posSection;if(section==='transferencias-crear')section='transferencias-lista';if(section==='ajustes-crear')section='ajustes-lista';if(['ingresos','egresos','movimientos-registro'].includes(section))section='movimientos';if(section==='guias-crear'||section==='guias-lista')section='documentos';return 'pos/'+section}
+ function posMenuRoute(){if(!posWorkspace||!posSection)return 'pos';let section=posSection;if(section==='transferencias-crear')section='transferencias-lista';if(section==='ajustes-crear')section='ajustes-lista';if(['ingresos','egresos','movimientos-registro'].includes(section))section='movimientos';if(section==='guias-crear'||section==='guias-lista')section='documentos';if(section==='caja-historial'||section==='reporte-ventas')section='caja';return 'pos/'+section}
  function posExit(){posWorkspace=false;posSection=''}
  function posResolve(key){
-  if(key==='pos-movimientos')key='pos/movimientos';
   if(key==='pos'){posWorkspace=true;posSection='';return key}
   if(posValid(key)){posWorkspace=true;posSection=key.slice(4);return posTargets[posSection]}
   if(restoringRoute||!posWorkspace||!Object.hasOwn(posTargets,key)){posExit();return key}
-  if(posTargets[posSection]!==key)posSection=key==='movimientos'?'movimientos-registro':key;
+  if(posTargets[posSection]!==key)posSection=key;
   return key
  }
  function posCashStatus(){const f=frames.caja;if(f?.dataset.ready!=='1')return 'Caja demo · Consultar';try{const w=f.contentDocument,status=w.getElementById('status')?.textContent?.trim();return status==='Abierta'?'Caja demo · Abierta':status==='Cerrada'?'Caja demo · Cerrada':'Caja demo · Consultar'}catch{return 'Caja demo · Consultar'}}
@@ -371,7 +363,6 @@ function patchMenuNavigation(s){
  }
  window.OrdenPOSWorkspace={active:()=>posWorkspace,valid:posValid,menuRoute:posMenuRoute,exit:posExit,cashStatus:posCashStatus};
  `;
- swap('const routeMeta={','const routeMeta={"pos-movimientos":["Punto de venta","Movimientos","original"],');
  swap('let restoringRoute=false;', 'let restoringRoute=false;'+workspace);
  swap("return Object.hasOwn(routeMeta,key)?key:", "return (Object.hasOwn(routeMeta,key)||posValid(key))?key:");
  swap("function routeURL(key){return '#/'+(", "function routeURL(key){if(posWorkspace&&posTargets[posSection]===key)return '#/pos/'+posSection;return '#/'+(");
@@ -379,7 +370,7 @@ function patchMenuNavigation(s){
  swap("window.addEventListener('hashchange',restoreRoute);", "window.addEventListener('hashchange',()=>{if(routeURL(currentRoute)!==location.hash)restoreRoute()});");
  swap("function show(key){key=window.OrdenKitchen?.route(key)||key;", "function show(key){key=window.OrdenKitchen?.route(key)||key;key=posResolve(key);if(posWorkspace&&!window.OrdenPOS?.enabled()){posExit();key='marketplace'}");
  swap("const actual=frameKey(key);if(!views[actual])return;", "if(posWorkspace&&!Object.values(posTargets).includes(key)&&key!=='pos')posExit();const actual=frameKey(key);if(!views[actual])return;");
- swap("let m=routeMeta[key]||['Orden',key,''];syncNavGroup(m[0]);", "let m=routeMeta[key]||['Orden',key,''];if(posWorkspace&&key!=='pos')m=['Punto de venta',posSection==='egresos'?'Egresos':posSection==='caja-historial'?'Historial de cajas':posSection==='reporte-ventas'?'Ventas del turno':m[1],m[2]];syncNavGroup(m[0]);");
+ swap("let m=routeMeta[key]||['Orden',key,''];syncNavGroup(m[0]);", "let m=routeMeta[key]||['Orden',key,''];if(posWorkspace&&key!=='pos')m=['Punto de venta',posSection==='egresos'?'Egresos':posSection==='caja-historial'?'Historial de cajas':posSection==='reporte-ventas'?'Ventas del turno':key==='movimientos'?'Movimientos de dinero':m[1],m[2]];syncNavGroup(m[0]);");
  swap("if(actual==='movimientos')f.contentWindow.OrdenMovementView(key);", "if(actual==='movimientos'){const ok=f.contentWindow.OrdenMovementView(key);if(ok&&posWorkspace&&posSection==='egresos')f.contentWindow.setFilter('out')}if(actual==='caja'&&posWorkspace){f.contentWindow.switchPage(posSection==='caja-historial'?'history':'current');if(posSection==='reporte-ventas')f.contentWindow.showSales()}");
  swap("syncFrameTitle(f,actual);f.contentWindow.dispatchEvent", "syncFrameTitle(f,actual);if(posWorkspace&&(key==='pos'||actual==='caja'))posEnsureCash();f.contentWindow.dispatchEvent");
  swap("if(!enabled()&&currentRoute==='pos')show('marketplace')","if(!enabled()&&(currentRoute==='pos'||window.OrdenPOSWorkspace?.active()))show('marketplace')");
