@@ -20,13 +20,45 @@
   }
   return {segments,days:segments.reduce((t,x)=>t+x.days,0),base:money(segments.reduce((t,x)=>t+x.salary*x.days/30,0))};
  }
+ const AFP_NAMES=['Habitat','Integra','Prima','Profuturo'];
+ const SBS_URL='https://www.sbs.gob.pe/app/spp/empleadores/comisiones_spp/Paginas/comision_prima.aspx';
+ // Historical 2026 reference from the audited workbook and published quarterly ceilings.
+ // Only the existing Nov/Dec verified catalog is used automatically. Other months require confirmation.
+ function referenceAfp(month){
+  if(!/^2026-(0[1-9]|1[0-2])$/.test(month))return null;
+  const q=Math.floor((+month.slice(5)-1)/3);
+  return {...afp202612,tope:[12209.11,12598.91,12672.65,12732.70][q],saldo:q===3?{...afp202612.saldo}:undefined,flujo:{...afp202612.flujo}};
+ }
  function params(month,table={}){
-  const y=month.slice(0,4),override=table[month]||{},confirmed=!!override.source&&override.verified===true;
+  const y=month.slice(0,4),override=table[month]||{},confirmed=!!String(override.source||'').trim()&&override.verified===true;
   const rmv=month<'2025-01'?null:month<'2026-10'?1130:1230;
   const uit=y==='2026'?5500:y==='2025'?5350:null;
-  return {month,rmv:confirmed&&n(override.rmv)>0?n(override.rmv):rmv,uit:confirmed&&n(override.uit)>0?n(override.uit):uit,
-   afp:confirmed&&override.afp?override.afp:month==='2026-12'||month==='2026-11'?afp202612:null,
-   onp:.13,essalud:.09,family:.10,he25:.25,he35:.35,nightMin:.35,confirmed: y==='2026'||y==='2025'||confirmed,source:confirmed?override.source:'DS 015-2026-TR / DS 301-2025-EF; SBS devengo nov-dic 2026'};
+  const catalog=['2026-11','2026-12'].includes(month);
+  const validRate=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=1;
+  const rate=(k,def)=>confirmed&&validRate(override[k])?override[k]:def;
+  const afp=confirmed?override.afp||null:catalog?referenceAfp(month):null;
+  return {month,rmv:confirmed&&Number.isFinite(+override.rmv)&&+override.rmv>0?+override.rmv:rmv,uit:confirmed&&Number.isFinite(+override.uit)&&+override.uit>0?+override.uit:uit,
+   afp,afpStatus:confirmed?(afp?'Confirmada':'Sin tabla AFP'):catalog?'Catálogo verificado':referenceAfp(month)?'Por confirmar':'Sin tabla AFP',
+   onp:rate('onp',.13),essalud:rate('essalud',.09),family:rate('family',.10),he25:.25,he35:.35,nightMin:.35,
+   confirmed: y==='2026'||y==='2025'||confirmed,revision:confirmed?override.revision||1:0,
+   source:confirmed?override.source:catalog?'DS 015-2026-TR / DS 301-2025-EF; SBS devengo '+month+' · '+SBS_URL:'RMV y UIT: DS 006-2024-TR / DS 015-2026-TR / DS 301-2025-EF; sin AFP confirmada'};
+ }
+ function periodParameters(v){
+  const has=k=>v[k]!==''&&v[k]!=null&&String(v[k]).trim()!=='';
+  const num=(k,min,max)=>{const x=Number(v[k]);if(!has(k)||!Number.isFinite(x)||x<min||x>max)throw Error('Valor inválido: '+k);return x};
+  const month=String(v.month||''),source=String(v.source||'').trim();
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||!source)throw Error('Indica el mes de devengo y la fuente oficial.');
+  const rmv=num('rmv',.01,Infinity),uit=num('uit',.01,Infinity);
+  const rate=k=>Number((num(k,0,100)/100).toFixed(6));
+  const onp=rate('onp'),essalud=rate('essalud'),family=rate('family');
+  const keys=['aporte','prima','tope',...AFP_NAMES],saldoKeys=AFP_NAMES.map(k=>'saldo_'+k);
+  let afp=null;
+  if([...keys,...saldoKeys].some(has)){
+   if(!keys.every(has))throw Error('Completa fondo, prima, tope y las cuatro comisiones sobre flujo.');
+   afp={aporte:rate('aporte'),prima:rate('prima'),tope:num('tope',.01,Infinity),flujo:Object.fromEntries(AFP_NAMES.map(k=>[k,rate(k)]))};
+   if(saldoKeys.some(has)){if(!saldoKeys.every(has))throw Error('Completa las cuatro comisiones sobre saldo o déjalas todas vacías.');afp.saldo=Object.fromEntries(AFP_NAMES.map(k=>[k,rate('saldo_'+k)]))}
+  }
+  return {month,rmv,uit,onp,essalud,family,afp,source,verified:true};
  }
  // Monthly exception does not overwrite the worker's contractual salary or future periods.
  function periodSalary(segments,contractSalary,baseOverride){
@@ -123,5 +155,5 @@
   const deduction=lines.filter(x=>x.type==='Descuento').reduce((a,x)=>a+x.amount,0),income=lines.filter(x=>x.type==='Ingreso').reduce((a,x)=>a+x.amount,0),employer=lines.filter(x=>x.type==='Aporte empleador').reduce((a,x)=>a+x.amount,0);
   return {base:salary,lines,income:money(income),deduct:money(deduction),employer:money(employer),net:money(salary+income-deduction),cost:money(salary+income-absenceDed-n(nov.dso)+employer),rate:money(rate),dayRate:money((fullSalary+n(profile.fixed))/30),attendanceDetails,he25,he35,absence,missingMinutes,unpaid,taxable5,remunerative,pensionBase,healthBase,tax,afp,issues,warnings,params:p};
  }
- return {R,params,periodSalary,afpRates,monthDays,salarySegments,calendarDays,dateEnd,annualTax,fifth,regularAverage,cts,gratification,vacation,severance,honorarios,payroll,money};
+ return {R,params,referenceAfp,periodParameters,AFP_NAMES,SBS_URL,periodSalary,afpRates,monthDays,salarySegments,calendarDays,dateEnd,annualTax,fifth,regularAverage,cts,gratification,vacation,severance,honorarios,payroll,money};
 });

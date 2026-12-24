@@ -48,23 +48,48 @@ function pmNoveltyForm(worker=pPayrollWorker||pWorkerObj()?.id,month=pMonth){
 }
 function pmSaveNovelty(){const v=fv();state=api.read();if(!emp(v.employee)||!pmMonth(v.month)||pLocked(v.month))return err('Revisa trabajador y período abierto.');
  const x={employee:v.employee,month:v.month,note:v.note||''};for(const [k] of pmNovelFields){x[k]=Number(v[k]||0);if(!Number.isFinite(x[k])||x[k]<0)return err('Importe inválido.')}state.payNovelties=pmNovel().filter(a=>a.employee!==x.employee||a.month!==x.month);state.payNovelties.push(x);persist();closeModal();render();toast('Novedades guardadas. Los borradores se actualizan automáticamente.')}
-function pmParameters(month=pMonth){
- state=api.read();let q=PM.params(month,state.payParameters||{}),a=q.afp||{},o=state.payParameters?.[month]||{};
- modal('Tablas legales por vigencia','<form id="form" onsubmit="event.preventDefault();pmSaveParams()"><div class="fields">'+field('Mes de devengo','month',month,'month','w6','required')+field('RMV (S/)','rmv',q.rmv||'','number','w6','min="1" step="0.01" required')+field('UIT del ejercicio (S/)','uit',q.uit||'','number','w6','min="1" step="0.01" required')+
- field('AFP fondo (%)','aporte',a.aporte!=null?a.aporte*100:10,'number','w6','min="0" max="100" step="0.01"')+field('AFP prima (%)','prima',a.prima!=null?a.prima*100:'','number','w6','min="0" max="100" step="0.01"')+field('AFP tope asegurable','tope',a.tope||'','number','w6','min="0" step="0.01"')+
- ['Habitat','Integra','Prima','Profuturo'].map(k=>field(k+' flujo (%)',k,a.flujo?.[k]!=null?a.flujo[k]*100:'','number','w6','min="0" max="100" step="0.01"')).join('')+['Habitat','Integra','Prima','Profuturo'].map(k=>field(k+' saldo anual (%)','saldo_'+k,a.saldo?.[k]!=null?a.saldo[k]*100:'','number','w6','min="0" max="100" step="0.01"')).join('')+area('Fuente oficial / referencia verificada', 'source',o.source||(q.afp&&q.confirmed?'SBS · '+month+' · https://www.sbs.gob.pe/app/spp/empleadores/comisiones_spp/Paginas/comision_prima.aspx':''))+'</div><p class="p-note">RMV S/ 1,230 desde 01/10/2026. UIT 2026 S/ 5,500. No se presupone UIT o tasas AFP 2027. Registro central por devengo; las planillas toman estas tasas automáticamente. <a target="_blank" rel="noopener" href="https://www.sbs.gob.pe/app/spp/empleadores/comisiones_spp/Paginas/comision_prima.aspx">Consultar SBS</a>. No altera planillas aprobadas.</p><div id="error" class="error"></div></form>','<button onclick="closeModal()">Cancelar</button><button class="primary" type="submit" form="form">Confirmar parámetros</button>',true);
- $('form').elements.month.onchange=()=>pmParameters($('form').elements.month.value);
+function pmParamStatus(m){
+ const q=PM.params(m,state.payParameters||{});return pLocked(m)?'Cerrado':q.afpStatus;
 }
-function pmSaveParams(){let v=fv();state=api.read();if(!pmMonth(v.month)||pLocked(v.month)||!(+v.rmv>0)||!(+v.uit>0)||!String(v.source||'').trim())return err('Revisa período abierto, RMV, UIT y fuente oficial.');let keys=['aporte','prima','tope','Habitat','Integra','Prima','Profuturo'],provided=keys.every(k=>v[k]!==''&&v[k]!=null),a=null;if(provided){if(keys.some(k=>!Number.isFinite(+v[k])||+v[k]<0||(k!=='tope'&&+v[k]>100))||!(+v.tope>0))return err('Revisa tasas AFP.');a={aporte:+v.aporte/100,prima:+v.prima/100,tope:+v.tope,flujo:Object.fromEntries(keys.slice(3).map(k=>[k,+v[k]/100]))}}
- if(!provided&&keys.slice(1).some(k=>v[k]!==''&&v[k]!=null))return err('Completa la tabla AFP o deja las tasas sin registrar.');
- if(a){const saldoKeys=['Habitat','Integra','Prima','Profuturo'];const providedSaldo=saldoKeys.every(k=>v['saldo_'+k]!==''&&v['saldo_'+k]!=null);if(!providedSaldo&&saldoKeys.some(k=>v['saldo_'+k]!==''&&v['saldo_'+k]!=null))return err('Completa las cuatro comisiones sobre saldo.');if(providedSaldo){if(saldoKeys.some(k=>!Number.isFinite(+v['saldo_'+k])||+v['saldo_'+k]<0||+v['saldo_'+k]>100))return err('Revisa comisión anual sobre saldo.');a.saldo=Object.fromEntries(saldoKeys.map(k=>[k,+v['saldo_'+k]/100]))}}
- state.payParameters=state.payParameters||{};state.payParameters[v.month]={rmv:+v.rmv,uit:+v.uit,afp:a,source:v.source.trim(),verified:true};persist();closeModal();render();toast('Parámetros guardados. Los borradores se actualizan automáticamente.')}
+function pmParameters(month=pMonth){
+ state=api.read();if(!pmMonth(month))month=today().slice(0,7);
+ const q=PM.params(month,state.payParameters||{}),o=state.payParameters?.[month]||{},reference=!q.afp&&!o.verified?PM.referenceAfp(month):null,a=q.afp||reference||{},closed=pLocked(month),pct=x=>x==null?'':Number((x*100).toFixed(4)),attrs='min="0" max="100" step="0.0001"';
+ const status=pmParamStatus(month),year=month.slice(0,4),history=Array.from({length:12},(_,i)=>year+'-'+String(i+1).padStart(2,'0')).map(m=>'<button type="button" class="pm-param-month '+(m===month?'active':'')+'" onclick="pmParameters(\''+m+'\')"><b>'+esc(m)+'</b><small>'+esc(pmParamStatus(m))+'</small></button>').join('');
+ const source=o.source||(q.afp&&q.confirmed?q.source:'');
+ const common='<div class="fields">'+field('Mes de devengo','month',month,'month','w4','required')+field('RMV (S/)','rmv',q.rmv||'','number','w4','min="0.01" step="0.01" required')+field('UIT del ejercicio (S/)','uit',q.uit||'','number','w4','min="0.01" step="0.01" required')+field('ONP (%)','onp',pct(q.onp),'number','w4',attrs+' required')+field('EsSalud (%)','essalud',pct(q.essalud),'number','w4',attrs+' required')+field('Asignación familiar (% RMV)','family',pct(q.family),'number','w4',attrs+' required')+'</div>';
+ const rows=PM.AFP_NAMES.map(k=>'<tr><th scope="row">'+esc(k)+'</th><td>'+field('',''+k,pct(a.flujo?.[k]),'number','w12',attrs+' aria-label="'+k+' comisión flujo (%)"')+'</td><td>'+field('','saldo_'+k,pct(a.saldo?.[k]),'number','w12',attrs+' aria-label="'+k+' comisión saldo anual (%)"')+'</td></tr>').join('');
+ modal('Tasas y parámetros legales','<form id="form" onsubmit="event.preventDefault();pmSaveParams()"><div class="p-top"><div><b>Vigencia '+esc(month)+'</b><p>'+esc(status)+(o.revision?' · Revisión '+o.revision:'')+'</p></div><a target="_blank" rel="noopener" href="'+PM.SBS_URL+'">Consultar SBS ↗</a></div>'+common+'<section class="p-card pm-afp-card"><div class="p-top"><div><h2>Tasas AFP</h2><p>Elige el mes en SBS y verifica los valores antes de confirmar.</p></div></div>'+(reference?'<p class="p-note">Referencia histórica precargada: no se aplica a la planilla hasta confirmar el mes con SBS.</p>':'')+'<div class="fields">'+field('Aporte a fondo (%)','aporte',pct(a.aporte),'number','w4',attrs)+field('Prima de seguro (%)','prima',pct(a.prima),'number','w4',attrs)+field('Tope asegurable (S/)','tope',a.tope??'','number','w4','min="0.01" step="0.01"')+'</div><div class="p-scroll"><table class="p-gridtable pm-afp-table"><thead><tr><th>AFP</th><th>Flujo mensual (%)</th><th>Saldo anual (%)</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="p-note">Saldo anual es informativo; no se descuenta del sueldo. El tope sólo limita la prima.</p></section><div class="fields">'+area('Fuente oficial del período (SBS / norma)','source',source)+'</div><p class="p-note">'+(closed?'Período cerrado: consulta histórica sin edición.':'Confirma los datos de este mes. Los borradores se recalculan; las planillas aprobadas y los demás meses no cambian. Las tasas no se trasladan automáticamente al mes siguiente.')+'</p><div id="error" class="error"></div></form><details class="p-card pm-param-history"><summary>Consultar vigencias de '+esc(year)+'</summary><div class="pm-param-months">'+history+'</div></details>','<button onclick="closeModal()">Cerrar</button>'+(closed?'':'<button class="primary" type="submit" form="form">Confirmar tasas del mes</button>'),true);
+ const f=$('form');f.elements.month.onchange=()=>pmParameters(f.elements.month.value);
+ if(closed)for(const el of f.elements)if(el.name!=='month')el.disabled=true;
+}
+function pmSaveParams(){
+ const v=fv();state=api.read();
+ try{
+  if(!pmMonth(v.month)||pLocked(v.month))throw Error('Selecciona un período abierto.');
+  const {month,...q}=PM.periodParameters(v),old=state.payParameters?.[month],revision=(old?.revision|| (old?.verified?1:0))+1;
+  const {revisions:priorRevisions=[],...prior}=old||{};
+  state.payParameters=state.payParameters||{};state.payParameters[month]={...q,revision,updatedAt:new Date().toISOString(),revisions:old?[...priorRevisions,prior]:[]};
+  persist();closeModal();render();toast('Tasas '+month+' guardadas. Los borradores del período se actualizaron.');
+ }catch(e){err(e.message)}
+}
+function pmPaidGrat(e,m,p){
+ const year=m.slice(0,4),cutoff=p.openingMonth||'',rows=[],warnings=[];
+ for(const b of state.benefits.filter(b=>b.employee===e.id&&b.type==='Gratificación'&&b.rule&&b.status!=='Anulado'&&b.status!=='Borrador')){
+  const entries=pCashEntries('benefit',b.id,e.id).filter(x=>x.date&&x.date.slice(0,7)<=m).sort((a,b)=>a.date.localeCompare(b.date));
+  const paid=PM.money(entries.reduce((a,x)=>a+x.amount,0)),date=entries.at(-1)?.date?.slice(0,7);
+  if(!date||!date.startsWith(year)||date<=cutoff)continue;
+  if(paid>=b.amount&&entries.every(x=>x.date.slice(0,7)===date))rows.push({benefit:b.id,month:date,gross:Number(b.calc?.gross??b.amount)});
+  else warnings.push('Gratificación con pagos parciales o en varios meses: revisar renta de quinta y retenciones.');
+ }
+ return {rows,warnings};
+}
 function pmPrior(e,m,p){
+
  let y=m.slice(0,4),cutoff=p.openingMonth||'',rows=state.runs.filter(r=>pmApproved(r)&&r.month>=y+'-01'&&r.month<m&&r.month>cutoff).flatMap(r=>r.lines.filter(l=>l.employee===e.id).map(l=>({month:r.month,line:l})));
  let previousGross=rows.reduce((s,x)=>s+Number(x.line.calc?.motor?.taxable5??(x.line.base+x.line.income-(x.line.items.find(a=>a.id==='c108')?.amount||0))),0),retentions=rows.map(x=>({month:x.month,amount:Number(x.line.items.find(a=>a.id==='c105')?.amount||0)}));
  if(cutoff.startsWith(y)&&cutoff<m){previousGross+=p.openingGross||0;let split=p.openingTaxBaseMonth&&p.openingTaxBaseMonth<cutoff?Number(p.openingTaxBase||0):0;if(split)retentions.push({month:p.openingTaxBaseMonth,amount:split});retentions.push({month:cutoff,amount:Number(p.openingTax||0)-split})}
- for(const b of state.benefits.filter(b=>b.employee===e.id&&b.type==='Gratificación'&&b.date?.startsWith(y)&&b.date.slice(0,7)<m&&b.date.slice(0,7)>cutoff&&pBenefitStatus(b)==='Pagado'))previousGross+=Number(b.calc?.gross||b.amount||0);
- return {previousGross,retentions,rows};
+ const paidGrat=pmPaidGrat(e,m,p);previousGross+=paidGrat.rows.filter(b=>b.month<m).reduce((a,b)=>a+b.gross,0);
+ return {previousGross,retentions,rows,paidGrat};
 }
 // Manual incidences are dated inputs of the same motor, never stored as clock marks.
 function pmManualFacts(e,m,input,begin,finish,strict=false){
@@ -86,12 +111,19 @@ payrollCalc=function(e,m,source='Asistencia',options={}){
  if(ct?.start>begin)begin=ct.start;if(ct?.end&&ct.end<finish)finish=ct.end;
  const manual=source==='Manual'?pmManualFacts(e,m,input,begin,finish):{facts:[],issues:[]},marks=source==='Manual'?manual.facts:(state.marksPE||[]).filter(x=>x.employee===e.id&&x.date>=begin&&x.date<=finish&&x.approved&&!pLeave(e,x.date));
  const salaryHistory=state.comps.filter(a=>a.employee===e.id),segments=PM.salarySegments(m,begin,finish,salaryHistory),period=PM.periodSalary(segments,c.salary,input.base),salaryAt=d=>period.manual?period.salary:salaryHistory.filter(a=>a.start<=d).sort((a,b)=>b.start.localeCompare(a.start))[0]?.amount??c.salary,days=segments.days,regime=c.regime,month=+m.slice(5),r=PM.R[regime],futureMonths=e.exit&&e.exit.startsWith(m.slice(0,4))?Math.max(0,+e.exit.slice(5,7)-month):12-month;
- const annualSalary=c.salary+Number(master.fixed||0)+(master.family==='SI'&&(regime==='General'||master.familySpecial==='SI')?Number(params.rmv||0)*.10:0);
+ const annualSalary=c.salary+Number(master.fixed||0)+(master.family==='SI'&&(regime==='General'||master.familySpecial==='SI')?Number(params.rmv||0)*params.family:0);
  // Future ordinary and gratifications use only projected service months; historical payments already enter priorGross.
- let gratProjected=0;for(const payMonth of [7,12])if(payMonth>=month&&r?.grat){const semStart=payMonth===7?1:7,semEnd=payMonth===7?6:12;let count=0;for(let mm=semStart;mm<=semEnd;mm++){const d=m.slice(0,4)+'-'+String(mm).padStart(2,'0');if(e.join<=d+'-01'&&(!e.exit||e.exit>=PM.dateEnd(d)))count++}const exists=state.benefits.some(b=>b.employee===e.id&&b.type==='Gratificación'&&b.date?.slice(0,7)===m.slice(0,4)+'-'+String(payMonth).padStart(2,'0')&&pBenefitStatus(b)==='Pagado');if(!exists)gratProjected+=annualSalary*r.grat*count/6*(p.health==='EPS'?1.0675:1.09)}
+ let gratProjected=prev.paidGrat.rows.filter(b=>b.month===m).reduce((a,b)=>a+b.gross,0);
+ for(const payMonth of [7,12])if(payMonth>=month&&r?.grat){
+  const semStart=payMonth===7?1:7,semEnd=payMonth===7?6:12;let count=0;
+  for(let mm=semStart;mm<=semEnd;mm++){const d=m.slice(0,4)+'-'+String(mm).padStart(2,'0');if(e.join<=d+'-01'&&(!e.exit||e.exit>=PM.dateEnd(d)))count++}
+  const period=m.slice(0,4)+'-'+String(payMonth===7?1:7).padStart(2,'0');
+  const exists=state.benefits.some(b=>b.employee===e.id&&b.type==='Gratificación'&&b.period?.startsWith(period)&&prev.paidGrat.rows.some(x=>x.benefit===b.id));
+  if(!exists)gratProjected+=annualSalary*r.grat*count/6*(p.health==='EPS'?1.0675:1.09);
+ }
  const unpaidDates=[];for(let dt=begin;dt<=finish;dt=PR.shift(dt,1)){let leave=pLeave(e,dt);if(leave&&pLeaveEffect(leave)==='unpaid')unpaidDates.push(dt)}
  const x=PM.payroll({params,regime,profile:p,salary:period.salary,base:period.base,salaryAt,hours:c.hours,days,marks,manualHours:source==='Manual'?{h25:input.manual25||0,h35:input.manual35||0}:null,unpaidDates,unpaidDays:unpaidDates.length,novelties:n,previousGross:prev.previousGross,retentions:prev.retentions,futureOrdinary:annualSalary*futureMonths,gratProjected});
- x.issues.push(...manual.issues);if(source==='Asistencia'&&(input.manualIncidents?.length||input.manual25||input.manual35))x.warnings.push('Las incidencias y horas manuales guardadas no se aplican al usar Asistencia');x.salarySegments=segments.segments;x.periodBaseOverride=period.manual;x.monthlyEquivalent=PM.money(period.salary);x.profile={pension:p.pension,afp:p.afp,afpMode:p.afpMode,health:p.health,family:p.family,familySpecial:p.familySpecial,fixed:p.fixed,sis:p.sis,life:p.life,sctr:p.sctr,night:p.night};if(['nonRemTax','nonRemNoTax','holiday','night','subsidy','dso','judicial','epsCredit','epsCost'].some(k=>Number(n[k]||0)>0)&&!String(n.note||'').trim())x.issues.push('Documenta el sustento de los conceptos especiales');if(days!==PM.monthDays(m,begin,finish))x.issues.push('Faltan vigencias salariales: revisa cobertura del período');if(pmProfiles().some(a=>a.employee===e.id&&a.start>begin&&a.start<=finish))x.warnings.push('Cambio de parámetros personales dentro del mes: revisar prorrateo de asignaciones y seguros');
+ x.issues.push(...manual.issues);x.warnings.push(...prev.paidGrat.warnings);if(source==='Asistencia'&&(input.manualIncidents?.length||input.manual25||input.manual35))x.warnings.push('Las incidencias y horas manuales guardadas no se aplican al usar Asistencia');x.salarySegments=segments.segments;x.periodBaseOverride=period.manual;x.monthlyEquivalent=PM.money(period.salary);x.profile={pension:p.pension,afp:p.afp,afpMode:p.afpMode,health:p.health,family:p.family,familySpecial:p.familySpecial,fixed:p.fixed,sis:p.sis,life:p.life,sctr:p.sctr,night:p.night};if(['nonRemTax','nonRemNoTax','holiday','night','subsidy','dso','judicial','epsCredit','epsCost'].some(k=>Number(n[k]||0)>0)&&!String(n.note||'').trim())x.issues.push('Documenta el sustento de los conceptos especiales');if(days!==PM.monthDays(m,begin,finish))x.issues.push('Faltan vigencias salariales: revisa cobertura del período');if(pmProfiles().some(a=>a.employee===e.id&&a.start>begin&&a.start<=finish))x.warnings.push('Cambio de parámetros personales dentro del mes: revisar prorrateo de asignaciones y seguros');
  const cutoff=month<=3?0:month===4?3:month<=7?4:month===8?7:month<=11?8:11;if(p.openingMonth?.startsWith(m.slice(0,4))&&Number(p.openingMonth.slice(5))>cutoff&&cutoff>0&&p.openingTax>0&&Number(p.openingTaxBaseMonth?.slice(5))!==cutoff)x.issues.push('Indica las retenciones acumuladas hasta el mes base SUNAT '+cutoff);
  if(p.openingMonth&&p.openingMonth>=m)x.issues.push('El mes ya está cubierto por los saldos migrados');
  const expected=Math.max(0,month-Math.max(1,e.join.startsWith(m.slice(0,4))?+e.join.slice(5,7):1));if(prev.rows.length<expected&&!(p.openingMonth&&p.openingMonth.startsWith(m.slice(0,4)))&&!pmDemoWorker(e))x.warnings.push('Historial anual incompleto: revisar ingresos y retenciones previos');
@@ -251,30 +283,31 @@ function pmSaveLine(){
 const pmLivePayroll=payroll;
 payroll=function(){pmRefreshDrafts();pmLivePayroll()};
 const pmPrevSettings=pSettings;
-pSettings=function(){pmPrevSettings();app.insertAdjacentHTML('afterbegin','<div class="p-card" style="margin-bottom:10px"><div class="p-top"><div><h2>Parámetros y cálculo</h2><p>Vigencias legales y ejemplos auditables; no requiere PLAME.</p></div><div class="p-actions"><button onclick="pmParameters()">Tablas legales</button><button onclick="pmHonorarios()">Simular honorarios</button></div></div></div>')};
+pSettings=function(){pmPrevSettings();app.insertAdjacentHTML('afterbegin','<div class="p-card" style="margin-bottom:10px"><div class="p-top"><div><h2>Parámetros de planilla</h2><p>AFP, ONP, EsSalud, RMV y UIT por mes de devengo.</p></div><div class="p-actions"><button onclick="pmParameters()">Tasas y parámetros legales</button><button onclick="pmHonorarios()">Simular honorarios</button></div></div></div>')};
 function pmHonorarios(){modal('Honorarios · cuarta categoría','<form id="form" oninput="pmHonorPreview()"><div class="fields">'+field('Importe bruto (S/)','gross',2000,'number','w6','min="0" step="0.01"')+sel('Agente de retención','agent',['SI','NO'],'SI','w6')+sel('Suspensión vigente y sustentada','suspension',['NO','SI'],'NO','w6')+'</div><div id="pmHonor" class="p-form-preview"></div><p class="p-note">Solo simulación de recibo por honorarios: 8% cuando corresponde y supera S/ 1,500. No es quinta categoría ni trabajador en planilla. Si el recibo aún no está registrado, usa Pagos > Honorarios. No dupliques un compromiso ya registrado en Compras/Gastos.</p></form>','<button onclick="closeModal()">Cerrar</button>');pmHonorPreview()}
 function pmHonorPreview(){let v=fv();try{let q=PM.honorarios({gross:v.gross,agent:v.agent==='SI',suspension:v.suspension==='SI'});$('pmHonor').innerHTML=pKv('Retención',money(q.retained))+pKv('Neto a pagar',money(q.net))}catch{$('pmHonor').textContent='Revisa el importe.'}}
 // Historical benefit bases: one line per devengo; separate regular variable concepts.
 function pmPeriodMonths(first,last){let a=[];for(let y=+first.slice(0,4),m=+first.slice(5);a.length<24;){let k=y+'-'+String(m).padStart(2,'0');if(k>last)break;a.push(k);if(++m===13){m=1;y++}}return a}
-function pmBenefitHistory(e,first,last,cut=PM.dateEnd(last)){
- let months=pmPeriodMonths(first,last),rows=months.map(m=>state.runs.find(r=>r.month===m&&pmApproved(r))?.lines.find(l=>l.employee===e.id)),p=pmProfile(e,cut),r=PM.R[pWorkerRegimeAt(e.id,cut)],salary=state.comps.filter(x=>x.employee===e.id&&x.start<=cut).sort((a,b)=>b.start.localeCompare(a.start))[0]?.amount||0;
- let variable=['c002','c003','pe-holiday','pe-night','c004'].reduce((s,id)=>s+PM.regularAverage(rows.map(l=>l?.items.find(a=>a.id===id)?.amount||0)),0);
- let family=p.family==='SI'&&(pWorkerRegimeAt(e.id,cut)==='General'||p.familySpecial==='SI')?(PM.params(last,state.payParameters||{}).rmv||0)*.1:0;
- let total=0,complete=0,excluded=0;
+function pmBenefitHistory(e,first,last,cut=PM.dateEnd(last),baseCut=cut,variableFirst=first,variableLast=last){
+ let months=pmPeriodMonths(first,last),rows=months.map(m=>state.runs.find(r=>r.month===m&&pmApproved(r))?.lines.find(l=>l.employee===e.id)),p=pmProfile(e,baseCut),r=PM.R[pWorkerRegimeAt(e.id,baseCut)],salary=state.comps.filter(x=>x.employee===e.id&&x.start<=baseCut).sort((a,b)=>b.start.localeCompare(a.start))[0]?.amount||0;
+ let variableRows=pmPeriodMonths(variableFirst,variableLast).map(m=>state.runs.find(r=>r.month===m&&pmApproved(r))?.lines.find(l=>l.employee===e.id));
+ let variable=['c002','c003','pe-holiday','pe-night','c004'].reduce((s,id)=>s+PM.regularAverage(variableRows.map(l=>l?.items.find(a=>a.id===id)?.amount||0)),0);
+ let family=p.family==='SI'&&(pWorkerRegimeAt(e.id,baseCut)==='General'||p.familySpecial==='SI')?((q)=>Number(q.rmv||0)*q.family)(PM.params(baseCut.slice(0,7),state.payParameters||{})):0;
+ let total=0,complete=0,excluded=0,gratExcluded=0;
  for(let m of months){let end=PM.dateEnd(m),a=e.join>m+'-01'?e.join:m+'-01',b=e.exit&&e.exit<end?e.exit:end;if(b>cut)b=cut;if(a>b)continue;total+=PM.monthDays(m,a,b);if(a===m+'-01'&&b===end)complete++;
- const l=rows[months.indexOf(m)],c=l?.calc;excluded+=Number(c?.motor?.absence??c?.absence??0)+Number(c?.unpaidDays||0);}
- return {base:PM.money(salary+Number(p.fixed||0)+family+variable),total,complete,excluded,variable,p,historyCount:rows.filter(Boolean).length,r};
+ const l=rows[months.indexOf(m)],c=l?.calc;const missed=Number(c?.motor?.absence??c?.absence??0)+Number(c?.unpaidDays||0);excluded+=missed;if(a===m+'-01'&&b===end)gratExcluded+=missed;}
+ return {base:PM.money(salary+Number(p.fixed||0)+family+variable),total,complete,excluded,gratExcluded,variable,p,historyCount:rows.filter(Boolean).length,r};
 }
 pBenefitSuggestion=function(t,x){
  let e=emp(x.employee),bounds=pPeriodBounds(t,x.period||pSuggestedPeriod(t,x.date||today()));if(!e||!bounds)return{salary:0,months:0,days:0,excluded:0,prior:0};
- let [first,last]=bounds,h=pmBenefitHistory(e,first,last),salary=h.base;
+ let [first,last]=bounds,h=t==='Gratificación'&&last.endsWith('-12')?pmBenefitHistory(e,first,last,PM.dateEnd(last),last.slice(0,4)+'-11-30',last.slice(0,4)+'-06',last.slice(0,4)+'-11'):pmBenefitHistory(e,first,last),salary=h.base;
  let previous=0,prior=h.p.openingCTS||0;
  if(t==='CTS'){
   const grat=state.benefits.filter(b=>b.employee===e.id&&b.type==='Gratificación'&&b.date>=first+'-01'&&b.date<=PM.dateEnd(last)&&pBenefitStatus(b)==='Pagado').sort((a,b)=>b.date.localeCompare(a.date))[0];previous=grat?.calc?.lines?.find(l=>l.label==='Gratificación')?.amount??h.p.openingGrat??0;
   salary+=previous/6;for(const b of state.benefits.filter(b=>b.employee===e.id&&b.type==='CTS'&&b.date<first+'-01'&&pBenefitStatus(b)==='Pagado'))if(Number(b.inputs?.base)>0)prior+=Number(b.calc?.lines?.[0]?.amount||0)/Number(b.inputs.base)*30;
   const eligible=h.total>=30&&(Number(contract(e.id)?.hours||0)/Math.max(1,e.weekDays||5)>=4),service=eligible?Math.max(0,h.total-h.excluded):0;return {salary:PM.money(salary),months:Math.min(6,Math.floor(service/30)),days:service%30,prior:PM.money(prior),excluded:h.excluded,history:h.historyCount,variable:h.variable}
  }
- return {salary:PM.money(salary),months:h.complete,days:0,prior:0,excluded:h.excluded,history:h.historyCount,variable:h.variable};
+ return {salary:PM.money(salary),months:h.complete,days:0,prior:0,excluded:h.gratExcluded,history:h.historyCount,variable:h.variable};
 };
 function pmSettlement(e,date){
  if(!e||!date||e.exit!==date)return{};
@@ -282,7 +315,7 @@ function pmSettlement(e,date){
  const ctsStart=m<=4?(y-1)+'-11':m<=10?y+'-05':y+'-11',gStart=m<=6?y+'-01':y+'-07';
  let ch=pmBenefitHistory(e,ctsStart,last,date),gh=pmBenefitHistory(e,gStart,last,date),grat=state.benefits.filter(b=>b.employee===e.id&&b.type==='Gratificación'&&b.date<date&&pBenefitStatus(b)==='Pagado').sort((a,b)=>b.date.localeCompare(a.date))[0],
   cts=PM.cts({regime,base:ch.base+Number(grat?.calc?.lines?.[0]?.amount??p.openingGrat??0)/6,months:Math.floor(ch.total/30),days:ch.total%30,excluded:ch.excluded,priorDays:p.openingCTS,eligible:ch.total>=30&&Number(contract(e.id)?.hours||0)/Math.max(1,e.weekDays||5)>=4});
- let g=PM.gratification({regime,base:gh.base,months:gh.complete,excluded:gh.excluded,bonus:p.health==='EPS'?.0675:.09});
+ let g=PM.gratification({regime,base:gh.base,months:gh.complete,excluded:gh.gratExcluded,bonus:p.health==='EPS'?.0675:.09});
  // If already registered for this semester, do not include the same benefit.
  if(state.benefits.some(b=>b.employee===e.id&&b.type==='Gratificación'&&b.period?.startsWith(gStart)&&['Aprobado','Pago parcial','Pagado'].includes(pBenefitStatus(b))))g={gross:0,extra:0};
  if(state.benefits.some(b=>b.employee===e.id&&b.type==='CTS'&&b.period?.startsWith(ctsStart)&&['Aprobado','Pago parcial','Pagado'].includes(pBenefitStatus(b))))cts=0;
@@ -407,7 +440,7 @@ function pmCompactPreview(lines){
  const rows=pPrepareRows(lines),workers='<select aria-label="Trabajador" onchange="pPayrollWorker=this.value;render()"><option value="">Todos los trabajadores</option>'+pPeriodWorkers().map(e=>'<option value="'+esc(e.id)+'" '+(pPayrollWorker===e.id?'selected':'')+'>'+esc(name(e))+'</option>').join('')+'</select>';
  const fields='<div class="p-run-inputs"><div class="p-run-field"><label>Trabajador</label>'+workers+'</div><div class="p-run-field"><label>Período</label>'+pMonthControl()+'</div><div class="p-run-field"><label>Fuente de cálculo</label><select aria-label="Fuente de cálculo" onchange="pSource=this.value;render()"><option '+(pSource==='Manual'?'selected':'')+'>Manual</option><option '+(pSource==='Asistencia'?'selected':'')+'>Asistencia</option></select></div></div>';
  if(pLocked(pMonth))return fields+'<div class="p-note">El período ya tiene una planilla aprobada. Consulta su detalle sin recalcular los importes históricos.</div>';
- return fields+pmValidationSummary(rows)+pmValidationTable(rows,'prepare')+pmCompactTotals(rows)+'<p class="p-note">'+(pSource==='Manual'?'Fuente Manual: se consideran únicamente las incidencias ingresadas y permisos registrados.':'Fuente Asistencia: solo marcaciones aprobadas y permisos registrados.')+' Selecciona un trabajador para revisar o ajustar sus conceptos.</p>';
+ return fields+'<div class="p-actions"><button type="button" onclick="pmParameters(pMonth)">Tasas legales · '+esc(pmParamStatus(pMonth))+'</button></div>'+pmValidationSummary(rows)+pmValidationTable(rows,'prepare')+pmCompactTotals(rows)+'<p class="p-note">'+(pSource==='Manual'?'Fuente Manual: se consideran únicamente las incidencias ingresadas y permisos registrados.':'Fuente Asistencia: solo marcaciones aprobadas y permisos registrados.')+' Selecciona un trabajador para revisar o ajustar sus conceptos.</p>';
 }
 function pOpenPrepareRun(){
  const closed=pLocked(pMonth),lines=closed?[]:pRunCandidates(),rows=pPrepareRows(lines),blocked=!closed&&(!lines.length||rows.some(r=>!r.line)||lines.some(l=>net(l)<0));

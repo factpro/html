@@ -2,11 +2,11 @@
 
 Actualizado: 2026-12-24
 Versión de partida verificada: V62
-Versión actual del build: V72.69
+Versión actual del build: V72.70
 Repositorio: factpro/html
 Rama principal: main
 Archivo maestro: index.html (base); pos-build.cjs integra los módulos y genera dist/index.html. Análisis de ventas: analisis-ventas.html.
-Base verificada para V72.69: c903994bb855016d5c64f1cf4c4f0274b6fd152a (V72.68). Consultar main para el último commit.
+Base verificada para V72.70: 7d0edea7b30702a79ded21b11d3a5800b351f6ec (V72.69). Consultar main para el último commit.
 
 ## Objetivo
 
@@ -374,3 +374,10 @@ Continúa el prototipo Orden HTML (https://orden-html.vercel.app/) desde factpro
 - Remuneraciones incluye Planilla y RH, identifica tipo y permite configurar el honorario de su ficha; los indicadores de bases salariales siguen siendo solo Planilla. Registrar el recibo usa el trabajador RH existente (o alta directa cuando no hay fichas), con precarga referencial. No hay contrato laboral, cálculo salarial ni egreso automático.
 - Mantener claves internas por RUC (campo histórico provider) y snapshots de recibos; registros anteriores sin ficha siguen visibles y configurables, sin crear proveedores ni duplicar movimientos. Egreso compartido y fórmulas existentes intactos.
 - Build V72.69, 14 suites automatizadas y regresiones específicas de alta sin catálogo, selector de remuneraciones, RH histórico, recibo y Egreso. Revisión visual local no ejecutable por falta del binario Chromium; pendiente revisión en dispositivos.
+
+## Personal — validación de cálculo y parámetros por devengo V72.70 (2026-12-24)
+
+- Personal > Configuración > Tasas y parámetros legales y acceso en preparación de Planilla. Mes exacto, tasas por AFP en tabla, fuente oficial, revisión y vigencias. Editables aporte, prima, tope asegurado, comisiones flujo/saldo, RMV, UIT, ONP, EsSalud y asignación familiar. El saldo anual es informativo.
+- Enero–octubre 2026: datos históricos de referencia por trimestre precargados para confirmar con SBS; noviembre–diciembre: catálogo preexistente, diciembre contrastado directamente con SBS. No heredar AFP a otro período ni anticipar tasas de 2027. Período cerrado solo consulta; borradores recalculados; cada revisión conserva la anterior y no cambia snapshots aprobados.
+- Gratificación diciembre: base vigente a 30/11, variables de los seis meses anteriores; además se incorpora gratificación íntegramente percibida en el mes al cálculo anual de quinta en vez de omitirla, con alerta para pagos en varios meses/parciales.
+- Auditoría del Excel de referencia en lectura, sin ejecutar macros ni publicar datos del archivo: 12/12 referencias mensuales coincidentes; 32/32 casos sintéticos (AFP, ONP, EsSalud, CTS, gratificaciones, vacaciones y cuarta). Contraste SBS, MTPE, SUNAT. Build y 14 suites automatizadas; navegador local no ejecutable por falta de binario Chromium. No certifica PLAME ni AFPnet; casos especiales (subsidios, jubilación/exención prima, récord vacacional, quinta multiempleador/regularización/retenciones sobre liquidaciones) requieren revisión y backend.

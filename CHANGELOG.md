@@ -1,5 +1,9 @@
 # Historial de versiones — Orden HTML
 
+## V72.70 — 2026-12-24
+
+- Personal: editor mensual de tasas AFP, ONP, EsSalud, RMV, UIT y asignación familiar, historial de vigencias y revisiones; bloquea periodos aprobados, recalcula borradores; referencias AFP 2026 pendientes de confirmación donde corresponda. Corrige base de gratificación de diciembre e inclusión de gratificación percibida en quinta. Auditoría 32/32 casos sintéticos del Excel y 12/12 meses de referencias. Build y 14 suites; revisión visual pendiente. Sin cambios a POS, RH o tesorería.
+
 ## V72.69 — 2026-12-24
 
 - Personal: alta RH directa por nombre y RUC con ficha de trabajador; Remuneraciones y Honorarios reutilizan el trabajador RH sin proveedores. Conserva recibos, RUC, pagos y separación de Planilla. Build y 14 suites aprobadas; revisión visual pendiente.

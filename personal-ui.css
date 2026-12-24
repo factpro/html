@@ -343,3 +343,6 @@ button.p-m-cell:hover{transform:none;box-shadow:0 0 0 2px #b8cdfb}
 .p-worker-type>.seg button{min-height:38px;white-space:normal}
 .p-rh-form #pRhDays[hidden]{display:none!important}
 @media(max-width:620px){.p-worker-type{align-items:stretch;flex-direction:column}.p-worker-type>.seg button{flex:1;min-height:44px}}
+
+/* Parámetros de nómina por devengo: reutiliza el diálogo y la tabla existentes. */
+.pm-afp-card{margin:14px 0}.pm-afp-table{min-width:340px}.pm-afp-table td .field{margin:0}.pm-afp-table td .field label:empty{display:none}.pm-afp-table td input{width:100%;min-width:75px}.pm-afp-table th{white-space:normal}.pm-param-history{margin-top:12px}.pm-param-history summary{cursor:pointer;font-weight:600}.pm-param-months{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px;margin-top:10px}.pm-param-month{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}.pm-param-month small{color:#64748b;font-size:11px}.pm-param-month.active{border-color:#2563eb;color:#2563eb;background:#eff6ff}

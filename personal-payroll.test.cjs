@@ -107,3 +107,65 @@ assert.deepEqual(x.attendanceDetails,[{date:'2026-12-02',kind:'Falta',amount:50,
 x=pay({salaryAt:d=>d<'2026-12-16'?1500:1800,marks:[{date:'2026-12-02',status:'Falta'},{date:'2026-12-17',status:'Falta'}]});
 assert.equal(get(x,'c108'),110);assert.deepEqual(x.attendanceDetails.map(t=>t.amount),[50,60]);
 console.log('V72.55: desglose por fecha, valor día/hora y descuento exacto del motor comprobados.');
+
+// V72.70: period-specific rates, no fallback from unconfirmed history or another month.
+assert.equal(M.params('2026-01').afp,null);
+assert.equal(M.referenceAfp('2026-01').tope,12209.11);
+assert.equal(M.referenceAfp('2026-04').tope,12598.91);
+assert.equal(M.referenceAfp('2026-07').tope,12672.65);
+assert.equal(M.referenceAfp('2026-10').tope,12732.70);
+assert.equal(M.referenceAfp('2027-01'),null);
+const form70={month:'2026-12',rmv:'1230',uit:'5500',onp:'13',essalud:'9',family:'10',aporte:'10',prima:'1.4',tope:'12800',Habitat:'1.50',Integra:'1.55',Prima:'1.60',Profuturo:'1.69',saldo_Habitat:'1.25',saldo_Integra:'0.78',saldo_Prima:'1.25',saldo_Profuturo:'0.68',source:'PRUEBA SINTÉTICA · no vigente'};
+const {month:month70,...rates70}=M.periodParameters(form70);
+const changed70=M.params(month70,{[month70]:rates70});
+assert.equal(changed70.afp.flujo.Habitat,.015);assert.equal(changed70.afp.prima,.014);
+assert.equal(M.params('2026-11',{[month70]:rates70}).afp.prima,.0137);
+assert.equal(M.params('2027-01',{[month70]:rates70}).afp,null);
+assert.throws(()=>M.periodParameters({...form70,source:''}),/fuente/);
+assert.throws(()=>M.periodParameters({...form70,Prima:''}),/Completa/);
+assert.throws(()=>M.periodParameters({...form70,saldo_Prima:''}),/cuatro/);
+assert.throws(()=>M.periodParameters({...form70,prima:'-1'}),/inválido/);
+assert.throws(()=>M.periodParameters({...form70,onp:'Infinity'}),/inválido/);
+assert.throws(()=>M.periodParameters({...form70,tope:'0'}),/inválido/);
+const blank70={...form70};for(const k of ['aporte','prima','tope',...M.AFP_NAMES,...M.AFP_NAMES.map(k=>'saldo_'+k)])blank70[k]='';
+assert.equal(M.periodParameters(blank70).afp,null);
+assert.equal(M.params(month70,{[month70]:M.periodParameters(blank70)}).afp,null);
+assert.throws(()=>M.periodParameters({...blank70,aporte:'10'}),/Completa/);
+x=pay({params:changed70,profile:{pension:'AFP',health:'EsSalud',afp:'Habitat',afpMode:'Flujo'}});assert.equal(get(x,'c102'),22.5);assert.equal(get(x,'c103'),21);
+x=pay({params:changed70,profile:{pension:'AFP',health:'EsSalud',afp:'Habitat',afpMode:'Saldo'}});assert.equal(get(x,'c102'),0);assert.equal(get(x,'c103'),21);
+x=pay({params:M.params(month70,{[month70]:M.periodParameters({...form70,onp:'14',essalud:'10',family:'12'})}),profile:{pension:'ONP',health:'EsSalud',family:'SI'}});assert.equal(get(x,'c001'),147.6);assert.equal(get(x,'c104'),230.66);assert.equal(x.employer,164.76);
+// Exercise the real modal save path with the same integrated engine and state.
+c.form70=form70;vm.runInContext(`
+ state=api.read();state.runs=[];state.payInputs=[];state.payNovelties=[];state.payParameters={};
+ state.payProfiles=[{employee:'demo1',start:'2026-04-01',afp:'Habitat',afpMode:'Flujo',health:'EsSalud'}];
+ state.comps.find(x=>x.employee==='demo1').pension='AFP';
+ let e70=emp('demo1'),l70=payrollCalc(e70,'2026-12','Manual');
+ state.runs=[{id:'open70',month:'2026-12',source:'Manual',status:'Borrador',lines:[l70]},{id:'closed70',month:'2026-11',source:'Manual',status:'Aprobada',lines:[payrollCalc(e70,'2026-11','Manual')]}];
+ persist();fv=()=>form70;closeModal=()=>{};render=()=>{};
+ pmSaveParams();
+`,c);
+assert.equal(stored.payParameters['2026-12'].revision,1);
+assert.equal(stored.runs[0].lines[0].calc.motor.afp.flujo,.015);
+const closedBefore70=structuredClone(stored.runs[1]);
+vm.runInContext(`form70={...form70,month:'2026-11',Habitat:'2'};pmSaveParams();`,c);
+assert.equal(stored.payParameters['2026-11'],undefined);assert.deepEqual(stored.runs[1],closedBefore70);
+vm.runInContext(`form70={...form70,month:'2026-12',Habitat:'1.7'};pmSaveParams();`,c);
+assert.equal(stored.payParameters['2026-12'].revision,2);assert.equal(stored.payParameters['2026-12'].revisions[0].afp.flujo.Habitat,.015);
+assert.equal(stored.runs[0].lines[0].calc.motor.afp.flujo,.017);assert.deepEqual(stored.runs[1],closedBefore70);
+console.log('V72.70: referencia histórica, tasa por devengo, validación, revisiones, recálculo automático y bloqueo de períodos cerrados verificados.');
+// A gratification already fully paid this month must not disappear from annual projection.
+vm.runInContext(`
+ state=api.read();state.benefits=[{id:'g70',employee:'demo1',type:'Gratificación',period:'2026-07 / 2026-12',date:'2026-12-15',status:'Aprobado',rule:'PE-2026-12',amount:1635,calc:{gross:1635}}];
+ pCashEntries=(kind,id)=>id==='g70'?[{date:'2026-12-15',amount:1635}]:[];
+`,c);
+assert.equal(vm.runInContext("pmPaidGrat(emp('demo1'),'2026-12',{}).rows[0].gross",c),1635);
+assert.equal(vm.runInContext("pmPaidGrat(emp('demo1'),'2026-11',{}).rows.length",c),0);
+vm.runInContext("pCashEntries=()=>[{date:'2026-12-15',amount:800}]",c);
+assert.ok(vm.runInContext("pmPaidGrat(emp('demo1'),'2026-12',{}).warnings.length",c));
+// Separate cutoff for remuneration vs service: December raise cannot increase the November reference.
+vm.runInContext(`
+ state.benefits=[];state.comps.push({employee:'demo1',start:'2026-12-01',amount:2000,pension:'AFP'});
+ let h70=pmBenefitHistory(emp('demo1'),'2026-07','2026-12','2026-12-31','2026-11-30','2026-06','2026-11');
+`,c);
+assert.equal(vm.runInContext('h70.base',c),1500);
+console.log('V72.70: gratificación percibida y fecha de remuneración computable verificadas.');
